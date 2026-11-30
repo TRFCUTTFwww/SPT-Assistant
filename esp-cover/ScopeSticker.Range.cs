@@ -185,6 +185,7 @@ internal static partial class ScopeSticker
     private static void DrawRangeCore()
     {
         if (!rangeVisible || !rangefinder.Value || RangeBlocked || Event.current.type != EventType.Repaint) return;
+        using var uiScale = UiScale.Begin();
         var local = Singleton<GameWorld>.Instance?.MainPlayer;
         if (local == null || ActiveRangeCamera(local, out bool optical)?.Pointer != rangeCamera) return;
         var center = optical && LensRect(out var lens) ? lens.center : new Vector2(Screen.width * .5f, Screen.height * .5f);

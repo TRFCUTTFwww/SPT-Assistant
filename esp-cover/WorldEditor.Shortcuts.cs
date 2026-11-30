@@ -29,7 +29,7 @@ internal static partial class WorldEditor {
   if(toggleEditor==null||!RaidClock.Active||InterfaceMenu.Open||RaidChat.InputBlocked||FloatingStatus.Capturing||!Application.isFocused||DirectorStage.FreeActive||dialog is not ("" or "context")||Cursor.visible&&!cursorOwned)return;
   if(ShortcutBindings.Take(toggleEditor)){enabled!.Value=!enabled.Value;shortcutFrame=Time.frameCount;}
  }
- static void BeginCreate(){query=lastQuery="";items=System.Array.Empty<(string,string)>();createItemSample=null;createItemEditor=null;Modal("create");}
+ static void BeginCreate(){query=lastQuery=operationError="";items=System.Array.Empty<(string,string)>();createItemSample=null;createItemEditor=null;Modal("create");}
  static string RenameValue=>selectionKind==SelectionKind.Containers?ContainerScene.Name(selectedContainers[selectionIndex].Resolve()):Actor().Profile.Nickname;
  static void BeginRename(){rename=RenameValue;Modal("rename");}
  static bool ShortcutInput(GameWorld current){
@@ -51,7 +51,7 @@ internal static partial class WorldEditor {
   if(!HasSelection){FeatureToasts.Show("请先选择对象。");return true;}
   if(action==EditorShortcut.Duplicate&&dialog.Length==0)ReadPoint(current,PointerRay(AltDown));
   if(SelectionKinds>1&&(dialog!="context"||categoryMenu)){
-   contextAnchor=altCursor?MousePosition+new Vector2(14,10):new(Screen.width/2f+14,Screen.height/2f+10);
+   contextAnchor=altCursor?MousePosition+new Vector2(14,10):new(UnityEngine.Screen.width/2f+14,UnityEngine.Screen.height/2f+10);
    categoryMenu=true;contextTitle="选择对象类别";
    SetContext(CategoryActions(kind=>ApplyShortcut(action,kind)));
   }else ApplyShortcut(action,SelectionKinds==1?FirstSelectionKind:selectionKind);

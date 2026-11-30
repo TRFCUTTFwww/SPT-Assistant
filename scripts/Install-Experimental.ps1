@@ -15,7 +15,7 @@ function Report-Progress([int]$percent,[string]$phase){
 function Stop-Install([string]$code,[string]$message){$errorObject=[InvalidOperationException]::new($message);$errorObject.Data['InstallerCode']=$code;throw $errorObject}
 function Write-Result([bool]$ok,[string]$code,[string]$message){
  if(!$ResultPath){return}
- $value=@{ok=$ok;code=$code;message=$message;version='2.4';backup=$backup;verified=[bool]$VerifyOnly;rollbackSucceeded=[bool]$rollbackSucceeded}
+ $value=@{ok=$ok;code=$code;message=$message;version='2.4.1';backup=$backup;verified=[bool]$VerifyOnly;rollbackSucceeded=[bool]$rollbackSucceeded}
  [IO.File]::WriteAllText($ResultPath,($value|ConvertTo-Json -Depth 4),[Text.UTF8Encoding]::new($false))
 }
 try{
@@ -32,7 +32,7 @@ function Target([string]$relative){
 $gameExe=Target 'EscapeFromTarkov.exe'
 if(-not(Test-Path -LiteralPath $gameExe -PathType Leaf)){Stop-Install 'GAME_NOT_FOUND' 'Choose the folder containing EscapeFromTarkov.exe.'}
 $gameVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo($gameExe)
-if(($gameVersion.ProductVersion+' '+$gameVersion.FileVersion) -notmatch '48558'){Stop-Install 'WRONG_GAME_VERSION' 'This installer requires EFT 1.3.0.1.48558 / SPT 5.0 BE.'}
+if(($gameVersion.ProductVersion+' '+$gameVersion.FileVersion) -notmatch '48982'){Stop-Install 'WRONG_GAME_VERSION' 'This installer requires EFT 1.3.5.1.48982 / SPT 5.0 BE.'}
 foreach($relative in @('BepInEx/core/BepInEx.Unity.IL2CPP.dll','BepInEx/interop/Assembly-CSharp.dll','BepInEx/plugins/sptushonka/SPTushonka.Common.dll')){
  if(-not(Test-Path -LiteralPath (Target $relative) -PathType Leaf)){Stop-Install 'DEPENDENCIES_MISSING' ('Start the matching SPT game once to generate required files: '+$relative)}
 }
@@ -94,7 +94,7 @@ foreach($process in Get-Process -Name $processNames -ErrorAction SilentlyContinu
  try{$processPath=$process.Path}catch{}
  if(-not $processPath -or $processPath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){Stop-Install 'GAME_RUNNING' 'Close the target game and SPT server, then retry.'}
 }
-$backup=Target ('mod-backups/assistant-2.4-'+[DateTime]::Now.ToString('yyyyMMdd-HHmmssfff'))
+$backup=Target ('mod-backups/assistant-2.4.1-'+[DateTime]::Now.ToString('yyyyMMdd-HHmmssfff'))
 $completed=[Collections.Generic.List[object]]::new()
 $retired=[Collections.Generic.List[object]]::new()
 function ExtendedPath([string]$path){
@@ -156,11 +156,11 @@ try{
   [IO.File]::WriteAllText($destination,[BitConverter]::ToString($random).Replace('-',''),$utf8)
  }
  $destination=Prepare 'BepInEx/plugins/LocalSpt5ESP/install-manifest.json'
- $manifest=@{version='2.4';hostVersion=([Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $package 'payload/Local.Spt5.ESP.dll')).FileVersion);targetSpt='5.0 BE';targetEft='1.3.0.1.48558';clientOnly=[bool]$ClientOnly;minecraftIntegrated=$false;independentMinecraftHotReload=$true;scp3xRemoved=$true;blackwallIntegrated=$false;funModulesOptional=$true;experimental=$true;inRaidVerified=$false;installedUtc=[DateTime]::UtcNow.ToString('O');backup=$backup;coreSha256=$checks.'payload/Local.Spt5.ESP.Core.module'}
+ $manifest=@{version='2.4.1';hostVersion=([Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $package 'payload/Local.Spt5.ESP.dll')).FileVersion);targetSpt='5.0 BE';targetEft='1.3.5.1.48982';clientOnly=[bool]$ClientOnly;minecraftIntegrated=$false;independentMinecraftHotReload=$true;scp3xRemoved=$true;blackwallIntegrated=$false;funModulesOptional=$true;experimental=$true;inRaidVerified=$false;installedUtc=[DateTime]::UtcNow.ToString('O');backup=$backup;coreSha256=$checks.'payload/Local.Spt5.ESP.Core.module'}
  [IO.File]::WriteAllText($destination,($manifest|ConvertTo-Json -Depth 4),$utf8)
  Report-Progress 100 'COMPLETE'
  Write-Result $true 'OK' 'Installation completed.'
- Write-Output ('Installed SPT Assistant 2.4 (EXPERIMENTAL). Backup: '+$backup)
+ Write-Output ('Installed SPT Assistant 2.4.1 (EXPERIMENTAL). Backup: '+$backup)
  Write-Output 'Start the SPT server, then its client. Press Right Shift. Fika members: connect to the host; do not start a local server.'
  }catch{
  $failure=$_

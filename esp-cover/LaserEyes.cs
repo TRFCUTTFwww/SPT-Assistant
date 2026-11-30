@@ -13,7 +13,7 @@ internal static class LaserEyes {
  static ConfigEntry<float> range=null!;
  static GameObject? root;static Material? material;
  static readonly LineRenderer?[] beams=new LineRenderer?[4];
- static readonly Vector3[] ends=new Vector3[2];
+ static readonly Vector3[] startsArr=new Vector3[2],ends=new Vector3[2];
  static readonly bool[] visible=new bool[2];
  static readonly LaserEyeInput input=new();
  static bool requested;static KeyCode sampledKey;static string stopped="not requested";static int starts,stops;
@@ -58,7 +58,7 @@ internal static class LaserEyes {
    bool trace=!firing||lastThroughWalls!=throughWalls.Value||Time.unscaledTime>=nextTrace||Vector3.Angle(forward,lastDirection)>.15f||Vector3.Distance(center,lastPosition)>.01f;
    if(trace){
     nextTrace=Time.unscaledTime+.05f;lastDirection=forward;lastPosition=center;lastThroughWalls=throughWalls.Value;
-    var aimRay=camera.ViewportPointToRay(new Vector3(.5f,.5f));
+    var aimRay=UnityCompat.ViewportPointToRay(camera,new Vector3(.5f,.5f));
     var sight=CrosshairProbe.Read(current,player,aimRay,limit,throughWalls.Value);
     if(sight.State==CrosshairState.Overflow){Hide();return;}
     var aim=sight.State==CrosshairState.Empty?aimRay.GetPoint(limit):sight.Point;
@@ -71,13 +71,14 @@ internal static class LaserEyes {
    if(!Resources()){Hide();return;}
    // Native beams always respect scene depth. Wall mode uses a separate layer
    // with character-only depth instead of drawing over every actor with Always.
-   bool masked=throughWalls.Value&&LaserBeamOcclusion.Enable(current,beams,visible);
+   bool masked=throughWalls.Value&&LaserBeamOcclusion.Enable(current,beams,startsArr,ends,visible);
    if(!masked)LaserBeamOcclusion.Disable();
    if(!firing)starts++;firing=true;stopped="";
    for(int eye=0;eye<2;eye++){
     var origin=center+right*(eye==0?-.032f:.032f);var delta=ends[eye]-origin;
     // Start visible first-person geometry just beyond the near plane, along the actual eye ray.
     var start=first&&delta.magnitude>camera.nearClipPlane+.03f?origin+delta.normalized*(camera.nearClipPlane+.03f):origin;
+    startsArr[eye]=start;
     // Keep the ordinary scene renderer alive even when the supplemental wall
     // layer is unavailable, empty or overwritten by a post-processing effect.
     for(int layer=0;layer<2;layer++){var beam=beams[eye*2+layer]!;beam.enabled=visible[eye];if(!visible[eye])continue;beam.SetPosition(0,start);beam.SetPosition(1,ends[eye]);}

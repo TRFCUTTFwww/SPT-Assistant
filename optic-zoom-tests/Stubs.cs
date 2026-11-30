@@ -57,7 +57,7 @@ namespace EFT
             internal void UpdateSensitivity()
             {
                 if (_isAiming)
-                    _aimingSens = UserSensitivity * (CameraControl.CameraManager.Instance.OpticCameraManager.Updater._scopeZoomHandler != null ? SmoothFactor : FixedScopeSensitivity);
+                    _aimingSens = UserSensitivity * (CameraControl.CameraManager.Instance.OpticCameraManager.ActiveUpdater._scopeZoomHandler != null ? SmoothFactor : FixedScopeSensitivity);
                 HarmonyLib.Harmony.After(typeof(FirearmController), nameof(UpdateSensitivity), this);
             }
         }
@@ -70,6 +70,7 @@ namespace EFT.InventoryLogic
     {
         internal int SelectedScopeIndex, SelectedScopeMode;
         internal float ScopeZoomValue;
+        internal float GetCurrentOpticZoom() => 4;
         internal void SetScopeMode(int index, int mode)
         {
             HarmonyLib.Harmony.Before(typeof(SightComponent), nameof(SetScopeMode), this);
@@ -82,17 +83,50 @@ namespace EFT.CameraControl
 {
     internal sealed class ScopeCameraData : NativeObject { internal float FieldOfView; }
     internal sealed class ScopeSmoothCameraData : NativeObject { internal ScopeZoomHandler ScopeZoomHandler = null!; }
-    internal sealed class OpticSight : NativeObject { internal NativeObject CameraData = new ScopeCameraData { FieldOfView = 12 }; }
-    internal sealed class OpticCameraManager { internal UnityEngine.Camera Camera = new(); internal OpticSight CurrentOpticSight = new(); internal OpticComponentUpdater Updater = new(); }
-    internal sealed class CameraManager { internal static CameraManager Instance = new(); internal OpticCameraManager OpticCameraManager = new(); }
-    internal sealed class OpticComponentUpdater : NativeObject
+    internal sealed class OpticSight : NativeObject
+    {
+        internal NativeObject CameraData = new ScopeCameraData { FieldOfView = 12 };
+        internal OpticSettings OpticSettings = new();
+    }
+    internal class OpticCameraManager : NativeObject
+    {
+        internal UnityEngine.Camera Camera = new();
+        internal OpticSight CurrentOpticSight = new();
+#if EFT_48558
+        internal OpticComponentUpdater Updater = new();
+        internal OpticComponentUpdater ActiveUpdater => Updater;
+#else
+        // This getter exists in 48982, but the RenderStack implementation returns null.
+        internal OpticComponentUpdater? Updater => null;
+        internal OpticCameraUpdaterRs ActiveUpdater => ((OpticCameraManagerRs)this)._opticUpdater;
+#endif
+    }
+    internal sealed class OpticCameraManagerRs : OpticCameraManager { internal OpticCameraUpdaterRs _opticUpdater = new(); }
+    internal sealed class CameraManager
+    {
+        internal static CameraManager Instance = new();
+#if EFT_48558
+        internal OpticCameraManager OpticCameraManager = new();
+#else
+        internal OpticCameraManager OpticCameraManager = new OpticCameraManagerRs();
+#endif
+    }
+    internal class OpticComponentUpdater : NativeObject
     {
         internal OpticSight? _opticSight;
         internal ScopeZoomHandler? _scopeZoomHandler;
-        internal void CopyComponentFromOptic(OpticSight? optic) => CameraManager.Instance.OpticCameraManager.Camera.fieldOfView = ((ScopeCameraData)optic!.CameraData).FieldOfView;
-        internal void LateUpdate()
+        internal void CopyComponentFromOptic(OpticSight? optic)
         {
-            HarmonyLib.Harmony.Before(typeof(OpticComponentUpdater), nameof(LateUpdate), this);
+#if EFT_48558
+            CameraManager.Instance.OpticCameraManager.Camera.fieldOfView = ((ScopeCameraData)optic!.CameraData).FieldOfView;
+#else
+            CameraManager.Instance.OpticCameraManager.Camera.fieldOfView = optic!.OpticSettings.Camera.DiscreteSettings.FieldOfView;
+#endif
+        }
+        internal void LateUpdate() => RunFrame(typeof(OpticComponentUpdater));
+        protected void RunFrame(Type type)
+        {
+            HarmonyLib.Harmony.Before(type, nameof(LateUpdate), this);
             if (_scopeZoomHandler != null)
             {
                 _scopeZoomHandler.UpdateFieldOfView();
@@ -100,8 +134,22 @@ namespace EFT.CameraControl
                 _scopeZoomHandler.UpdateSensitivity();
                 CameraManager.Instance.OpticCameraManager.Camera.fieldOfView = _scopeZoomHandler._currentFieldOfView;
             }
-            HarmonyLib.Harmony.After(typeof(OpticComponentUpdater), nameof(LateUpdate), this);
+            HarmonyLib.Harmony.After(type, nameof(LateUpdate), this);
         }
+    }
+}
+internal sealed class OpticCameraUpdaterRs : EFT.CameraControl.OpticComponentUpdater
+{
+    internal new void LateUpdate() => RunFrame(typeof(OpticCameraUpdaterRs));
+}
+internal sealed class OpticSettings
+{
+    internal CameraModule Camera = new();
+    internal sealed class CameraModule
+    {
+        internal bool IsAdjustableOptic;
+        internal Discrete DiscreteSettings = new();
+        internal sealed class Discrete { internal float FieldOfView = 12; }
     }
 }
 internal sealed class ScopeZoomHandler : NativeObject

@@ -115,7 +115,7 @@ internal static partial class WorldEditor {
     nextBuildHighlight=Time.unscaledTime+.12f;
     EditorTargetHighlight.Tick(current,ray,20);
    }
-  }catch(Exception error){StopContainerBuild();notice=error.Message;FeatureToasts.Show(notice);}
+  }catch(Exception error){StopContainerBuild();notice=error.Message;Plugin.Self.Log.LogWarning("Container placement: "+error);FeatureToasts.Show(notice);}
  }
  static LootableContainer? ContainerAtRay(GameWorld current,Ray ray,float range){
   var surface=CrosshairProbe.Read(current,current.MainPlayer,ray,range);float nearest=surface.State==CrosshairState.Empty?range:surface.Distance+.025f;LootableContainer? result=null;
@@ -195,6 +195,7 @@ internal static partial class WorldEditor {
   }
  }
  static void DrawContainerBuild(){
+  using var uiScale=UiScale.Begin();
   DrawEditorCrosshair();float w=Math.Min(680,Screen.width-24);var box=new Rect((Screen.width-w)/2,Math.Max(12,Screen.height-166),w,150);InterfaceMenu.Panel(box);
   bool floating=containerFloating!.Value;
   string mode=I18n.Text(floating?"自由放置":"地面放置")+(floating?$" · {containerDistance:0.00} m":"");

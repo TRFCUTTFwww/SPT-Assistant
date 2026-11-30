@@ -52,7 +52,7 @@ internal sealed class CorpseRevival {
  }
  internal void Complete(GameWorld world,Player actor){
   if(Completed)return;var body=Source.Resolve();if(Fingerprint(Equipment(body))!=fingerprint)throw new ArgumentException("复活期间尸体物品被改变，已撤销新角色，请重试。");
-  new LiveActorReference(world,actor).Resolve();world.DestroyLoot(body.Cast<IKillable>());Completed=true;CorpseDisplay.Reset();RaidLoot.Invalidate();FeatureToasts.Show("已复活："+(actor.Profile?.Nickname??Source.Name));Release();
+  new LiveActorReference(world,actor).Resolve();CorpseRemoval.Remove(world,body);Completed=true;CorpseDisplay.Reset();RaidLoot.Invalidate();FeatureToasts.Show("已复活："+(actor.Profile?.Nickname??Source.Name));Release();
  }
  internal void Release()=>reserved.Remove((Source.World,Source.Pointer));
 }

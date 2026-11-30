@@ -10,11 +10,11 @@ internal static class RaidEnvironment {
  static ConfigEntry<float> rain=null!,fog=null!,clouds=null!,speed=null!;
  sealed record WeatherSnapshot(bool Enabled,float Rain,float Fog,float Clouds);
  static WeatherSnapshot? originalWeather;
- static WeatherController? weatherOwner;
+ static IWeatherController? weatherOwner;
  static GameDateTime? clockOwner;
  static float originalFactor,originalMod,nextError,nextSystemSync;
  static bool originalLocked;
- static string hour="12",status="",speedText="1";
+ static string hour="12",minute="0",second="0",status="",speedText="1";
  internal static void Initialize(){
   overrideWeather=FeatureConfig.Bind("31. 环境控制","Override weather","自定义天气",false);
   rain=FeatureConfig.Bind("31. 环境控制","Rain","降雨强度",0f,"",new AcceptableValueRange<float>(0,1));fog=FeatureConfig.Bind("31. 环境控制","Fog","雾浓度",0f,"",new AcceptableValueRange<float>(0,1));clouds=FeatureConfig.Bind("31. 环境控制","Clouds","云层密度",0f,"",new AcceptableValueRange<float>(-1,1));
@@ -53,8 +53,10 @@ internal static class RaidEnvironment {
   InterfaceMenu.Label(new Rect(rect.x,rect.y,rect.width,28),"昼夜与天气",InterfaceMenu.Accent,17);
   if(InterfaceMenu.Button(new Rect(rect.x,rect.y+38,rect.width,32),syncSystem.Value?"同步系统时钟 · 开启":"同步系统时钟 · 关闭",syncSystem.Value)){syncSystem.Value=!syncSystem.Value;RaidStartClock.AllowSystemSync();nextSystemSync=0;}
   rect.y+=46;
-  InterfaceMenu.Label(new Rect(rect.x,rect.y+38,120,30),"游戏小时 0～24");hour=InterfaceMenu.Field(new Rect(rect.x+130,rect.y+38,90,30),hour);
-  if(InterfaceMenu.Button(new Rect(rect.x+230,rect.y+38,110,30),"设置时刻"))try{if(!RaidClock.Active)throw new ArgumentException("请先进入战局。");if(syncSystem.Value)throw new ArgumentException("先关闭系统时间同步，再手动设置时刻。");float h=ItemSpawnRules.Number(hour,0,23.999f,"小时");var date=Singleton<GameWorld>.Instance.GameDateTime??throw new ArgumentException("时间未同步。");date.ResetForce(date.Calculate().Date.AddHours(h));status="游戏时间已更新";}catch(Exception e){status=e.Message;}
+  float applyWidth=Math.Min(100,rect.width*.28f),cell=(rect.width-applyWidth-8)/3;
+  string Part(float x,string value,string label){InterfaceMenu.Label(new Rect(x,rect.y+38,18,30),label,null,12);return InterfaceMenu.Field(new Rect(x+19,rect.y+38,cell-23,30),value);}
+  hour=Part(rect.x,hour,"时");minute=Part(rect.x+cell,minute,"分");second=Part(rect.x+cell*2,second,"秒");
+  if(InterfaceMenu.Button(new Rect(rect.xMax-applyWidth,rect.y+38,applyWidth,30),"设置时刻"))try{SetTime(hour,minute,second);}catch(Exception e){status=e.Message;}
   if(InterfaceMenu.Button(new Rect(rect.x,rect.y+84,160,32),TimePaused?"恢复游戏时间":"暂停游戏时间",TimePaused))ToggleTimePause();
   if(InterfaceMenu.Button(new Rect(rect.x+170,rect.y+84,160,32),overrideSpeed.Value?"自定义流速开启":"启用自定义流速",overrideSpeed.Value))overrideSpeed.Value=!overrideSpeed.Value;
   InterfaceMenu.Label(new Rect(rect.x,rect.y+126,125,26),"流速 "+speed.Value.ToString("G5"));speedText=InterfaceMenu.Field(new Rect(rect.x+130,rect.y+124,95,28),speedText);if(InterfaceMenu.Button(new Rect(rect.x+233,rect.y+124,75,28),"应用"))try{speed.Value=ItemSpawnRules.Number(speedText,.1f,float.MaxValue,"流速倍数");status="时间流速已保存。";}catch(Exception e){status=e.Message;}float chosen=GUI.HorizontalSlider(new Rect(rect.x,rect.y+160,Math.Min(440,rect.width),20),Math.Clamp(speed.Value,.1f,20),.1f,20);if(Math.Abs(chosen-Math.Clamp(speed.Value,.1f,20))>.0001f)speed.Value=chosen;
@@ -63,5 +65,13 @@ internal static class RaidEnvironment {
   rain.Value=GUI.HorizontalSlider(new Rect(rect.x,rect.y+275,w,20),rain.Value,0,1);fog.Value=GUI.HorizontalSlider(new Rect(rect.x,rect.y+308,w,20),fog.Value,0,1);clouds.Value=GUI.HorizontalSlider(new Rect(rect.x,rect.y+341,w,20),clouds.Value,-1,1);
   InterfaceMenu.Label(new Rect(rect.x,rect.y+370,rect.width,40),TimePaused?(syncSystem.Value?"游戏时间已暂停 · 系统时钟同步暂缓":"游戏时间已暂停"):syncSystem.Value?"本机 "+DateTime.Now.ToString("HH:mm:ss")+" · 昼夜按系统时间同步":status,null,12);
   SkyTint.Draw(new Rect(rect.x,rect.y+416,rect.width,SkyTint.PanelHeight));
+ }
+ internal static void SetTime(string hours,string minutes,string seconds){
+  int time=RaidRules.TimeOfDay(hours,minutes,seconds);
+  if(!RaidClock.Active)throw new ArgumentException("请先进入战局。");
+  if(syncSystem.Value)throw new ArgumentException("先关闭系统时间同步，再手动设置时刻。");
+  var date=Singleton<GameWorld>.Instance.GameDateTime??throw new ArgumentException("时间未同步。");
+  date.ResetForce(date.Calculate().Date.AddSeconds(time));
+  status="游戏时间已更新为 "+TimeSpan.FromSeconds(time).ToString("hh\\:mm\\:ss");
  }
 }

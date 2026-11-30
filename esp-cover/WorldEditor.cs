@@ -10,7 +10,7 @@ internal static partial class WorldEditor {
  static ConfigEntry<bool>? enabled,throughWallSelection,moveInvincible,moveIgnored;
  static readonly MenuInputGate gate=new();
  static LiveActorReference? actor;static LootReference? loot;
- static IntPtr world;static int frame=-1,shortcutFrame=-1,moveFrame,dialogFrame;static string dialog="",notice="";
+ static IntPtr world;static int frame=-1,shortcutFrame=-1,moveFrame,dialogFrame;static string dialog="",notice="",operationError="";
  static bool moving,cursorOwned,oldVisible;static CursorLockMode oldLock;
  static Vector3 point;static float distance=5;
  internal static bool Active=>enabled?.Value==true&&RaidClock.Active&&Singleton<GameWorld>.Instance?.MainPlayer?.HealthController?.IsAlive==true;
@@ -23,7 +23,7 @@ internal static partial class WorldEditor {
  internal static void Initialize(){moveIgnored=FeatureConfig.Bind("63. 场景编辑","Ignore moving AI","移动中的 AI 被其他 AI 无视",true,"移动中的 AI 不会被其他 AI 攻击。");moveInvincible=FeatureConfig.Bind("63. 场景编辑","Invincible while moving AI","移动中的 AI 临时无敌",false,"编辑模式移动中的 AI 临时无敌。");InitializeShortcuts();InitializeContainerBuild();InitializeContextSettings();InitializeContainerContext();enabled=FeatureConfig.Bind("63. 场景编辑","Editor mode","编辑模式",false,"按住 Alt 显示鼠标，左键拖框多选，右键编辑；移动时左键放下，右键或 Esc 取消，滚轮调整距离。编辑热键可在本类热键或全部热键中修改；输入窗口中不触发。");throughWallSelection=FeatureConfig.Bind("63. 场景编辑","Select through walls","穿墙选中",true,"开启时点选和 Alt 框选可选择遮挡后的 AI、物品、尸体、容器和已落地空投箱；关闭时只选择无遮挡目标。操作完成后取消选中。");}
  static GameWorld Current(){var current=Singleton<GameWorld>.Instance;if(!Active||current==null)throw new ArgumentException("请进入战局且保持存活。");return current;}
  static Player Actor(){var value=actor?.Resolve()??throw new ArgumentException("请先选择 AI。");if(!Editable(value))throw new ArgumentException("只允许编辑本机控制的普通 AI。");return value;}
- static void Run(Action work){try{work();}catch(Exception e){notice=e.Message;FeatureToasts.Show(notice);}}
+ static void Run(Action work){operationError="";try{work();}catch(Exception e){notice=operationError=e.GetBaseException().Message;FeatureToasts.Show(notice);}}
  static void Modal(string value){dialog=value;dialogFrame=Time.frameCount;scroll=Vector2.zero;SyncCursor();}
  static void CloseDialog(){if(dialog=="container-rotation")CancelContainerRotation();bool clear=EditorSelectionRules.ClearAfterEditing(dialog,selectedActors.Count+selectedItems.Count+selectedCorpses.Count+selectedAirdrops.Count+selectedContainers.Count+selectedDoors.Count+selectedMines.Count);ReleasePropertyEditors();dialog="";if(clear)ClearSelection();altCursor=!moving&&altCursor&&AltDown;SyncCursor();}
  static void CompleteOperation(){CloseDialog();ClearSelection();}

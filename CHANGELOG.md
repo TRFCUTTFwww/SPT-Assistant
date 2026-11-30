@@ -1,5 +1,103 @@
 # Changelog
 
+## 2.4.1 (2026-11-30)
+
+- Target the EFT 1.3.5.1.48982 / SPT 5.0.0 BE release; no backward compatibility. Not broadly tested; features may fail or produce unexpected results.
+- Add per-ammunition victim-specific settings and SQLite presets, and scale menus, HUDs and editor hit regions for high-resolution displays.
+- Fix RenderStack optic zoom, DLSS/FSR output projection, editor picking, corpse cleanup and hover highlighting; remove unsafe native extraction queries.
+- Restore native same-faction extraction activation and O-list entries, correct transit labels, and refresh PvE flea prices with current item coverage.
+- Avoid unchanged raid-stash serialization and repeated quest-trigger scene scans.
+- Show readable build dates and times in UTC+08:00.
+
+[English release notes](docs/release-2.4.1.md) · [中文发行说明](docs/release-2.4.1.zh-CN.md)
+
+## 2.4 — Remove periodic stash and quest-index stalls (2026-11-30)
+
+- Skip idle full-stash serialization by tracking inventory changes; preserve autosave after edits and mandatory saves on close, raid end and reload.
+- Keep in-flight save acknowledgements from clearing newer edits, and detach inventory listeners on reset.
+- Cache the static quest-trigger index per raid and use an unsorted lookup; retain explicit refresh and normal objective updates.
+- Validate both builds and 17 save/lifecycle checks each. A controlled 20-second open-stash sample reduced stash update peak from 313 ms to 0.022 ms and quest update peak from 186 ms to 0.80 ms.
+
+[Details / 更新说明](docs/release-raid-periodic-hitch-20261130.md)
+
+## 2.4 — Correct transit labels and cover missing live PvE item prices (2026-11-30)
+
+- Resolve transit destinations from their map metadata and hide retired Chance=0/NotPresent extract markers, including the old Streets Scav checkpoint.
+- Read recent PvE low prices directly, covering new templates such as RB-PKPTS that the old processed feed omitted; preserve manual overrides and independent PvP pricing.
+- Refresh PvE snapshots every five minutes with same-mode failover, verified cache provenance, and AI offer regeneration when prices change. Label local estimates explicitly.
+- Validate both client versions and server pricing integrations; confirm PKPTS at 750,000 in the live server and ESP snapshot, with regenerated native market offers.
+
+[Details / 更新说明](docs/release-transit-live-pve-20261130.md)
+
+## 2.4 — Activate forced exits and synchronize the native O list (2026-11-30)
+
+- Start loaded, untimed same-faction ordinary exits through native initialization, rather than granting permissions while their trigger remains disabled.
+- Synchronize missing native O-list rows with safe assignment reads; retain native timers and remove only Assistant-owned rows on restore.
+- Reject map-disabled Chance=0 exits, preserve special activation flows, and keep cross-faction control removed.
+- Validate both client builds, 25 extraction safety checks and 11 editor lifecycle checks per build; confirm courtyard activation in the existing Streets raid and user feedback.
+
+[Details / 更新说明](docs/release-exfil-native-activation-20261130.md)
+
+## 2.4 — Map screen overlays and editor picking to final display output (2026-11-30)
+
+- Fix DLSS / FSR overlay offsets caused by applying the internal camera render viewport a second time. Project, clip and pick against the final display output for every quality ratio; preserve temporal projection and GUI scaling.
+- Route editor crosshair and mouse picking through the same output mapping, retaining the EFT 48982 Unity 6 ray adapter.
+- Audit the 19 screen-projection consumers and optic texture / Canvas paths. Validate both client builds, projection and HUD regressions, and live DLSS Quality projection, output edges, UI scaling and pointer rays.
+- Remove native exit-array queries from Assistant snapshots after a confirmed access violation in EligiblePoints(Profile).
+- Fully remove corpse interaction shells after native world/inventory cleanup; share the lifecycle across deletion, revival and rollback paths. Render hover highlights with original renderers and restore material slots.
+
+[Projection details / 投影说明](docs/release-output-coordinate-fix-20261130.md) · [Editor and crash details / 编辑器与崩溃修复](docs/release-editor-lifecycle-crash-20261130.md)
+
+## 2.4 — Scale floating HUD windows and scene labels on high-resolution displays (2026-11-30)
+
+- Apply the existing automatic/manual UI scale to floating status, performance, event and combat windows, ESP text, optic range/editor UI, native-screen annotations and editor context menus.
+- Keep camera snapshots in physical pixels and convert projected anchors once at the GUI boundary. Preserve physical hit blockers, world-selection rays and floating-window capture bounds; share logical coordinates with the layout editor.
+- Validate both client builds, 79 HUD checks per build, the existing 28/31 projection checks, 83 ammunition/storage/scaling checks and four native GUI/input/projection checks at 2560×1600. Document the current independent night-vision switches.
+
+[Details / 更新说明](docs/release-floating-ui-scale-20261130.md)
+
+## 2.4 — RenderStack ESP projection for temporal upscalers (2026-11-30)
+
+- On EFT 48982, sample the current RenderStack camera constant buffer and its non-jittered view-projection matrix for screen overlays. Undo the GPU render-texture Y convention and map directly into physical output pixels, independent of DLSS / FSR input size and menu scaling.
+- Reject previous-frame / previous-resolution captures. Keep the Unity camera path for EFT 48558 and detach both camera callbacks when reloading the module.
+- Add projection geometry, frame/resolution freshness and compiled integration checks. Gameplay alignment with DLSS / FSR remains subject to the user's visual acceptance.
+
+[Details / 更新说明](docs/release-dlss-projection-20261130.md)
+
+## 2.4 — Clarify ammunition victim scopes (2026-11-30)
+
+- Rename ammunition scopes to “When hitting a player” and “When hitting AI”, and state that the scope follows the victim regardless of the shooter.
+- Add English captions and document the corrected local scope selection and native medium graphics operation. Keep user-specific configurations outside the release.
+- Build both client targets; update live captions as data and defer the persistent core installation until the game exits.
+
+[Details / 更新说明](docs/release-ammo-scope-labels-20261130.md)
+
+## 2.4 — Victim-specific ammunition, SQLite profiles and raid-entry crash mitigation (2026-11-30)
+
+- Change per-bullet player / AI scopes to select the character being hit, retaining global settings with their own independent switch. Preserve native travel, penetration and fragmentation attenuation when changing targets.
+- Reuse the Windows SQLite component for multiple named configurations, working-copy recovery, atomic snapshot saves, switch persistence and legacy JSON migration. Keep full signed Int32 / Int64 input without artificial numeric bounds.
+- Remove native EligiblePoints result-array hooks implicated in matching raid-entry access-violation stacks before and during this session. Preserve force-exit permissions through native entry lists and managed HUD merging. Install with the game closed; countdown-to-raid stability still requires an in-game retest.
+- Validate both client builds, 83 ammo / storage / scaling checks, five live ammo / UI / SQLite checks, and nine compiled exfil safety / permission checks per client build. Preserve the crash evidence and disable the temporary review module.
+
+[Details / 更新说明](docs/release-ammo-target-profiles-20261130.md)
+
+## 2.4 — Per-bullet ammunition editor and high-resolution UI scaling (2026-11-29)
+
+- Add Data → Bullets with caliber and penetration-grade filters; edit each individual round's damage, penetration and ricochet separately for all shooters, human players and AI.
+- Apply overrides to native shot instances without changing shared templates. Preserve original numeric input, support full signed Int32 / Int64 values without artificial bounds, and convert only at the native float boundary.
+- Automatically scale menus, pages, dropdowns and common dialogs for 2K / 4K displays; add manual scaling controls and preserve physical scene projection coordinates.
+- Validate both client builds, 59 offline checks and four live client checks, including Int64 shot fields and scaled popup hit testing; hot-update the active 48982 client.
+
+[Details / 更新说明](docs/release-ammo-editor-ui-scale-20261129.md)
+
+## 2.4 — Restore extended optic zoom on EFT 48982 (2026-11-29)
+
+- Use the active RenderStack optic updater instead of its null legacy interface, while preserving the 48558 path.
+- Apply fixed-optic zoom through the native 48982 pipeline and wait for adjustable optics to finish initialization.
+- Verify both client builds, native API contracts, and 41 legacy / 45 RenderStack optic regression checks; hot-reload the running 48982 client.
+
+[Details / 更新说明](docs/release-optic-zoom-48982-20261129.md)
+
 ## 2.4 — Silence startup feature toggles and default kill effects off (2026-11-28)
 
 - Subscribe to toggle notifications after startup config restoration, prevent duplicate listeners, and detach before module teardown.
@@ -7,14 +105,6 @@
 - Add real BepInEx configuration and compiled startup/default regression checks.
 
 [Details / 更新说明](docs/release-startup-feature-toasts-20261128.md)
-
-
-## 2.4 — Refresh GitHub release from current source (2026-11-28)
-
-- Rebuild the full installer, manual ZIP and standalone core from source snapshot `04f9e0f`, including the latest AI spawn, hot-reload, inventory, trading and scope sticker changes.
-- Synchronize the packaged changelog and release documentation, preserving the root README files.
-
-[Details / 更新说明](docs/release-refresh-20261128.md)
 
 
 ## 2.4 — Fix raid stash weapon stuck hands & add scope sticker custom color settings (2026-11-27)

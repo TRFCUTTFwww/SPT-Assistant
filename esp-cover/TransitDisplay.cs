@@ -30,9 +30,9 @@ internal static class TransitDisplay {
      var parameters=point.parameters;if(parameters==null)continue;
      var collider=point.GetComponent<Collider>();var position=collider!=null&&collider.bounds.size.sqrMagnitude>0.000001f?collider.bounds.center:point.transform.position;
      float distance=Vector3.Distance(player.Position,position);if(distance>Range.Value)continue;
-     string target=parameters.target??"",name=target;
+     string target=parameters.target??"",name=TransitDestinationRules.KnownMapName(parameters.location)??TransitDestinationRules.KnownMapName(target)??"";
      var client=controller!.TryCast<ClientTransitController>();
-     if(client!=null&&client.TryGetLocation(target,out var location)&&location!=null)name=MapName(location.Id,location.Name);
+     if(name.Length==0&&client!=null&&client.TryGetLocation(target,out var location)&&location!=null)name=TransitDestinationRules.KnownMapName(location.Id)??LocalizationExtensions.Localized(location.Name,EStringCase.None);
      if(string.IsNullOrWhiteSpace(name)||name.Length==24)name=LocalizationExtensions.Localized(parameters.description??parameters.name,EStringCase.None);
      if(string.IsNullOrWhiteSpace(name))name="转移点";
      bool met=true;var tips=new List<string>();
@@ -46,12 +46,6 @@ internal static class TransitDisplay {
    Rows.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
   }catch(Exception e){Warn(e);}
  }
- static string MapName(string id,string fallback)=>id.ToLowerInvariant() switch{
-  "bigmap"=>"海关","factory4_day" or "factory4_night"=>"工厂","woods"=>"森林","shoreline"=>"海岸线",
-  "interchange"=>"立交桥","rezervbase"=>"储备站","lighthouse"=>"灯塔","tarkovstreets"=>"塔科夫街区",
-  "sandbox" or "sandbox_high"=>"零号地带","laboratory"=>"实验室","labyrinth"=>"迷宫","terminal"=>"终端","icebreaker"=>"破冰船",
-  _=>LocalizationExtensions.Localized(fallback,EStringCase.None)
- };
  internal static void Draw(Camera camera,GUIStyle style){
   if(!Enabled.Value)return;
   foreach(var row in Rows){

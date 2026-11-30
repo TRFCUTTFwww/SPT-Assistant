@@ -65,7 +65,7 @@ internal static class BodyTint {
  static SkinnedMeshRenderer MakeLayer(SkinnedMeshRenderer source,Material material,int parts,string pass){
   var node=new GameObject("SPT Assistant tint "+pass){hideFlags=HideFlags.HideAndDontSave,layer=source.gameObject.layer};
   try{node.transform.SetParent(source.transform,false);var renderer=node.AddComponent<SkinnedMeshRenderer>();renderer.enabled=false;
-   renderer.sharedMesh=source.sharedMesh;renderer.bones=source.bones;renderer.rootBone=source.rootBone;renderer.localBounds=source.localBounds;renderer.quality=source.quality;
+   renderer.sharedMesh=source.sharedMesh;renderer.bones=source.bones;renderer.rootBone=source.rootBone;
    renderer.updateWhenOffscreen=false;renderer.allowOcclusionWhenDynamic=false;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;renderer.lightProbeUsage=LightProbeUsage.Off;renderer.reflectionProbeUsage=ReflectionProbeUsage.Off;renderer.motionVectorGenerationMode=MotionVectorGenerationMode.ForceNoMotion;
    var materials=new Il2CppReferenceArray<Material>(parts);for(int part=0;part<parts;part++)materials[part]=material;renderer.sharedMaterials=materials;
    for(int shape=0;shape<source.sharedMesh.blendShapeCount;shape++)renderer.SetBlendShapeWeight(shape,source.GetBlendShapeWeight(shape));

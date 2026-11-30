@@ -19,9 +19,9 @@ internal static partial class CornerVersionControl {
   float expressionWidth=wide?r.width*.51f:r.width;
   var expression=new Rect(r.x+106,y,expressionWidth-106,30);
   InterfaceMenu.Label(new(r.x,y,100,30),"显示表达式",null,12);
-  GUI.SetNextControlName("LocalCornerExpression");
+  UnityCompat.SetNextControlName("LocalCornerExpression");
   expressionDraft=InterfaceMenu.Field(expression,expressionDraft);
-  if(expressionDraft.Length==0&&GUI.GetNameOfFocusedControl()!="LocalCornerExpression")
+  if(expressionDraft.Length==0&&UnityCompat.GetNameOfFocusedControl()!="LocalCornerExpression")
    InterfaceMenu.Label(new(expression.x+8,y,expression.width-16,30),"例如 status 或 game.fps。使用 return 时留空。",MutedText,12);
 
   float refreshX=wide?r.x+expressionWidth+16:r.x;
@@ -128,9 +128,9 @@ internal static partial class CornerVersionControl {
   InterfaceMenu.Label(new(x,y,width,24),"脚本预设",InterfaceMenu.Accent,15);
   y+=30;
   var field=new Rect(x,y,width-saveWidth-gap,30);
-  GUI.SetNextControlName("LocalCornerPresetName");
+  UnityCompat.SetNextControlName("LocalCornerPresetName");
   presetName=InterfaceMenu.Field(field,presetName);
-  if(presetName.Length==0&&GUI.GetNameOfFocusedControl()!="LocalCornerPresetName")
+  if(presetName.Length==0&&UnityCompat.GetNameOfFocusedControl()!="LocalCornerPresetName")
    InterfaceMenu.Label(new(x+8,y,field.width-16,30),"预设名称",MutedText,12);
   if(InterfaceMenu.Button(new(r.xMax-pad-saveWidth,y,saveWidth,30),"保存为脚本预设"))SavePreset();
   y+=40;

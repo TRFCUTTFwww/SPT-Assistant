@@ -593,19 +593,19 @@ internal static class ProfileJsonEditorPanel
     static void DrawSearchAndJumps(Rect r)
     {
         const float clearW = 64;
-        GUI.SetNextControlName("LocalProfileJsonSearch");
+        UnityCompat.SetNextControlName("LocalProfileJsonSearch");
         string nextSearch = InterfaceMenu.Field(new Rect(r.x, r.y, r.width - clearW - 6, 30), searchQuery);
         if (nextSearch != searchQuery)
         {
             searchQuery = nextSearch;
             treeScroll = Vector2.zero;
         }
-        if (searchQuery.Length == 0 && GUI.GetNameOfFocusedControl() != "LocalProfileJsonSearch")
+        if (searchQuery.Length == 0 && UnityCompat.GetNameOfFocusedControl() != "LocalProfileJsonSearch")
             InterfaceMenu.Label(new Rect(r.x + 10, r.y, r.width - clearW - 24, 30), "搜索字段名、中文用途说明、物品／任务／商人名称或模板 ID…", MutedText, 12);
         if (InterfaceMenu.Button(new Rect(r.xMax - clearW, r.y, clearW, 30), "清空"))
         {
             searchQuery = "";
-            GUI.FocusControl(null);
+            UnityCompat.FocusControl(null);
         }
 
         float jy = r.y + 36;
@@ -1009,7 +1009,7 @@ internal static class ProfileJsonEditorPanel
         codeScroll.y = Math.Clamp(codeScroll.y, 0, Math.Max(0, height - viewport.height));
 
         var ev = Event.current;
-        bool focused = GUI.GetNameOfFocusedControl() == EditorControl;
+        bool focused = UnityCompat.GetNameOfFocusedControl() == EditorControl;
         if (pointerInPane && viewport.Contains(ev.mousePosition) && ev.type == EventType.ScrollWheel)
         {
             codeScroll.y = Math.Clamp(codeScroll.y + ev.delta.y * 42f, 0, Math.Max(0, height - viewport.height));
@@ -1022,8 +1022,8 @@ internal static class ProfileJsonEditorPanel
         codeScroll = GUI.BeginScrollView(viewport, codeScroll, new Rect(0, 0, width, height), false, true, GUIStyle.none, bar);
         try
         {
-            GUI.SetNextControlName(EditorControl);
-            string next = JsonEditorText.Accept(GUI.TextArea(new Rect(0, 0, width, height), draftText, codeStyle));
+            UnityCompat.SetNextControlName(EditorControl);
+            string next = JsonEditorText.Accept(UnityCompat.TextArea(new Rect(0, 0, width, height), draftText, codeStyle));
             if (revealCaret)
             {
                 var editor = GUIUtility.GetStateObject(Il2CppInterop.Runtime.Il2CppType.Of<TextEditor>(), GUIUtility.keyboardControl)?.TryCast<TextEditor>();

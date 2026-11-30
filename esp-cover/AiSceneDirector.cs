@@ -36,6 +36,8 @@ internal static class AiSceneDirector {
   speed=FeatureConfig.Bind(section,"Scene move speed","跟随移动输入倍率",1f,"最终速度仍受人物和姿势影响。",new AcceptableValueRange<float>(.1f,5));
   plugin.Patches.Patch(typeof(BotDoorOpener).GetMethod("Interact"),prefix:new HarmonyMethod(typeof(AiSceneDirector),nameof(AllowDoor)));
   plugin.Patches.Patch(typeof(BotDoorOpener).GetMethod("TraverseDoorLink"),prefix:new HarmonyMethod(typeof(AiSceneDirector),nameof(AllowTraverse)));
+  if(AccessTools.Method(typeof(BotDoorOpener),"InteractionWithDoor") is {} interactDoor)
+   plugin.Patches.Patch(interactDoor,prefix:new HarmonyMethod(typeof(AiSceneDirector),nameof(AllowTraverse)));
   plugin.Patches.Patch(typeof(BotMedecine).GetMethod("ManualUpdate"),prefix:new HarmonyMethod(typeof(AiSceneDirector),nameof(AllowHeal)));
   plugin.Patches.Patch(typeof(Player).GetMethod("Move",new[]{typeof(Vector2)}),prefix:new HarmonyMethod(typeof(AiSceneDirector),nameof(Movement)));
  }
@@ -71,7 +73,7 @@ internal static class AiSceneDirector {
    else if(DirectorRules.OwnsLocomotion(settings))Move(player,Vector2.zero);
   }catch(Exception e){Remove(entry.Player);if(Time.unscaledTime>=nextError){nextError=Time.unscaledTime+5;notice=e.Message;Plugin.Self.Log.LogWarning("AI director: "+e.Message);}}
  }
- static void Follow(Actor entry,Vector3 goal,float yaw){if(Time.unscaledTime>=entry.NextPath&&(entry.Corners.Length==0||(goal-entry.Goal).sqrMagnitude>1||entry.Corner>=entry.Corners.Length)){entry.NextPath=Time.unscaledTime+.6f;if(!NavMesh.SamplePosition(goal,out var sample,3,NavMesh.AllAreas)){Move(entry.Player,Vector2.zero);return;}var path=new NavMeshPath();if(!NavMesh.CalculatePath(entry.Player.Position,sample.position,NavMesh.AllAreas,path)||path.status!=NavMeshPathStatus.PathComplete){Move(entry.Player,Vector2.zero);entry.Corners=Array.Empty<Vector3>();notice="路线不可达，角色已停止。";return;}entry.Corners=path.corners.ToArray();entry.Corner=0;entry.Goal=goal;}
+ static void Follow(Actor entry,Vector3 goal,float yaw){if(Time.unscaledTime>=entry.NextPath&&(entry.Corners.Length==0||(goal-entry.Goal).sqrMagnitude>1||entry.Corner>=entry.Corners.Length)){entry.NextPath=Time.unscaledTime+.6f;if(!AiNavigation.TrySample(goal,out var sample,3)){Move(entry.Player,Vector2.zero);return;}var path=new NavMeshPath();if(!AiNavigation.CalculatePath(entry.Player.Position,sample.position,path)){Move(entry.Player,Vector2.zero);entry.Corners=Array.Empty<Vector3>();notice="路线不可达，角色已停止。";return;}entry.Corners=path.corners.ToArray();entry.Corner=0;entry.Goal=goal;}
   while(entry.Corner<entry.Corners.Length&&Vector3.Distance(entry.Player.Position,entry.Corners[entry.Corner])<.45f)entry.Corner++;
   if(entry.Corner>=entry.Corners.Length){Move(entry.Player,Vector2.zero);return;}var delta=entry.Corners[entry.Corner]-entry.Player.Position;if(!entry.Settings.SetFacing&&!entry.Settings.Actions.HasFlag(SceneActions.LookAtPlayer)){var direction=DirectorRules.Look(new(delta.x,0,delta.z),yaw);yaw=direction.X;entry.Player.Rotation=new Vector2(yaw,entry.Player.Rotation.y);}var local=DirectorRules.LocalMove(new(delta.x,delta.y,delta.z),yaw);Move(entry.Player,new Vector2(local.X,local.Y)*entry.Settings.Speed);
  }

@@ -15,6 +15,11 @@ internal static class FeatureToasts {
  internal static void ShowRaidEvent(string text,float duration,IntPtr raid)=>pending.Enqueue(new(text,duration,raid));
  static void Add(Request notice){if(entries.Count>0&&entries[^1].Notice==notice&&Time.unscaledTime-entries[^1].Time<.2f)return;entries.Add(new(notice,Time.unscaledTime));while(entries.Count>5)entries.RemoveAt(0);}
  internal static void Draw(){
+  int depth=UnityCompat.GetGuiDepth();bool enabled=GUI.enabled;
+  try{UnityCompat.SetGuiDepth(-20000);GUI.enabled=true;DrawEntries();}
+  finally{UnityCompat.SetGuiDepth(depth);GUI.enabled=enabled;}
+ }
+ static void DrawEntries(){
   if(!DirectorStage.ModNotifications||DirectorStage.HudHidden){pending.Clear();entries.Clear();return;}
   var raid=RaidNotifications.VisibleRaid;
   bool Visible(Request item)=>item.Raid==IntPtr.Zero||item.Raid==raid;

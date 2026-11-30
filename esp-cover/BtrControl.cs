@@ -35,6 +35,8 @@ internal static partial class BtrControl {
   plugin.Patches.Patch(typeof(BtrController).GetMethod("OnUpdate",new[]{typeof(float)}),prefix:new HarmonyMethod(typeof(BtrControl),nameof(AllowUpdate)));
   plugin.Patches.Patch(typeof(VehicleBase).GetMethod("IncomingToDestination",new[]{typeof(PathDestination)}),postfix:new HarmonyMethod(typeof(BtrControl),nameof(RouteArrived)));
   plugin.Patches.Patch(typeof(BtrController).GetMethod("OnIncomingToDestination"),postfix:new HarmonyMethod(typeof(BtrControl),nameof(Arrived)));
+  if(AccessTools.Method(typeof(BtrController),"CalculatePricesToDestination",new[]{typeof(PathDestination),typeof(bool)}) is {} calcPrices)
+   plugin.Patches.Patch(calcPrices,postfix:new HarmonyMethod(typeof(BtrControl),nameof(Arrived)));
   if(AccessTools.Method(typeof(BtrController),"HitFromPlayer") is {} hitPlayer)
    plugin.Patches.Patch(hitPlayer,prefix:new HarmonyMethod(typeof(BtrControl),nameof(BeforeHitFromPlayer)));
   if(AccessTools.Method(typeof(BtrController),"ExplosionCheck") is {} explosionCheck)

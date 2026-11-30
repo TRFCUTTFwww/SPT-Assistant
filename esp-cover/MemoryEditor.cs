@@ -290,7 +290,7 @@ internal static partial class MemoryEditor
     static Context CurrentContext()
     {
         var world = Singleton<GameWorld>.Instance;
-        return new(SceneManager.GetActiveScene().handle, world?.Pointer ?? IntPtr.Zero,
+        return new(SceneManager.GetActiveScene().handle.GetHashCode(), world?.Pointer ?? IntPtr.Zero,
             world?.MainPlayer?.Pointer ?? IntPtr.Zero, ItemSpawner.InRaid());
     }
 

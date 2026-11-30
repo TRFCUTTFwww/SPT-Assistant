@@ -24,7 +24,6 @@ internal static partial class GroundNavigation {
  static float lastPlannedAt;
  static NVector[] route=Array.Empty<NVector>();
  static NavMeshPath? nativePath;
- static Il2CppStructArray<float>? costs;
  static readonly GroundRouteVisual groundRoute=new("Local.Spt5.GroundNavigation");
  internal static float Horizon=>horizon.Value;
  internal static float ArrowSpacing=>spacing.Value;
@@ -63,16 +62,19 @@ internal static partial class GroundNavigation {
  }catch(Exception e){route=Array.Empty<NVector>();Hide();message="寻路暂不可用："+e.Message;Warn(e);}}
  static void Plan(Vector3 origin,Vector3 goal){
   forcePlan=false;lastPlannedAt=Time.unscaledTime;plannedOrigin=origin;plannedGoal=goal;route=Array.Empty<NVector>();partial=false;problem="";
-  nativePath??=new NavMeshPath();costs??=new Il2CppStructArray<float>(Enumerable.Repeat(1f,32).ToArray());
-  var types=new List<int>{0};for(int i=0;i<Math.Min(4,NavMesh.GetSettingsCount());i++){int id=NavMesh.GetSettingsByIndex(i).agentTypeID;if(!types.Contains(id))types.Add(id);}
+  nativePath??=new NavMeshPath();
   float bestGap=float.PositiveInfinity;bool sourceFound=false,targetFound=false;
-  foreach(int type in types){if(!NavMesh.SamplePositionFilter(origin,out var from,2.5f,type,NavMesh.AllAreas)||Math.Abs(from.position.y-origin.y)>1.8f)continue;sourceFound=true;
-   foreach(float radius in new[]{1.5f,3.5f}){if(!NavMesh.SamplePositionFilter(goal,out var to,radius,type,NavMesh.AllAreas)||Math.Abs(to.position.y-goal.y)>2.8f)continue;targetFound=true;
+  if(AiNavigation.TrySample(origin,out var from,2.5f,1.8f)){
+   sourceFound=true;
+   foreach(float radius in new[]{1.5f,3.5f}){
+    if(!AiNavigation.TrySample(goal,out var to,radius,2.8f))continue;
+    targetFound=true;
     nativePath.ClearCorners();
-    if(!NavMesh.CalculatePathFilterInternal(from.position,to.position,nativePath,type,NavMesh.AllAreas,costs))continue;var corners=RouteGeometry.Clean(nativePath.corners.Select(N));if(corners.Length<2||nativePath.status==NavMeshPathStatus.PathInvalid)continue;
+    if(!NavMesh.CalculatePath(from.position,to.position,NavMesh.AllAreas,nativePath))continue;
+    var corners=RouteGeometry.Clean(nativePath.corners.Select(N));if(corners.Length<2||nativePath.status==NavMeshPathStatus.PathInvalid)continue;
     bool complete=nativePath.status==NavMeshPathStatus.PathComplete;float gap=Vector3.Distance(U(corners[^1]),goal);int special=-1;for(int j=0;j<corners.Length-1;j++)if(RouteGeometry.SpecialConnection(corners[j],corners[j+1])){special=j;break;}
     if(special>=0){corners=corners.Take(special+1).ToArray();complete=false;if(corners.Length<2)continue;gap=Vector3.Distance(U(corners[^1]),goal);}
-    if(!complete&&gap>=bestGap)continue;route=corners;partial=!complete;bestGap=gap;if(special>=0)problem="路线在特殊连接前停止，请手动通过。";if(complete){message="路线已规划";Plugin.Self.Log.LogInfo($"Navigation path: target={targetName}, agent={type}, corners={route.Length}, length={RouteGeometry.Length(route):F1}, endpoint gap={gap:F1}");return;}
+    if(!complete&&gap>=bestGap)continue;route=corners;partial=!complete;bestGap=gap;if(special>=0)problem="路线在特殊连接前停止，请手动通过。";if(complete){message="路线已规划";Plugin.Self.Log.LogInfo($"Navigation path: target={targetName}, agent=0, corners={route.Length}, length={RouteGeometry.Length(route):F1}, endpoint gap={gap:F1}");return;}
    }
   }
   if(route.Length>=2){message="只能找到部分路线，末端需自行寻找通道。";return;}message=!sourceFound?"当前位置没有可用道路网格，请走回地面后重试。":!targetFound?"目标附近没有可用道路网格，可尝试靠近后重算。":"当前寻路网格没有连接到目标，无法生成路线。";
@@ -91,6 +93,6 @@ internal static partial class GroundNavigation {
   if(InterfaceMenu.Button(new Rect(rect.xMax-160,rect.y+272,160,32),"选择任务地点"))InterfaceMenu.Navigate("传送与导航","任务定位");
   var exits=ExfilDisplay.NavigationRows.OrderBy(e=>e.Available?0:1).ThenBy(e=>e.Distance).ToList();var view=new Rect(rect.x,rect.y+316,rect.width,Math.Max(50,rect.height-328));scroll=GUI.BeginScrollView(view,scroll,new Rect(0,0,view.width-18,Math.Max(50,exits.Count*73)));for(int i=0;i<exits.Count;i++){var exit=exits[i];float y=i*73;InterfaceMenu.Paragraph(new Rect(0,y,view.width-160,65),exit.Name+" · "+exit.Distance.ToString("F0")+" 米\n"+exit.State,exit.Available?InterfaceMenu.Text:Color.gray,12);if(InterfaceMenu.Button(new Rect(view.width-145,y+10,117,33),targetKey==exit.Id&&kind==Destination.Exit?"当前目标":"导航到这里",targetKey==exit.Id&&kind==Destination.Exit))ToExit(exit.Id,exit.Name);}if(exits.Count==0)InterfaceMenu.Label(new Rect(0,0,view.width-24,40),RaidClock.Active?"撤离点正在加载；可先选择物品或任务地点导航。":"进入战局后读取撤离点。",null,12);GUI.EndScrollView();
  }
- internal static void Shutdown(){Clear();worldPointer=IntPtr.Zero;groundRoute.DestroyVisual();nativePath?.ClearCorners();nativePath=null;costs=null;}
+ internal static void Shutdown(){Clear();worldPointer=IntPtr.Zero;groundRoute.DestroyVisual();nativePath?.ClearCorners();nativePath=null;}
  static void Warn(Exception e){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+20;Plugin.Self.Error(e);}
 }

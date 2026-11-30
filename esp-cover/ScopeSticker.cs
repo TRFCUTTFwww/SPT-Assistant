@@ -169,7 +169,7 @@ internal static partial class ScopeSticker
         };
         try
         {
-            if (!ImageConversion.LoadImage(loaded, bytes, !readable)) throw new InvalidDataException("图片解码失败。");
+            if (!UnityCompat.LoadImage(loaded, bytes, !readable)) throw new InvalidDataException("图片解码失败。");
             return loaded;
         }
         catch { UnityEngine.Object.Destroy(loaded); throw; }

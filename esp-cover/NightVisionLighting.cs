@@ -9,7 +9,7 @@ namespace LocalSpt5Esp;
 // native light/shadow resources. Only their intensity is scoped to a camera pass.
 // Native lighting buffers already belong to a camera, so mask them until that
 // camera leaves suppression instead of detaching/rebuilding them every frame.
-internal static class NightVisionLighting {
+internal static partial class NightVisionLighting {
  static Camera.CameraCallback? before,after;
  static readonly List<Light> lights=new();
  static readonly HashSet<IntPtr> lightIds=new();
@@ -19,6 +19,7 @@ internal static class NightVisionLighting {
  static float nextScan,nextError;
  static int frame=-1;
  static bool nightResetNeeded;
+ static long cameraPasses,suppressedPasses;static string lastError="";
  sealed record Detached(Camera Camera,CameraEvent Event,CommandBuffer Buffer,CommandBuffer[] Before);
  static readonly List<Detached> detached=new();
  static readonly Dictionary<(IntPtr Camera,IntPtr Buffer),CameraEvent[]> events=new();
@@ -32,6 +33,7 @@ internal static class NightVisionLighting {
   After(typeof(LightManager),"ManualOnRenderObject",nameof(CustomRendered));
   After(typeof(AreaRenderer),"Render",nameof(AreaRendered));
   After(typeof(TubeRenderer),"Render",nameof(TubeRendered));
+  InitializeRenderStack(p);
  }
  static void Add(Light? light){if(light!=null&&lightIds.Add(light.Pointer))lights.Add(light);}
  static void Scan(){
@@ -57,14 +59,15 @@ internal static class NightVisionLighting {
    after=DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(End));
    Camera.onPreCull+=before;Camera.onPostRender+=after;
   }
-  RestoreBuffers(true);
+  RestoreBuffers(true);RestoreRenderStackBuffers(true);
  }
  static bool Suppress(Camera? camera)=>before!=null&&camera!=null&&NightVisionAssist.SuppressLights(camera);
  static void Begin(Camera camera){
   long started=RuntimePerformance.Start(),stamp=started;
   try{
-   Frame();bool suppress=Suppress(camera);scope.Begin(camera.Pointer.ToInt64(),suppress);
+   Frame();cameraPasses++;bool suppress=Suppress(camera);scope.Begin(camera.Pointer.ToInt64(),suppress);
    if(!suppress)return;
+   suppressedPasses++;MaskRenderStack(camera);
    foreach(var volume in volumes.Values)if(volume!=null&&volume._camera?.Pointer==camera.Pointer)Volume(camera,volume);
    foreach(var manager in managers.Values)Managed(camera,manager);
    var flares=MultiFlare.FlareManager.Instance?.FlareRenderer?.TryCast<MultiFlare.FlareRenderer>();
@@ -134,15 +137,16 @@ internal static class NightVisionLighting {
    }catch(Exception e){Warn(e);nightResetNeeded=true;}
   }
  }
- static void Warn(Exception error){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+10;Plugin.Self.Log.LogWarning("Night vision lighting restoration: "+error.Message);}
+ static void Warn(Exception error){lastError=error.Message;if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+10;Plugin.Self.Log.LogWarning("Night vision lighting restoration: "+error.Message);}
  static void Fail(Exception error){try{Stop();}finally{Warn(error);}}
  static void Stop(){
   try{scope.Reset();}finally{
-   RestoreBuffers();
+   RestoreBuffers();RestoreRenderStackBuffers();
    if(before!=null)Camera.onPreCull-=before;if(after!=null)Camera.onPostRender-=after;
    before=after=null;frame=-1;
   }
  }
- internal static void Reset(){try{Stop();}finally{lights.Clear();lightIds.Clear();volumes.Clear();managers.Clear();events.Clear();cached=false;nextScan=0;}}
+ internal static void Reset(){try{Stop();}finally{lights.Clear();lightIds.Clear();volumes.Clear();managers.Clear();events.Clear();renderStackSources.Clear();cached=false;nextScan=0;}}
+ internal static object Diagnostics()=>new{active=before!=null,cameraPasses,suppressedPasses,lights=lights.Count,legacyVolumes=volumes.Count,legacyManagers=managers.Count,legacyMaskedBuffers=detached.Count,renderStackSources=renderStackSources.Count,renderStackMaskedBuffers=renderStackDetached.Count,renderStackMaskChanges,lastError,channels=NightVisionAssist.LightingDiagnostics()};
  internal static void Shutdown(){acceptSources=false;Reset();}
 }

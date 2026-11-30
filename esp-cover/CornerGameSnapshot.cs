@@ -87,9 +87,9 @@ internal static class CornerGameSnapshot {
   var results=new List<Exit>();
   var seen=new HashSet<IntPtr>();
   var position=player.Position;
-  if(controller.EligiblePoints(profile) is {} eligible)
+  if(ExfilDisplay.EligibleForPlayer(controller,player) is {} eligible)
    foreach(var point in eligible)Add(point);
-  if(controller.SecretEligiblePoints() is {} secret)
+  if(ExfilDisplay.SecretEligible(controller) is {} secret)
    foreach(var point in secret)Add(point);
   results.Sort((a,b)=>(a.DistanceMeters??double.MaxValue).CompareTo(b.DistanceMeters??double.MaxValue));
   return results.ToArray();

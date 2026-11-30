@@ -17,6 +17,9 @@ internal static class PlayerVisualGuard {
   log=plugin.Log;
   var method=AccessTools.Method(typeof(Player),"VisualPass");
   plugin.Patches.PatchSwapSafe("PlayerVisualGuard",method,new HarmonyMethod(typeof(PlayerVisualGuard),nameof(Ready)){priority=Priority.First});
+  plugin.Patches.PatchSwapSafe("PlayerLateUpdateGuard",AccessTools.Method(typeof(Player),"ComplexLateUpdate"),new HarmonyMethod(typeof(PlayerLateUpdateGuard),nameof(PlayerLateUpdateGuard.Ready)){priority=Priority.First});
+  if(AccessTools.DeclaredMethod(typeof(ClientPlayer),"ComplexLateUpdate") is {} clientLateUpdate)
+   plugin.Patches.PatchSwapSafe("ClientPlayerLateUpdateGuard",clientLateUpdate,new HarmonyMethod(typeof(PlayerLateUpdateGuard),nameof(PlayerLateUpdateGuard.Ready)){priority=Priority.First});
   string? previous=AppDomain.CurrentDomain.GetData(OwnerKey) as string;
   if(previous!=null){
    AppDomain.CurrentDomain.SetData(OwnerKey,null);

@@ -12,7 +12,7 @@ var player = Singleton<GameWorld>.Instance.MainPlayer;
 var sight = player.ProceduralWeaponAnimation.CurrentAimingMod;
 var manager = CameraManager.Instance.OpticCameraManager;
 var camera = manager.Camera;
-var updater = manager.Updater;
+var updater = manager.ActiveUpdater;
 var handler = new ScopeZoomHandler { _sightComponent = sight };
 var firearm = player.HandsController;
 handler.OnSmoothSensetivityChangeField = value => { firearm.SmoothFactor = value; firearm.UpdateSensitivity(); };
@@ -21,6 +21,10 @@ bool Near(float actual, float expected) => Math.Abs(actual - expected) <= Math.M
 updater._scopeZoomHandler = handler;
 updater._opticSight = manager.CurrentOpticSight;
 manager.CurrentOpticSight.CameraData = new ScopeSmoothCameraData { ScopeZoomHandler = handler };
+manager.CurrentOpticSight.OpticSettings.Camera.IsAdjustableOptic = true;
+#if !EFT_48558
+Check(manager.Updater == null, "RenderStack optics work while the legacy manager Updater is null");
+#endif
 sight.ScopeZoomValue = 12;
 
 bool Frame(float wheel, bool alt = true)
@@ -136,6 +140,7 @@ Frame(60);
 Check(camera.fieldOfView < 1, "fixed optics change through native CopyComponentFromOptic");
 Check(Near(firearm._aimingSens, firearm.UserSensitivity * firearm.FixedScopeSensitivity * OpticZoomRules.SensitivityScale(camera.fieldOfView, 12, 12)), "fixed optic mouse sensitivity follows magnification");
 Check(((ScopeCameraData)manager.CurrentOpticSight.CameraData).FieldOfView == 12, "fixed optic data is restored after native application");
+Check(manager.CurrentOpticSight.OpticSettings.Camera.DiscreteSettings.FieldOfView == 12, "RenderStack discrete defaults are restored after native application");
 Frame(0);
 Check(camera.fieldOfView < 1, "fixed optic zoom survives the next native update");
 OpticZoom.Enabled.Value = false;
@@ -148,5 +153,27 @@ Check(camera.fieldOfView == 12, "unload restores fixed optic camera data");
 Check(Near(firearm._aimingSens, firearm.UserSensitivity * firearm.FixedScopeSensitivity), "unload restores mouse sensitivity");
 OpticZoom.Enabled.Value = false;
 Check(Plugin.Self.Log.Warnings.Count == 0, "native zoom lifecycle emits no errors");
+
+#if !EFT_48558
+// Adjustable optics contain discrete defaults as well. They must wait for their own handler.
+manager.CurrentOpticSight = new();
+manager.CurrentOpticSight.OpticSettings.Camera.IsAdjustableOptic = true;
+updater._opticSight = manager.CurrentOpticSight;
+updater._scopeZoomHandler = null;
+camera.fieldOfView = 12;
+OpticZoom.Initialize(Plugin.Self);
+Frame(60);
+Check(camera.fieldOfView == 12, "pending adjustable initialization cannot fall back to discrete defaults");
+updater._scopeZoomHandler = handler;
+Frame(60);
+Check(camera.fieldOfView < 1, "adjustable optics recover after native handler initialization");
+OpticZoom.Enabled.Value = false;
+OpticZoom.Enabled.Value = true;
+player.ProceduralWeaponAnimation.IsAiming = false;
+Frame(60);
+Check(camera.fieldOfView is >= 6 and <= 24, "inactive optics cannot acquire extended zoom");
+player.ProceduralWeaponAnimation.IsAiming = true;
+OpticZoom.Shutdown();
+#endif
 
 Console.WriteLine($"PASS {checks} native optic pipeline, toggle, endpoints, fixed optics and unload checks");

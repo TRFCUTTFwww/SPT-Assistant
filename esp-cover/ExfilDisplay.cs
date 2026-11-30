@@ -70,10 +70,9 @@ internal static partial class ExfilDisplay {
    foreach(var type in new[]{typeof(ExfiltrationPoint),typeof(ScavExfiltrationPoint),typeof(SharedExfiltrationPoint)}){
     var method=type.GetMethods().Single(m=>m.DeclaringType==type&&m.Name=="InfiltrationMatch");p.Patches.Patch(method,postfix:new HarmonyMethod(typeof(ExfilDisplay),nameof(MatchOverride)));
    }
-   foreach(var method in typeof(ExfiltrationController).GetMethods().Where(m=>m.DeclaringType==typeof(ExfiltrationController)&&m.Name=="EligiblePoints")){
-    var prefix=method.GetParameters()[0].ParameterType==typeof(Profile)?nameof(EligibleProfile):nameof(EligibleEntryPoint);
-    p.Patches.Patch(method,postfix:new HarmonyMethod(typeof(ExfilDisplay),prefix));
-   }
+   // Leave game-owned EligiblePoints(Profile/string) unpatched: its reverse-P/Invoke
+   // trampoline has crashed at raid start on 48982. Force permissions are
+   // expressed through EligibleEntryPoints/EligibleIds and InfiltrationMatch.
    hooksReady=true;p.Log.LogInfo("Exfiltration permissions ready: same-faction unassigned-exit hooks");
   }catch(Exception e){hooksReady=false;p.Log.LogError("Exfiltration permission hooks unavailable: "+e);}
   try{
@@ -82,26 +81,42 @@ internal static partial class ExfilDisplay {
   }catch(Exception e){conditionsReady=false;p.Log.LogError("Exit requirement hooks unavailable: "+e);}
  }
  internal static void Keys(){if(Hotkeys.Pressed(ForceKey.Value)){Force.Value=!Force.Value;nextScan=0;}if(Hotkeys.Pressed(IgnoreKey.Value)){IgnoreRequirements.Value=!IgnoreRequirements.Value;nextScan=0;}}
- internal static void Reset(){RestoreConditions();rows.Clear();leverMarkers.Clear();linkedSwitches.Clear();originals.Clear();seenPresent.Clear();permissionOverrides.Clear();nextScan=nextSwitchScan=0;worldPointer=IntPtr.Zero;notice="";lastForce=lastIgnore=false;layoutDirty=true;pageIndex=0;}
+ internal static void Reset(){RestoreConditions();ResetNativeExfilTimers();activations.Clear();rows.Clear();leverMarkers.Clear();linkedSwitches.Clear();originals.Clear();seenPresent.Clear();permissionOverrides.Clear();nextScan=nextSwitchScan=0;worldPointer=IntPtr.Zero;notice="";lastForce=lastIgnore=false;layoutDirty=true;pageIndex=0;}
  static bool ConditionsActive=>conditionsReady&&IgnoreRequirements.Value;
 
  static bool CanBypass(ExfiltrationPoint point)=>ExfilRequirementRules.CanBypass(point.Status.ToString(),point.TryCast<EFT.Interactive.SecretExfiltrations.SecretExfiltrationPoint>()!=null,Lever(point),Train(point));
  static void MatchOverride(ExfiltrationPoint __instance,Player __0,ref bool __result){
   if(hooksReady&&Force.Value&&__0!=null&&__0.IsYourPlayer&&permissionOverrides.Contains(__instance.Pointer))__result=true;
  }
- static void EligibleProfile(Profile __0,ref Il2CppReferenceArray<ExfiltrationPoint> __result){var player=Singleton<GameWorld>.Instance?.MainPlayer;if(player!=null&&__0!=null&&__0.Id.ToString()==player.ProfileId)MergeEligible(ref __result);}
- static void EligibleEntryPoint(string __0,ref Il2CppReferenceArray<ExfiltrationPoint> __result){
-  var player=Singleton<GameWorld>.Instance?.MainPlayer;
-  if(player==null||!player.IsYourPlayer)return;
-  if(string.Equals(__0,player.Infiltration,StringComparison.OrdinalIgnoreCase)||
-     string.Equals(__0,player.Profile?.Info?.EntryPoint,StringComparison.OrdinalIgnoreCase))MergeEligible(ref __result);
+ // Snapshot reads must not invoke the native Profile overload: a 48982 crash
+ // reached il2cpp_runtime_invoke from CornerGameSnapshot.ReadExits. Enumerate the
+ // already assigned points without running the native query's naming side effects.
+ internal static ExfiltrationPoint[] EligibleForPlayer(ExfiltrationController controller,Player player){
+  var list=new List<ExfiltrationPoint>();
+  bool scav=player.Profile?.Side==EPlayerSide.Savage;
+  if(scav){
+   var points=controller.ScavExfiltrationPoints;
+   if(points!=null)foreach(var point in points)if(point!=null&&point.EligibleIds?.Contains(player.ProfileId)==true)list.Add(point);
+  }else{
+   string entry=(player.Profile?.Info?.EntryPoint??"").ToLowerInvariant();
+   var points=controller.ExfiltrationPoints;
+   if(entry.Length>0&&points!=null)foreach(var point in points)
+    if(point!=null&&ExfilPolicy.EntryAssigned(point.EligibleEntryPoints,entry,point.Settings?.Chance??0))list.Add(point);
+  }
+  var result=list.ToArray();
+  if(player.IsYourPlayer)MergeEligible(ref result);
+  return result;
  }
- static void MergeEligible(ref Il2CppReferenceArray<ExfiltrationPoint> result){
+ internal static ExfiltrationPoint[] SecretEligible(ExfiltrationController controller){
+  var points=controller.SecretExfiltrationPoints;
+  return points==null?Array.Empty<ExfiltrationPoint>():points.Where(point=>point!=null&&point.EligibleForPmc).Cast<ExfiltrationPoint>().ToArray();
+ }
+ static void MergeEligible(ref ExfiltrationPoint[] result){
   if(!hooksReady||!Force.Value)return;
   var list=new List<ExfiltrationPoint>();var seen=new HashSet<IntPtr>();
   if(result!=null)foreach(var p in result)if(p!=null&&seen.Add(p.Pointer))list.Add(p);
   foreach(var original in originals.Values)if(original.Point!=null&&permissionOverrides.Contains(original.Point.Pointer)&&seen.Add(original.Point.Pointer))list.Add(original.Point);
-  result=new Il2CppReferenceArray<ExfiltrationPoint>(list.ToArray());
+  result=list.ToArray();
  }
  static bool Money(ExfiltrationPoint point){
   var requirement=point.TransferItemRequirement;if(requirement==null)return false;
@@ -144,7 +159,7 @@ internal static partial class ExfilDisplay {
     if(original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}
    }catch(Exception e){Warn(e);}
   }
-  originals.Clear();permissionOverrides.Clear();
+  RestoreActivations();ResetNativeExfilTimers();originals.Clear();permissionOverrides.Clear();
  }
  static void RestoreConditions(){
   foreach(var entry in queuedCars.Values){
@@ -160,15 +175,21 @@ internal static partial class ExfilDisplay {
  static void UnlockPoint(ExfiltrationPoint point,Player player,bool assigned){
   if(!hooksReady||!Force.Value||point.TryCast<EFT.Interactive.SecretExfiltrations.SecretExfiltrationPoint>()!=null)return;
   var scav=point.TryCast<ScavExfiltrationPoint>();bool playerScav=player.Profile?.Side==EPlayerSide.Savage;
-  if(!ExfilPolicy.SameFaction(playerScav,scav!=null)||Money(point)||Train(point))return;
+  var settings=point.Settings;if(settings==null||!ExfilPolicy.CanForce(playerScav,scav!=null,settings.Chance,false,Money(point),Train(point)))return;
+  bool reactivate=ExfilPolicy.CanReactivate(point.Status.ToString(),settings.MinTime,settings.MaxTime,Lever(point));
+  if(point.Status==EExfiltrationStatus.NotPresent&&!reactivate)return;
   if(assigned&&point.Status!=EExfiltrationStatus.NotPresent)return;
   if(originals.ContainsKey(point.Pointer))return;
   var entries=point.EligibleEntryPoints;string entry=player.Profile?.Info?.EntryPoint??"";
   bool addScav=scav!=null&&scav.EligibleIds!=null&&!scav.EligibleIds.Contains(player.ProfileId);
   originals[point.Pointer]=new(point,entries,addScav,player.ProfileId);permissionOverrides.Add(point.Pointer);
-  if(addScav)scav!.EligibleIds!.Add(player.ProfileId);
-  var expanded=new List<string>();if(entries!=null)foreach(var e in entries)expanded.Add(e);
-  if(!string.IsNullOrEmpty(entry)&&!expanded.Contains(entry))expanded.Add(entry);point.EligibleEntryPoints=new Il2CppStringArray(expanded.ToArray());
+  if(addScav){RememberActivation(point);try{ExfiltrationController.Instance.AssignScavIdToPoint(scav!,player.ProfileId);}finally{FinishActivation(point);}}
+  // Native EligiblePoints(Profile) lowercases EntryPoint before filtering.
+  point.EligibleEntryPoints=new Il2CppStringArray(ExfilPolicy.ExpandedEntries(entries,entry,player.Infiltration));
+  if(reactivate){
+   RememberActivation(point);try{point.SetInitialStatus();}finally{FinishActivation(point);}
+   Plugin.Self.Log.LogInfo("Forced exit activated through native initial status: "+settings.Name+" / "+point.Status);
+  }
  }
  static void BuildLeverMarkers(Player player){
   leverMarkers.Clear();
@@ -212,9 +233,9 @@ internal static partial class ExfilDisplay {
    if(lastIgnore&&!IgnoreRequirements.Value)RestoreConditions();lastIgnore=IgnoreRequirements.Value;
    rows.Clear();leverMarkers.Clear();layoutDirty=true;if(!Enabled.Value&&!Force.Value&&!IgnoreRequirements.Value&&!GroundNavigation.WantsExitData&&!TeleportControl.WantsExitData)return;
    var controller=ExfiltrationController.Instance;if(controller==null){notice="撤离点正在加载";return;}
-   var assigned=new HashSet<IntPtr>();var eligible=controller.EligiblePoints(player.Profile);
+   var assigned=new HashSet<IntPtr>();var eligible=EligibleForPlayer(controller,player);
    if(eligible!=null)foreach(var point in eligible)if(point!=null)assigned.Add(point.Pointer);
-   var secretEligible=controller.SecretEligiblePoints();
+   var secretEligible=SecretEligible(controller);
    if(secretEligible!=null)foreach(var point in secretEligible)if(point!=null)assigned.Add(point.Pointer);
    var points=new Dictionary<IntPtr,ExfiltrationPoint>();
    var normal=controller.ExfiltrationPoints;if(normal!=null)foreach(var point in normal)if(point!=null)points[point.Pointer]=point;
@@ -225,6 +246,7 @@ internal static partial class ExfilDisplay {
    bool banned=controller.BannedPlayers!=null&&controller.BannedPlayers.Contains(player.RaidId);notice="";
    foreach(var point in points.Values){
     try{
+     if(!ExfilPolicy.ShouldDisplay(point.Settings?.Chance??0,point.Status.ToString()))continue;
      bool isAssigned=assigned.Contains(point.Pointer);
      if(Force.Value)UnlockPoint(point,player,isAssigned);
      bool forced=originals.ContainsKey(point.Pointer);
@@ -269,6 +291,7 @@ internal static partial class ExfilDisplay {
    var uniqueRows=rows.GroupBy(r=>r.Name.Trim(),StringComparer.OrdinalIgnoreCase)
     .Select(group=>group.OrderBy(r=>r.Available?0:1).ThenBy(r=>r.Distance).ThenBy(r=>r.Point.Pointer.ToInt64()).First() with {Faction=ExfilPolicy.MergeFactions(group.Select(r=>r.Faction))}).ToList();
    if(uniqueRows.Count<rows.Count&&!loggedDuplicateScan){loggedDuplicateScan=true;Plugin.Self.Log.LogInfo($"Exfil display merged duplicate triggers: {rows.Count} -> {uniqueRows.Count}");}
+   SyncNativeExfilTimers(player);
    rows.Clear();rows.AddRange(uniqueRows);
    rows.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
    BuildLeverMarkers(player);

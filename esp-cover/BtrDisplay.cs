@@ -24,6 +24,7 @@ internal static class BtrDisplay {
   Esp=FeatureConfig.Bind("18. BTR","BTR ESP","BTR 透视定位",true,"显示 BTR 的方框、位置、距离和当前路线状态，独立于路线信息窗。");
   Hook(plugin,typeof(BtrController),"MoveToDestination",new[]{typeof(string),typeof(int)},nameof(AfterMove));
   Hook(plugin,typeof(BtrController),"OnIncomingToDestination",new[]{typeof(PathDestination),typeof(bool),typeof(bool),typeof(bool)},nameof(AfterIncoming));
+  Hook(plugin,typeof(BtrController),"CalculatePricesToDestination",new[]{typeof(PathDestination),typeof(bool)},nameof(AfterIncoming));
   Hook(plugin,typeof(VehicleBase),"ToNextDestination",Type.EmptyTypes,nameof(AfterVehicleAdvance));
   plugin.Log.LogInfo("BTR display uses live vehicle current/target destinations with event fallback");
  }

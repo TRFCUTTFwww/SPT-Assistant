@@ -13,6 +13,12 @@ internal static class Smuggler
         plugin.Patches.Patch(AccessTools.DeclaredMethod(typeof(InventoryController), nameof(InventoryController.CheckInRaidItemsRestrictions)),
             prefix: new HarmonyMethod(typeof(Smuggler), nameof(UseEmptyCarryLimits)),
             finalizer: new HarmonyMethod(typeof(Smuggler), nameof(RestoreCarryLimits)));
+        if (AccessTools.DeclaredMethod(typeof(MatchmakerOperation), "ItemsRestrictionCheck") is { } matchmakerCheck)
+        {
+            plugin.Patches.Patch(matchmakerCheck,
+                prefix: new HarmonyMethod(typeof(Smuggler), nameof(BeforeMatchmakerRestrictions)),
+                finalizer: new HarmonyMethod(typeof(Smuggler), nameof(AfterMatchmakerRestrictions)));
+        }
         plugin.Patches.Patch(AccessTools.DeclaredMethod(typeof(Player.PlayerInventoryController), nameof(Player.PlayerInventoryController.HasDiscardLimit)),
             prefix: new HarmonyMethod(typeof(Smuggler), nameof(CheckDiscardLimit)));
         plugin.Patches.Patch(AccessTools.DeclaredMethod(typeof(Player.PlayerInventoryController), nameof(Player.PlayerInventoryController.GetItemsOverDiscardLimit)),
@@ -38,6 +44,21 @@ internal static class Smuggler
     {
         if (__state != null)
             __instance._restrictionsInRaid = __state;
+    }
+
+    private static void BeforeMatchmakerRestrictions(MatchmakerOperation __instance, out RaidLimits? __state)
+    {
+        __state = null;
+        var controller = __instance?.InventoryController;
+        if (controller != null)
+            UseEmptyCarryLimits(controller, out __state);
+    }
+
+    private static void AfterMatchmakerRestrictions(MatchmakerOperation __instance, RaidLimits? __state)
+    {
+        var controller = __instance?.InventoryController;
+        if (controller != null && __state != null)
+            RestoreCarryLimits(controller, __state);
     }
 
     // Throw/DestroyOverLimit enumerates this independently of HasDiscardLimit.

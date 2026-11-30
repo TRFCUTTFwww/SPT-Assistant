@@ -246,11 +246,11 @@ internal static partial class ItemInventoryEditor {
    jumpCharIndex=-1;
   }
   if(viewport.Contains(ev.mousePosition)&&ev.type==EventType.ScrollWheel){jsonScroll.y=Math.Clamp(jsonScroll.y+ev.delta.y*42,0,Math.Max(0,height-viewport.height));ev.Use();}
-  bool caretVisible=GUI.GetNameOfFocusedControl()=="LocalItemJson"&&ev.type==EventType.KeyDown;
+  bool caretVisible=UnityCompat.GetNameOfFocusedControl()=="LocalItemJson"&&ev.type==EventType.KeyDown;
   jsonScroll=GUI.BeginScrollView(viewport,jsonScroll,new Rect(0,0,width,height),false,true);
   try{
-   GUI.SetNextControlName("LocalItemJson");
-   jsonDraft=JsonEditorText.Accept(GUI.TextArea(new Rect(0,0,width,height),jsonDraft,jsonStyle));
+   UnityCompat.SetNextControlName("LocalItemJson");
+   jsonDraft=JsonEditorText.Accept(UnityCompat.TextArea(new Rect(0,0,width,height),jsonDraft,jsonStyle));
    if(caretVisible){
     var text=GUIUtility.GetStateObject(Il2CppInterop.Runtime.Il2CppType.Of<TextEditor>(),GUIUtility.keyboardControl)?.TryCast<TextEditor>();
     if(text!=null){var caret=jsonStyle.GetCursorPixelPosition(new(0,0,width,height),new GUIContent(jsonDraft),Math.Clamp(text.cursorIndex,0,jsonDraft.Length));

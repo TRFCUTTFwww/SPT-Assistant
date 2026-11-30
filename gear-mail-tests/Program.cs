@@ -6,6 +6,20 @@ using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+if(args.Contains("--live-pve-check")){
+ string priceAuditPath=args.SkipWhile(x=>x!="--live-pve-check").Skip(1).First();
+ using var priceAuditHttp=new HttpClient(new HttpClientHandler{AutomaticDecompression=System.Net.DecompressionMethods.All}){Timeout=TimeSpan.FromSeconds(45),MaxResponseContentBufferSize=32*1024*1024};
+ var priceAuditBook=new FleaPriceBook(priceAuditPath,priceAuditHttp);priceAuditBook.SetMode(FleaPriceBook.Pve);await priceAuditBook.Schedule(force:true)!;
+ var priceAuditFeed=priceAuditBook.Current.Online??throw new Exception("Live PvE download failed");
+ var priceAuditId=new MongoId("68e9654d72488961110dbf69");
+ if(priceAuditBook.Status().Failed||priceAuditFeed.Basis!="latest-low"||!priceAuditFeed.Prices.ContainsKey(priceAuditId))throw new Exception("Live PvE feed lacks reported PKPTS");
+ Console.WriteLine($"PASS network PvE source: PKPTS={priceAuditFeed.Prices[priceAuditId]}, prices={priceAuditFeed.Prices.Count}, observed={priceAuditFeed.Observed:O}");return;
+}
+if(args.Contains("--flea-prices-only")){
+ var priceTestGameRoot=Environment.GetEnvironmentVariable("SPT_GAME_ROOT")??"D:/SPT-5.0.0-48558";
+ var priceTestJson=new SPTarkov.Server.Core.Utils.JsonUtil([new SPTarkov.Server.Core.Utils.Json.SptJsonConverterRegistrator()]);
+ await FleaPriceChecks.Run(priceTestGameRoot,priceTestJson);return;
+}
 if(args.Contains("--online-offers")){OnlineOfferItemsChecks.Run();return;}
 if(args.Contains("--inventory-json")){InventoryJsonChecks.Run();return;}
 if(args.Contains("--hook-router")){PersistentHarmonyRouterChecks.Run();return;}

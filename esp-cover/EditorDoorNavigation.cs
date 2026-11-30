@@ -23,7 +23,6 @@ internal static class EditorDoorNavigation {
   try{
    marker.transform.SetParent(door.transform,false);
    var obstacle=marker.AddComponent<NavMeshObstacle>();
-   obstacle.shape=NavMeshObstacleShape.Box;
    // Use the physical door leaf, including its pivot offset on hinged doors.
    var collider=door.CollisionColliders?.Where(c=>c!=null&&!c.isTrigger)
     .OrderByDescending(c=>c.bounds.size.sqrMagnitude).FirstOrDefault()??door.Collider;
@@ -33,14 +32,14 @@ internal static class EditorDoorNavigation {
    if(shape!=null||mesh!=null){
     var bounds=shape!=null?new Bounds(shape.center,shape.size):mesh!.bounds;
     marker.transform.SetParent(collider.transform,false);
-    obstacle.center=bounds.center;obstacle.size=bounds.size;
+    marker.transform.localPosition=bounds.center;obstacle.size=bounds.size;
    }else{
     var bounds=collider.bounds;
     if(bounds.size.sqrMagnitude<.01f)throw new InvalidOperationException("这扇门的碰撞范围不可用。");
     marker.transform.SetParent(null,false);marker.transform.position=bounds.center;
     marker.transform.SetParent(door.transform,true);obstacle.size=bounds.size;
    }
-   obstacle.carving=true;obstacle.carveOnlyStationary=false;
+   obstacle.carving=true;
    marker.SetActive(true);
    barriers.Add(door.Pointer,new(door,marker));changed.Add(door.transform.position);
   }catch{UnityEngine.Object.Destroy(marker);throw;}

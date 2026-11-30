@@ -13,11 +13,9 @@ internal static class RaidStartClock {
  internal static int FixedSeconds(){
   var parts=clock.Value.Split(':');
   if(parts.Length!=3)throw new ArgumentException("保存的游戏时刻无效。");
-  int seconds=(int)TrainTimeRules.Parse(parts[0],parts[1],parts[2]);
-  if(seconds>=86400)throw new ArgumentException("游戏时刻不能超过一天。");
-  return seconds;
+  return RaidRules.TimeOfDay(parts[0],parts[1],parts[2]);
  }
- internal static void Save(string value,bool on=true){var parts=value.Split(':');if(parts.Length!=3)throw new ArgumentException("时刻格式为 HH:MM:SS。");int seconds=(int)TrainTimeRules.Parse(parts[0],parts[1],parts[2]);if(seconds>=86400)throw new ArgumentException("游戏时刻范围为 00:00:00～23:59:59。");clock.Value=TimeSpan.FromSeconds(seconds).ToString("hh\\:mm\\:ss");enabled.Value=on;RaidSelectionClock.ResetSelection();notice="下次行动的地图时刻已保存："+clock.Value;}
+ internal static void Save(string value,bool on=true){var parts=value.Split(':');if(parts.Length!=3)throw new ArgumentException("时刻格式为 HH:MM:SS。");int seconds=RaidRules.TimeOfDay(parts[0],parts[1],parts[2]);clock.Value=TimeSpan.FromSeconds(seconds).ToString("hh\\:mm\\:ss");enabled.Value=on;RaidSelectionClock.ResetSelection();notice="下次行动的地图时刻已保存："+clock.Value;}
  internal static void Tick(){
   if(!RaidClock.Active){SessionOverride=false;lastWorld=lastGame=lastDate=IntPtr.Zero;AppDomain.CurrentDomain.SetData(Marker,null);return;}
   var world=Singleton<GameWorld>.Instance;var date=world?.GameDateTime;var game=Singleton<AbstractGame>.Instance;if(world==null||date==null||game==null)return;

@@ -25,6 +25,7 @@ internal static partial class InterfaceMenu {
     ("服务端","配置参数")=>"保险 投保 回保 藏身处 制作 修理 交易 跳蚤 市场 insurance hideout crafting repair trading flea",
     ("服务端","业力与信誉")=>"Fence 声望 好感 信誉 业力 reputation standing karma",
     ("服务端","JSON 编辑")=>"配置 文件 字段 说明 手雷 AI 数据库 搜索 JSON config database grenade field editor",
+    ("数据","子弹")=>"弹头 弹药 口径 等级 伤害 穿甲 穿透 跳弹 全局 玩家 AI bullet ammunition caliber damage penetration ricochet",
     ("数据","角色管理")=>"藏身处 等级 经验 名称 阵营 hideout level experience profile",
     ("数据","JSON 编辑")=>"存档 JSON 编辑器 字段 说明 路径 树 节点 导入 导出 修改 profile json editor field schema tree node import export",
     ("战局与物资","本局物资")=>"仓库 战局仓库 stash inventory loot",
@@ -55,7 +56,7 @@ internal static partial class InterfaceMenu {
   string next=Field(new Rect(content.x+84,content.y,Math.Max(40,content.width-158),32),globalQuery);
   if(next!=globalQuery){globalQuery=next;searchScroll=Vector2.zero;capture=null;}
   if(globalQuery.Length==0)Label(new Rect(content.x+96,content.y,Math.Max(20,content.width-182),32),"搜索全部功能、说明或页面…",Color.Lerp(Text,Background,.55f),12);
-  if(Button(new Rect(content.xMax-66,content.y,66,32),"清空")){globalQuery="";capture=null;GUI.FocusControl(null);}
+  if(Button(new Rect(content.xMax-66,content.y,66,32),"清空")){globalQuery="";capture=null;UnityCompat.FocusControl(null);}
   content.y+=46;content.height-=46;
  }
  static void DrawGlobalResults(Rect content){
@@ -70,7 +71,7 @@ internal static partial class InterfaceMenu {
    if(item.Entry!=null){DrawEntry(item.Entry,new Rect(rect.x,rect.y,rect.width,92));Label(new Rect(rect.x+8,rect.y+96,rect.width-16,24),MenuSections.DisplayName(item.Section)+" / "+I18n.Text(Category(item.Entry)),Color.Lerp(Text,Background,.4f),11);}
    else if(WrappedButton(rect,I18n.Text(item.Title)+"\n"+I18n.Text(MenuSections.DisplayName(item.Section))+" / "+I18n.Text(item.Page)+"  ›"))navigate=item;
   }
-  GUI.EndScrollView();if(navigate!=null){if(navigate.Scav)ProfileAdminPanel.OpenScav();Navigate(navigate.Section,navigate.Page);GUI.FocusControl(null);}
+  GUI.EndScrollView();if(navigate!=null){if(navigate.Scav)ProfileAdminPanel.OpenScav();Navigate(navigate.Section,navigate.Page);UnityCompat.FocusControl(null);}
  }
  internal static object SearchDiagnostics(){
   if(searchIndex==null||cachedEnglish!=I18n.English)BuildSearchIndex();

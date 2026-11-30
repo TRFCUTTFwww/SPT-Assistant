@@ -20,7 +20,7 @@ internal static partial class WeaponEditor {
   owned.TryGetValue(gun.Pointer,out var state);state??=new Owned{Gun=gun,Owner=new LiveActorReference(Singleton<GameWorld>.Instance,owner),Original=gun.Template,Command=true};
   var previous=gun.Template;var previousClone=state.Clone;bool previousIgnore=state.Ignore,previousCommand=state.Command,existed=owned.ContainsKey(gun.Pointer);
   try{state.Command=true;state.Clone=copy;state.Ignore=ignore;owned[gun.Pointer]=state;gun._Template_k__BackingField=copy;
-   if(ignore)IgnoreMods(state);else RestoreMods(gun.Pointer);gun._lastModsCalculateFrame=-1;gun.RaiseRefreshEvent(true,true);owner.Physical?.MarkWeightAsDirty();
+   if(ignore)IgnoreMods(state);else RestoreMods(gun.Pointer);gun._modsCacheValid=false;gun.RaiseRefreshEvent(true,true);owner.Physical?.MarkWeightAsDirty();
    if(owner.HandsController?.TryCast<Player.FirearmController>()?.Item?.Pointer==gun.Pointer)owner.ProceduralWeaponAnimation?.UpdateWeaponVariables();
   }catch{RestoreMods(gun.Pointer);gun._Template_k__BackingField=previous;state.Clone=previousClone;state.Ignore=previousIgnore;state.Command=previousCommand;if(!existed)owned.Remove(gun.Pointer);else if(previousIgnore)IgnoreMods(state);throw;}
  }
@@ -74,7 +74,7 @@ internal static partial class WeaponEditor {
   foreach(var key in stashMods.Where(p=>p.Value.Owner==state.Gun.Pointer&&!seen.Contains(p.Key)).Select(p=>p.Key).ToArray()){
    var copy=stashMods[key];if(copy.Mod?.Template?.Pointer==copy.Copy.Pointer)copy.Mod._Template_k__BackingField=copy.Original;stashMods.Remove(key);
   }
-  state.Gun._lastModsCalculateFrame=-1;
+  state.Gun._modsCacheValid=false;
  }
  internal static bool IsContextIgnoringMods(Weapon gun,bool inRaid)=>inRaid?owned.TryGetValue(gun.Pointer,out var s)&&s.Ignore:stashOwned.TryGetValue(gun.Pointer,out var st)&&st.Ignore;
  internal static void ApplyContextWeapon(Weapon gun,bool inRaid,bool asTemplate,bool ignoreMods,Dictionary<string,double> values){
@@ -88,7 +88,7 @@ internal static partial class WeaponEditor {
     try{
      foreach(var pair in values)Set(tpl,defs[pair.Key],pair.Value);
      foreach(var pair in values){double wanted=defs[pair.Key].Integer?pair.Value:(float)pair.Value;if(Get(tpl,defs[pair.Key])!=wanted)throw new InvalidOperationException("参数未能生效："+defs[pair.Key].Name);}
-     gun._lastModsCalculateFrame=-1;gun.RaiseRefreshEvent(true,true);
+     gun._modsCacheValid=false;gun.RaiseRefreshEvent(true,true);
      if(player.HandsController?.TryCast<Player.FirearmController>()?.Item?.Pointer==gun.Pointer)player.ProceduralWeaponAnimation?.UpdateWeaponVariables();
      player.Physical?.MarkWeightAsDirty();
     }catch{foreach(var f in defs.Values)Set(tpl,f,Get(backup,f));throw;}
@@ -104,7 +104,7 @@ internal static partial class WeaponEditor {
    try{
     foreach(var pair in values)Set(tpl,defs[pair.Key],pair.Value);
     foreach(var pair in values){double wanted=defs[pair.Key].Integer?pair.Value:(float)pair.Value;if(Get(tpl,defs[pair.Key])!=wanted)throw new InvalidOperationException("参数未能生效："+defs[pair.Key].Name);}
-    gun._lastModsCalculateFrame=-1;gun.RaiseRefreshEvent(true,true);
+    gun._modsCacheValid=false;gun.RaiseRefreshEvent(true,true);
    }catch{foreach(var f in defs.Values)Set(tpl,f,Get(backup,f));throw;}
   }else{
    if(!stashOwned.TryGetValue(gun.Pointer,out var state)){
@@ -116,7 +116,7 @@ internal static partial class WeaponEditor {
     foreach(var pair in values)Set(state.Clone,defs[pair.Key],pair.Value);
     foreach(var pair in values){double wanted=defs[pair.Key].Integer?pair.Value:(float)pair.Value;if(Get(state.Clone,defs[pair.Key])!=wanted)throw new InvalidOperationException("参数未能生效："+defs[pair.Key].Name);}
     state.Ignore=ignoreMods;if(ignoreMods)ApplyStashIgnoreMods(state);else RestoreStashMods(gun.Pointer);
-    gun._lastModsCalculateFrame=-1;gun.RaiseRefreshEvent(true,true);
+    gun._modsCacheValid=false;gun.RaiseRefreshEvent(true,true);
    }catch{foreach(var f in defs.Values)Set(state.Clone,f,Get(backup,f));throw;}
   }
  }
@@ -128,7 +128,7 @@ internal static partial class WeaponEditor {
    if(stashOwned.Remove(gun.Pointer,out var state)){RestoreStashMods(gun.Pointer);if(gun.Template.Pointer==state.Clone.Pointer)gun._Template_k__BackingField=state.Original;}
    if(asTemplate&&stashShared.Remove(gun.Template.Pointer,out var common)){var defs=InspectFields(common.Template);foreach(var f in defs){var fld=new Field(f.Path,f.Name,f.Integer,f.Minimum);Set(common.Template,fld,Get(common.Original,fld));}}
   }
-  gun._lastModsCalculateFrame=-1;gun.RaiseRefreshEvent(true,true);
+  gun._modsCacheValid=false;gun.RaiseRefreshEvent(true,true);
   var player=Singleton<GameWorld>.Instance?.MainPlayer;
   if(player?.HandsController?.TryCast<Player.FirearmController>()?.Item?.Pointer==gun.Pointer)player.ProceduralWeaponAnimation?.UpdateWeaponVariables();
  }

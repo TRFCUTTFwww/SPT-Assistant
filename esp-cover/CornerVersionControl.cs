@@ -203,12 +203,12 @@ internal static partial class CornerVersionControl {
   boxScroll.x=0;boxScroll.y=Math.Clamp(boxScroll.y,0,Math.Max(0,height-viewport.height));
   var ev=Event.current;
   // Consume the wheel here so the surrounding settings page stays in place.
-  bool focused=GUI.GetNameOfFocusedControl()==control;
+  bool focused=UnityCompat.GetNameOfFocusedControl()==control;
   if(pointerInPage&&viewport.Contains(ev.mousePosition)){
    if(ev.type==EventType.ScrollWheel){boxScroll.y=Math.Clamp(boxScroll.y+ev.delta.y*42,0,Math.Max(0,height-viewport.height));ev.Use();}
    else if(ev.type==EventType.ContextClick||ev.type==EventType.MouseDown&&ev.button==1){
     string selection=focused?SelectedText(content):"";
-    copyMenu=selection.Length>0?new(control,selection,GUIUtility.GUIToScreenPoint(ev.mousePosition)):null;
+    copyMenu=selection.Length>0?new(control,selection,LocalSpt5Esp.UnityCompat.GuiToScreenPoint(ev.mousePosition)):null;
     ev.Use();
    }
   }
@@ -216,8 +216,8 @@ internal static partial class CornerVersionControl {
   bool revealCaret=focused&&ev.type==EventType.KeyDown;
   boxScroll=GUI.BeginScrollView(viewport,boxScroll,new Rect(0,0,width,height),false,true,GUIStyle.none,bar);
   try{
-   GUI.SetNextControlName(control);
-   string nextText=GUI.TextArea(new Rect(0,0,width,height),content,editable?16384:Math.Max(16384,content.Length),style);
+   UnityCompat.SetNextControlName(control);
+   string nextText=UnityCompat.TextArea(new Rect(0,0,width,height),content,editable?16384:Math.Max(16384,content.Length),style);
    if(revealCaret){
     var editor=FocusedEditor();
     if(editor!=null){
@@ -246,7 +246,7 @@ internal static partial class CornerVersionControl {
  }
  static Rect CopyMenuBounds(Rect content,CopyMenu menu){
   const float width=140,height=36;
-  var point=GUIUtility.ScreenToGUIPoint(menu.ScreenPosition);
+  var point=LocalSpt5Esp.UnityCompat.ScreenToGuiPoint(menu.ScreenPosition);
   return new(Math.Clamp(point.x,content.x,Math.Max(content.x,content.xMax-width)),
    Math.Clamp(point.y,content.y,Math.Max(content.y,content.yMax-height)),width,height);
  }
@@ -254,7 +254,7 @@ internal static partial class CornerVersionControl {
   if(copyMenu is not {} menu)return;
   var ev=Event.current;
   string value=menu.Control==ScriptControl?scriptDraft:testOutput;
-  if(GUI.GetNameOfFocusedControl()!=menu.Control||SelectedText(value)!=menu.Text){
+  if(UnityCompat.GetNameOfFocusedControl()!=menu.Control||SelectedText(value)!=menu.Text){
    copyMenu=null;return;
   }
   if(ev.type==EventType.MouseDown){

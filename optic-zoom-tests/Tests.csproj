@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <PropertyGroup>
+    <DefineConstants Condition="'$(EftBuild)' == '48558'">$(DefineConstants);EFT_48558</DefineConstants>
+    <DefineConstants Condition="'$(EftBuild)' == '48982'">$(DefineConstants);EFT_48982</DefineConstants>
+  </PropertyGroup>
   <ItemGroup><Compile Include="../esp-cover/OpticZoom.cs" Link="OpticZoom.cs"/><Compile Include="../esp-cover/OpticZoomRules.cs" Link="OpticZoomRules.cs"/></ItemGroup>
 </Project>

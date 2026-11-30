@@ -546,7 +546,7 @@ internal static class GridCellItemCreator {
   EnsureCatalogLoaded();
   var prevColor=GUI.color;
   bool prevEnabled=GUI.enabled;
-  int oldDepth=GUI.depth;GUI.depth=-850;
+  int oldDepth=LocalSpt5Esp.UnityCompat.GetGuiDepth();LocalSpt5Esp.UnityCompat.SetGuiDepth(-850);
   try{
    GUI.color=new Color(0,0,0,.55f);
    GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
@@ -589,7 +589,7 @@ internal static class GridCellItemCreator {
   }finally{
    GUI.enabled=prevEnabled;
    GUI.color=prevColor;
-   GUI.depth=oldDepth;
+   LocalSpt5Esp.UnityCompat.SetGuiDepth(oldDepth);
    var ev=Event.current;
    if(ev!=null&&(ev.isMouse||ev.type==EventType.ScrollWheel))ev.Use();
   }
@@ -699,8 +699,8 @@ internal static class GridCellItemCreator {
   }
   jsonScroll=GUI.BeginScrollView(viewport,jsonScroll,new Rect(0,0,textW,textH),false,true);
   try{
-   GUI.SetNextControlName("LocalGridAddJson");
-   jsonDraft=JsonEditorText.Accept(GUI.TextArea(new Rect(0,0,textW,textH),jsonDraft,jsonStyle));
+   UnityCompat.SetNextControlName("LocalGridAddJson");
+   jsonDraft=JsonEditorText.Accept(UnityCompat.TextArea(new Rect(0,0,textW,textH),jsonDraft,jsonStyle));
   }finally{GUI.EndScrollView();}
  }
 }

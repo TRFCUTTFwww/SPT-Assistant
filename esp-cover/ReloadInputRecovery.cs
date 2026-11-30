@@ -15,7 +15,7 @@ internal static class ReloadInputRecovery {
   string? screen=EFT.UI.Screens.EftScreenManager.Instance?.CurrentScreenController?.ScreenType.ToString();
   // Inventory, pause, dialogue and loading screens retain native cursor/input.
   if(screen==null||!screen.Contains("Battle",StringComparison.OrdinalIgnoreCase))return;
-  Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;Input.ResetInputAxes();pending=false;status="gameplay cursor restored";
+  Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;pending=false;status="gameplay cursor restored";
  }
  internal static object Diagnostics()=>new{pending,status,scale=Time.timeScale,focused=Application.isFocused,cursor=Cursor.lockState.ToString(),visible=Cursor.visible,menu=InterfaceMenu.Open,blocked=InterfaceMenu.InputBlocked,chat=RaidChat.Open,editor=WorldEditor.ModalOpen,free=DirectorStage.FreeActive,screen=EFT.UI.Screens.EftScreenManager.Instance?.CurrentScreenController?.ScreenType.ToString()};
 }

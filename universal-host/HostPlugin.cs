@@ -36,10 +36,13 @@ public sealed class HostPlugin:BasePlugin {
         manager.Dispatch(m=>m.Tick(),"Tick");
     }
     internal void LateTick()=>manager?.Dispatch(m=>m.LateTick(),"LateTick");
+    static bool guiDepthSupported=true;
+    static int TryGetGuiDepth(){if(!guiDepthSupported)return 0;try{return GUI.depth;}catch{guiDepthSupported=false;return 0;}}
+    static void TrySetGuiDepth(int value){if(!guiDepthSupported)return;try{GUI.depth=value;}catch{guiDepthSupported=false;}}
     internal void Draw()=>manager?.Dispatch(m=>{
         var matrix=GUI.matrix;var color=GUI.color;var background=GUI.backgroundColor;var content=GUI.contentColor;
-        var skin=GUI.skin;int depth=GUI.depth;bool enabled=GUI.enabled;
-        try {m.Draw();}finally {GUI.matrix=matrix;GUI.color=color;GUI.backgroundColor=background;GUI.contentColor=content;GUI.skin=skin;GUI.depth=depth;GUI.enabled=enabled;}
+        var skin=GUI.skin;int depth=TryGetGuiDepth();bool enabled=GUI.enabled;
+        try {m.Draw();}finally {GUI.matrix=matrix;GUI.color=color;GUI.backgroundColor=background;GUI.contentColor=content;GUI.skin=skin;TrySetGuiDepth(depth);GUI.enabled=enabled;}
     },"Draw");
     public override bool Unload() {
         try {manager?.Dispose();}finally {manager=null;Instance=null;if(driver!=null)UnityEngine.Object.Destroy(driver);driver=null;}

@@ -39,8 +39,10 @@ internal static class QuestLocations {
   if(!enabled.Value&&!Page&&!GroundNavigation.WantsQuestData)return;
   try{
    if(scanner==null&&Time.unscaledTime>=nextIndex){
-    nextIndex=Time.unscaledTime+30;indexed=false;anchors.Clear();
-    scanner=((IEnumerable<TriggerWithId>)UnityEngine.Object.FindObjectsOfType<TriggerWithId>(true).ToArray()).GetEnumerator();
+    // Scene trigger IDs are static within the raid; include inactive triggers
+    // once, retain the index, and let the explicit refresh button rebuild it.
+    nextIndex=float.PositiveInfinity;indexed=false;anchors.Clear();
+    scanner=((IEnumerable<TriggerWithId>)UnityEngine.Object.FindObjectsByType<TriggerWithId>(FindObjectsInactive.Include,FindObjectsSortMode.None).ToArray()).GetEnumerator();
    }
    if(scanner!=null){
     for(int i=0;i<32;i++){

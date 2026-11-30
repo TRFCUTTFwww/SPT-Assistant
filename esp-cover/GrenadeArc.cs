@@ -69,8 +69,6 @@ internal static class GrenadeArc {
   arcLine.enabled=false;
   arcLine.sharedMaterial=arcMaterial;
   arcLine.useWorldSpace=true;
-  arcLine.numCapVertices=3;
-  arcLine.numCornerVertices=2;
   arcLine.shadowCastingMode=ShadowCastingMode.Off;
   arcLine.receiveShadows=false;
   arcLine.lightProbeUsage=LightProbeUsage.Off;
@@ -136,12 +134,7 @@ internal static class GrenadeArc {
    Vector3 velocity=impulse/mass;
    if(!Finite(startPos)||!Finite(velocity)){HideLine();return;}
 
-   float drag=0f;
-   if(controller.GrenadePrefab.GrenadeItself!=null){
-    var body=controller.GrenadePrefab.GrenadeItself.GetComponent<Rigidbody>()
-     ??controller.GrenadePrefab.GrenadeItself.GetComponentInParent<Rigidbody>();
-    if(body!=null&&float.IsFinite(body.drag)&&body.drag>0)drag=body.drag;
-   }
+   const float drag=0f;
 
    origin=startPos;
    Vector3 position=origin;
@@ -224,6 +217,7 @@ internal static class GrenadeArc {
 
  internal static void Draw(Camera? camera){
   if(!enabled.Value||camera==null||points.Count<2||Event.current.type!=EventType.Repaint)return;
+  using var uiScale=UiScale.Begin();
   if(arcLine==null||!arcLine.enabled){
    for(int i=1;i<points.Count;i++){
     var a=OverlayProjection.ScreenPoint(camera,points[i-1]);

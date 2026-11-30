@@ -7,12 +7,12 @@ internal static partial class WorldEditor {
  sealed record ContextAction(string Name,bool Enabled,Action Execute,string Shortcut="");
  static ContextAction[] contextActions=Array.Empty<ContextAction>();
  static int contextChoice,contextFrame,contextTop;static Vector2 contextAnchor,contextPointer;static bool categoryMenu;static string contextTitle="场景编辑";
- static int ContextVisibleRows=>Math.Min(contextActions.Length,Math.Max(1,(Screen.height-74)/28));
+ static int ContextVisibleRows=>Math.Min(contextActions.Length,Math.Max(1,(UiScale.LogicalHeight-74)/28));
  static float ContextKeyWidth=>Math.Min(180,Math.Max(66,contextActions.Select(action=>action.Shortcut.Length*7f).DefaultIfEmpty(66).Max()));
- static Rect ContextBounds{get{var b=EditorMenuRules.Popup(contextAnchor.x,contextAnchor.y,Math.Max(252,ContextKeyWidth+176),58+ContextVisibleRows*28,Screen.width,Screen.height);return new(b.X,b.Y,b.Width,b.Height);}}
- static Vector2 MousePosition=>new(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
+ static Rect ContextBounds{get{var b=EditorMenuRules.Popup(contextAnchor.x/UiScale.Resolved,contextAnchor.y/UiScale.Resolved,Math.Max(252,ContextKeyWidth+176),58+ContextVisibleRows*28,UiScale.LogicalWidth,UiScale.LogicalHeight);return new(b.X,b.Y,b.Width,b.Height);}}
+ static Vector2 MousePosition=>new(Input.mousePosition.x,UnityEngine.Screen.height-Input.mousePosition.y);
  static void OpenContext(){
-  PruneSelection();contextAnchor=altCursor?MousePosition+new Vector2(14,10):new(Screen.width/2f+14,Screen.height/2f+10);
+  PruneSelection();contextAnchor=altCursor?MousePosition+new Vector2(14,10):new(UnityEngine.Screen.width/2f+14,UnityEngine.Screen.height/2f+10);
   if(SelectionKinds>1){categoryMenu=true;contextTitle="选择对象类别";SetContext(CategoryActions(OpenEditContext));return;}
   OpenEditContext(FirstSelectionKind);
  }
@@ -56,19 +56,20 @@ internal static partial class WorldEditor {
  static void ContextInput(){
   if(Time.frameCount<=contextFrame)return;
   if(!categoryMenu&&selectionKind==SelectionKind.Containers&&selectedContainers.Count>0){var current=Current();ContainerLootAvailability.Read(current);string name=EditorContextRules.Options.First(o=>o.Id=="loot-server").Name;for(int i=0;i<contextActions.Length;i++)if(contextActions[i].Name==name)contextActions[i]=contextActions[i] with{Enabled=selectedContainers.All(r=>ContainerLootAvailability.Allows(current,ContainerScene.Template(r.Resolve())))};}
-  var bounds=ContextBounds;var pointer=MousePosition;bool left=Input.GetMouseButtonDown(0),right=Input.GetMouseButtonDown(1);
+  var bounds=ContextBounds;var pointer=MousePosition/UiScale.Resolved;bool left=Input.GetMouseButtonDown(0),right=Input.GetMouseButtonDown(1);
   if((left||right)&&!bounds.Contains(pointer)){CancelContext();return;}
   if(right){if(!categoryMenu&&SelectionKinds>1)OpenContext();else CancelContext();return;}
   var available=Array.ConvertAll(contextActions,a=>a.Enabled);float wheel=Input.mouseScrollDelta.y;
   if(wheel!=0){contextChoice=EditorMenuRules.Next(available,contextChoice,wheel>0?-1:1);contextPointer=MousePosition;}
   else if(Input.GetKeyDown(KeyCode.DownArrow))contextChoice=EditorMenuRules.Next(available,contextChoice,1);
   else if(Input.GetKeyDown(KeyCode.UpArrow))contextChoice=EditorMenuRules.Next(available,contextChoice,-1);
-  else if((pointer-contextPointer).sqrMagnitude>1){contextPointer=pointer;contextChoice=EditorMenuRules.PointerRow(new(bounds.x,bounds.y,bounds.width,bounds.height),pointer.x,pointer.y,ContextVisibleRows,contextTop,available);}
+  else if((pointer-contextPointer/UiScale.Resolved).sqrMagnitude>1){contextPointer=MousePosition;contextChoice=EditorMenuRules.PointerRow(new(bounds.x,bounds.y,bounds.width,bounds.height),pointer.x,pointer.y,ContextVisibleRows,contextTop,available);}
   if(contextChoice>=0){if(contextChoice<contextTop)contextTop=contextChoice;else if(contextChoice>=contextTop+ContextVisibleRows)contextTop=contextChoice-ContextVisibleRows+1;}
   if(left){int row=EditorMenuRules.PointerRow(new(bounds.x,bounds.y,bounds.width,bounds.height),pointer.x,pointer.y,ContextVisibleRows,contextTop,available);if(row>=0)Run(contextActions[row].Execute);return;}
   if(Input.GetKeyDown(KeyCode.Return)&&contextChoice>=0&&contextChoice<contextActions.Length&&contextActions[contextChoice].Enabled)Run(contextActions[contextChoice].Execute);
  }
  static void DrawContext(){
+  using var uiScale=UiScale.Begin();
   var rect=ContextBounds;InterfaceMenu.Surface(rect,InterfaceMenu.Background,3);InterfaceMenu.Surface(new Rect(rect.x,rect.y,rect.width,25),Color.Lerp(InterfaceMenu.Background,InterfaceMenu.Text,.07f),3);
   InterfaceMenu.Label(new Rect(rect.x+10,rect.y,rect.width-20,25),categoryMenu?I18n.Text(contextTitle):I18n.Text(contextTitle)+(SelectionCount>0?" · "+SelectionName+" ×"+SelectionCount:""),InterfaceMenu.Accent,12);
   float keyWidth=ContextKeyWidth;

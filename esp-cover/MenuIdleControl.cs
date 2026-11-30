@@ -8,6 +8,8 @@ internal static class MenuIdleControl {
  internal static void Initialize(Plugin plugin){
   keepOpen=FeatureConfig.Bind("47. 主菜单挂机","Keep menu open","主菜单挂机不自动退出",true,"阻止主菜单长时间无操作自动退出游戏。");
   plugin.Patches.Patch(AccessTools.Method(typeof(AFKMonitor),"StartWaiting"),prefix:new HarmonyMethod(typeof(MenuIdleControl),nameof(BeforeWaiting)));
+  if(AccessTools.Method(typeof(AFKMonitor),"Start") is {} startMonitor)
+   plugin.Patches.Patch(startMonitor,prefix:new HarmonyMethod(typeof(MenuIdleControl),nameof(AllowIdleQuit)));
   plugin.Patches.Patch(AccessTools.Method(typeof(AFKMonitor),"TryQuitApplication"),prefix:new HarmonyMethod(typeof(MenuIdleControl),nameof(AllowIdleQuit)));
   plugin.Log.LogInfo("Main-menu AFK guard ready: idle monitor waits and idle-only quit suppressed; manual exit unchanged");
  }

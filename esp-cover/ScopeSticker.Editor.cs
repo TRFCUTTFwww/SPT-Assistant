@@ -221,7 +221,8 @@ internal static partial class ScopeSticker
     internal static void DrawEditor()
     {
         if (draft == null || InterfaceMenu.Open) return;
-        int oldDepth = GUI.depth; GUI.depth = -500;
+        using var uiScale = UiScale.Begin();
+        int oldDepth = LocalSpt5Esp.UnityCompat.GetGuiDepth(); LocalSpt5Esp.UnityCompat.SetGuiDepth(-500);
         try
         {
             KeepCursor();
@@ -266,7 +267,7 @@ internal static partial class ScopeSticker
         catch (Exception error) { notice = error.Message; }
         finally
         {
-            GUI.depth = oldDepth;
+            LocalSpt5Esp.UnityCompat.SetGuiDepth(oldDepth);
             var e = Event.current;
             if (e != null && (e.isMouse || e.type == EventType.ScrollWheel)) e.Use();
         }

@@ -53,7 +53,7 @@ internal static class Nw11ContactView
         var image = new Texture2D(2, 2, TextureFormat.RGBA32, true);
         try
         {
-            if (!ImageConversion.LoadImage(image, png.ToArray(), true)
+            if (!UnityCompat.LoadImage(image, png.ToArray(), true)
                 || image.width != AvatarSize || image.height != AvatarSize)
                 throw new InvalidDataException("Invalid Nw11 avatar");
             image.filterMode = FilterMode.Trilinear;

@@ -35,8 +35,6 @@ internal static class InfiniteInjectors {
     &&AccessTools.Method(helperType,"RemoveItem",new[]{typeof(Item)}) is {} removeMethod){
     plugin.Patches.Patch(removeMethod,prefix:new HarmonyMethod(typeof(InfiniteInjectors),nameof(BeforeRemoveMedItem)));
    }
-   plugin.Patches.Patch(AccessTools.PropertySetter(typeof(MedKitComponent),nameof(MedKitComponent.HpResource)),
-    prefix:new HarmonyMethod(typeof(InfiniteInjectors),nameof(BeforeResourceSetter)));
    plugin.Log.LogInfo("Infinite injectors ready: native MedEffect residue/multiplier and MedEffectHelper.RemoveItem protection");
   }catch(Exception error){
    plugin.Log.LogError("Infinite injectors patch failed: "+error);

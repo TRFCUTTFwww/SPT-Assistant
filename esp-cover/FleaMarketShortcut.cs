@@ -17,9 +17,16 @@ internal static class FleaMarketShortcut
     private static RectTransform? hitArea;
     private static bool visible, open;
     internal static bool Expanded => visible && open;
-    private static Rect Bounds => open
-        ? new Rect(Screen.width - Math.Min(462, Screen.width - 16), 72, Math.Min(450, Screen.width - 28), Screen.height - 88)
-        : new Rect(Screen.width - 144, 72, 132, 34);
+    private static Rect Bounds {
+        get {
+            int width=UiScale.LogicalWidth,height=UiScale.LogicalHeight;
+            return open
+                ? new Rect(width-Math.Min(462,width-16),72,Math.Min(450,width-28),height-88)
+                : new Rect(width-144,72,132,34);
+        }
+    }
+    private static Rect PhysicalBounds { get { var b=Bounds;float s=UiScale.Resolved;return new(b.x*s,b.y*s,b.width*s,b.height*s); } }
+
 
     internal static void Initialize(Plugin plugin)
     {
@@ -50,7 +57,7 @@ internal static class FleaMarketShortcut
         {
             if (blocker == null)
                 CreateBlocker();
-            var bounds = Bounds;
+            var bounds = PhysicalBounds;
             hitArea!.anchoredPosition = new Vector2(bounds.x, -bounds.y);
             hitArea.sizeDelta = bounds.size;
         }
@@ -97,9 +104,10 @@ internal static class FleaMarketShortcut
     {
         if (!visible || InterfaceMenu.Open)
             return;
+        using var uiScale = UiScale.Begin();
         var bounds = Bounds;
-        int depth = GUI.depth;
-        GUI.depth = -500;
+        int depth = LocalSpt5Esp.UnityCompat.GetGuiDepth();
+        LocalSpt5Esp.UnityCompat.SetGuiDepth(-500);
         try
         {
             InterfaceMenu.Panel(bounds);
@@ -116,7 +124,7 @@ internal static class FleaMarketShortcut
             InterfaceMenu.Label(new Rect(bounds.x + 12, bounds.y + 8, bounds.width - 64, 30), MenuSections.FleaMarket, InterfaceMenu.Accent, 18);
             if (InterfaceMenu.Button(new Rect(bounds.xMax - 44, bounds.y + 8, 32, 30), "×"))
             {
-                GUI.FocusControl(null);
+                UnityCompat.FocusControl(null);
                 open = false;
                 UpdateBlocker();
                 return;
@@ -125,7 +133,7 @@ internal static class FleaMarketShortcut
         }
         finally
         {
-            GUI.depth = depth;
+            LocalSpt5Esp.UnityCompat.SetGuiDepth(depth);
         }
     }
 

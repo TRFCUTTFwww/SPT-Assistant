@@ -31,13 +31,13 @@ internal static partial class WorldEditor {
    if(!registered)current.RegisterLoot(body);
    CorpseRevival.CopyHistory(current,copy.OriginalProfile,body.PlayerProfileID);
    var move=CaptureCorpseMove(new(current,body));try{FreezeCorpse(move);MoveCorpse(move,destination);}finally{RestoreCorpsePhysics(move,false);}
-  }catch{try{current.DestroyLoot(body.Cast<IKillable>());}catch{}throw;}
+  }catch{try{CorpseRemoval.Remove(current,body,false);}catch{}throw;}
   CorpseDisplay.Reset();RaidLoot.Invalidate();
  }
  static CorpseMove CaptureCorpseMove(CorpseReference reference){
   var body=reference.Resolve();
   var transforms=body.GetComponentsInChildren<Transform>().Select(t=>new TransformMove(t,t.position,t.rotation)).ToArray();
-  var physics=body.GetComponentsInChildren<Rigidbody>().Select(b=>new BodyMove(b,b.isKinematic,b.useGravity,b.velocity,b.angularVelocity)).ToArray();
+  var physics=body.GetComponentsInChildren<Rigidbody>().Select(b=>{bool kinematic=b.isKinematic;return new BodyMove(b,kinematic,!kinematic,b.velocity,b.angularVelocity);}).ToArray();
   return new(reference,CorpseDisplay.Position(body),transforms,physics);
  }
  static void FreezeCorpse(CorpseMove move){foreach(var value in move.Bodies){value.Body.isKinematic=true;value.Body.useGravity=false;}}

@@ -55,28 +55,28 @@ internal static partial class InterfaceMenu {
  static Color Parse(string value,Color fallback)=>ColorUtility.TryParseHtmlString(value,out var color)?color:fallback;
  static ConfigEntry<T> Bind<T>(string key,string name,T value,AcceptableValueBase? range=null)=>config.Bind("24. Interface",key,value,new ConfigDescription("",range,new CnConfig.ConfigurationManagerAttributes{DispName=name,Category="24. 界面与主题"}));
  internal static void Initialize(Plugin plugin,string pluginDirectory){
-  config=plugin.Config;ResetGlobalSearch();MemoryEditor.Initialize(config);InitializeBackgrounds(pluginDirectory);
+  config=plugin.Config;UiScale.Initialize(config);ResetGlobalSearch();MemoryEditor.Initialize(config);InitializeBackgrounds(pluginDirectory);
   menuKey=Bind("Menu key","主菜单按键",KeyCode.RightShift);
   background=Bind("Panel background","面板背景色","#121826");
   text=Bind("Panel text","面板文字色","#E5EDF5");
   accent=Bind("Panel accent","主题强调色","#77D9C7");
   opacity=Bind("Panel opacity","面板不透明度",.94f,new AcceptableValueRange<float>(.15f,1f));
   if(background.Value=="#111827")background.Value="#121826";if(accent.Value=="#38BDF8")accent.Value="#77D9C7";if(Math.Abs(opacity.Value-.86f)<.001f)opacity.Value=.94f;
-  AddSlot("noclip","穿墙速度",new Rect(Screen.width*.5f-130,Screen.height-110,260,32));
-  AddSlot("damagepreview","准星伤害",new Rect(Screen.width*.5f-240,Screen.height*.5f+22,480,48));
-  AddSlot("performance","性能监测",new Rect(12,Math.Max(12,Screen.height-240),354,165));
-  AddSlot("status","功能状态",new Rect(Math.Max(12,Screen.width-622),12,610,132));
+  AddSlot("noclip","穿墙速度",new Rect(UiScale.LogicalWidth*.5f-130,UiScale.LogicalHeight-110,260,32));
+  AddSlot("damagepreview","准星伤害",new Rect(UiScale.LogicalWidth*.5f-240,UiScale.LogicalHeight*.5f+22,480,48));
+  AddSlot("performance","性能监测",new Rect(12,Math.Max(12,UiScale.LogicalHeight-240),354,165));
+  AddSlot("status","功能状态",new Rect(Math.Max(12,UiScale.LogicalWidth-622),12,610,132));
   AddSlot("raidclock","战局时间",RaidClock.DefaultBounds());
-  AddSlot("navigation","路面导航",new Rect(Math.Max(12,Screen.width/2-190),Math.Max(12,Screen.height-172),380,72));
+  AddSlot("navigation","路面导航",new Rect(Math.Max(12,UiScale.LogicalWidth/2-190),Math.Max(12,UiScale.LogicalHeight-172),380,72));
   AddSlot("vitals","生存状态",new Rect(12,110,382,28));
   AddSlot("magazine","弹夹信息",new Rect(12,145,310,130));
-  AddSlot("aggro","仇恨追踪",new Rect(12,Screen.height/2-70,340,140));
-  AddSlot("armor","弹道与防护分析",new Rect(Screen.width-632,165,620,283));
-  AddSlot("exfil","撤离信息",new Rect(Screen.width-452,Screen.height-300,440,280));
-  AddSlot("population","局内人数",new Rect(12,12,Math.Min(880,Math.Max(350,Screen.width-660)),48));
-  AddSlot("incoming","受击来源",new Rect(12,Screen.height*.65f,720,288));
-  AddSlot("hits","命中提示",new Rect(Screen.width-672,Screen.height*.26f,660,160));
-  AddSlot("allkills","全战局击杀",new Rect(Screen.width-652,Screen.height*.49f,640,180));
+  AddSlot("aggro","仇恨追踪",new Rect(12,UiScale.LogicalHeight/2-70,340,140));
+  AddSlot("armor","弹道与防护分析",new Rect(UiScale.LogicalWidth-632,165,620,283));
+  AddSlot("exfil","撤离信息",new Rect(UiScale.LogicalWidth-452,UiScale.LogicalHeight-300,440,280));
+  AddSlot("population","局内人数",new Rect(12,12,Math.Min(880,Math.Max(350,UiScale.LogicalWidth-660)),48));
+  AddSlot("incoming","受击来源",new Rect(12,UiScale.LogicalHeight*.65f,720,288));
+  AddSlot("hits","命中提示",new Rect(UiScale.LogicalWidth-672,UiScale.LogicalHeight*.26f,660,160));
+  AddSlot("allkills","全战局击杀",new Rect(UiScale.LogicalWidth-652,UiScale.LogicalHeight*.49f,640,180));
   AddSlot("chat","聊天框",RaidChat.DefaultBounds());
   AddSlot(RaidNotifications.Slot,"事件通知",RaidNotifications.DefaultBounds());
   try{
@@ -174,7 +174,7 @@ internal static partial class InterfaceMenu {
   if(I18n.English){var content=new GUIContent(value);while(label.fontSize>10&&(label.wordWrap?label.CalcHeight(content,Math.Max(1,rect.width))>rect.height:label.CalcSize(content).x>rect.width))label.fontSize--;}
   if(outline&&Event.current.type==EventType.Repaint){
    // Snap the glyph baseline to physical pixels, including resized HUD rows.
-   float scale=Math.Max(.01f,GUIUtility.pixelsPerPoint);rect.x=(float)Math.Round(rect.x*scale)/scale;rect.y=(float)Math.Round(rect.y*scale)/scale;rect.height=(float)Math.Round(rect.height*scale)/scale;float pixel=1/scale;
+   float scale=Math.Max(.01f,GUIUtility.pixelsPerPoint*UiScale.Current);rect.x=(float)Math.Round(rect.x*scale)/scale;rect.y=(float)Math.Round(rect.y*scale)/scale;rect.height=(float)Math.Round(rect.height*scale)/scale;float pixel=1/scale;
    GUI.color=new Color(0,0,0,.95f);var edge=rect;edge.x-=pixel;GUI.Label(edge,value,label);edge.x+=2*pixel;GUI.Label(edge,value,label);edge=rect;edge.y-=pixel;GUI.Label(edge,value,label);edge.y+=2*pixel;GUI.Label(edge,value,label);GUI.color=color??Text;
   }
   GUI.Label(rect,value,label);GUI.color=old;}
@@ -184,7 +184,7 @@ internal static partial class InterfaceMenu {
   bool clicked=GUI.Button(rect,value,button);GUI.color=old;return clicked;
  }
  internal static string PasswordField(Rect rect,string value){Styles();Surface(rect,Color.Lerp(Background,Text,.085f),6);var old=GUI.color;GUI.color=Text;var result=GUI.PasswordField(rect,value,'●',field);GUI.color=old;return result;}
- internal static string Field(Rect rect,string value){Styles();Surface(rect,Color.Lerp(Background,Text,.085f),6);var old=GUI.color;GUI.color=Text;var result=GUI.TextField(rect,value,field);GUI.color=old;return result;}
+ internal static string Field(Rect rect,string value){Styles();Surface(rect,Color.Lerp(Background,Text,.085f),6);var old=GUI.color;GUI.color=Text;var result=UnityCompat.TextField(rect,value,field);GUI.color=old;return result;}
  internal static float ButtonHeight(string value,float width,float minimum=44){value=I18n.Text(value);Styles();return Math.Max(minimum,wrappedButton!.CalcHeight(new GUIContent(I18n.Text(value)),Math.Max(1,width)));}
  internal static float TextWidth(string value,int size){Styles();label!.fontSize=size;label.wordWrap=false;return label.CalcSize(new GUIContent(value)).x;}
  internal static float ParagraphHeight(string value,float width,int size=14){value=I18n.Text(value);Styles();wrappedLabel!.fontSize=size;return wrappedLabel.CalcHeight(new GUIContent(I18n.Text(value)),Math.Max(1,width));}
@@ -208,11 +208,13 @@ internal static partial class InterfaceMenu {
  internal static string Tabs(Rect rect,string[] choices,string selected,out float height){int columns=Math.Min(choices.Length,MenuWorkspaceLayout.Columns(rect.width));float width=(rect.width-8*(columns-1))/columns;height=MenuWorkspaceLayout.Height(choices.Length,rect.width)+10;for(int i=0;i<choices.Length;i++)if(Button(new Rect(rect.x+i%columns*(width+8),rect.y+i/columns*40,width,32),choices[i],selected==choices[i]))selected=choices[i];return selected;}
  internal static void Draw(){
   if(!Open)return;KeepCursor();try{
-   if(editing){int previousDepth=GUI.depth;try{GUI.depth=-10000;DrawLayout();}finally{GUI.depth=previousDepth;}return;}
+   using var uiScale=UiScale.Begin();
+   if(editing){int previousDepth=LocalSpt5Esp.UnityCompat.GetGuiDepth();try{LocalSpt5Esp.UnityCompat.SetGuiDepth(-10000);DrawLayout();}finally{LocalSpt5Esp.UnityCompat.SetGuiDepth(previousDepth);}return;}
    float width=Math.Min(1320,Screen.width-32),height=Math.Min(900,Screen.height-32);if(window.width!=width||window.height!=height)window=new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height);
    var e=Event.current;if(e.type==EventType.MouseDrag&&windowDrag){window.position=e.mousePosition-dragOffset;window.x=Math.Clamp(window.x,0,Math.Max(0,Screen.width-window.width));window.y=Math.Clamp(window.y,0,Math.Max(0,Screen.height-window.height));e.Use();}if(e.type==EventType.MouseUp)windowDrag=false;
    Panel(window);Surface(new Rect(window.x+10,window.y+10,202,window.height-20),Color.Lerp(Background,Color.black,.18f),10);Surface(new Rect(window.x+28,window.y+28,34,34),new Color(Accent.r,Accent.g,Accent.b,.14f),9);MenuIcons.Draw(new Rect(window.x+34,window.y+34,22,22),"战局",Accent);Label(new Rect(window.x+68,window.y+22,132,28),"SPT Assistant",Text,15);Label(new Rect(window.x+73,window.y+49,122,19),"v"+RuntimeModule.ReleaseVersion,Color.Lerp(Text,Background,.5f),11);
-   Label(new Rect(window.x+30,window.y+70,172,19),$"开发版 {RuntimeModule.BuildNumber}",Color.Lerp(Text,Background,.4f),11);
+   Label(new Rect(window.x+30,window.y+70,172,19),"构建时间（北京时间）",Color.Lerp(Text,Background,.4f),11);
+   Label(new Rect(window.x+30,window.y+88,172,19),RuntimeModule.BuildNumber.Replace(" UTC+08:00",""),Color.Lerp(Text,Background,.4f),11);
    if(Button(new Rect(window.xMax-224,window.y+55,202,27),I18n.English?"English · 中文":"中文 · English"))I18n.Toggle();if(Button(new Rect(window.xMax-70,window.y+20,48,30),"关闭")){SetOpen(false);return;}if(Button(new Rect(window.xMax-224,window.y+20,68,30),"布局")){editing=true;drag="";}if(Button(new Rect(window.xMax-148,window.y+20,68,30),contextKeys?"返回":"热键"))contextKeys=!contextKeys;
    var header=new Rect(window.x,window.y,window.width-250,74);if(e.type==EventType.MouseDown&&e.button==0&&header.Contains(e.mousePosition)){windowDrag=true;dragOffset=e.mousePosition-window.position;e.Use();}
    Label(new Rect(window.x+236,window.y+18,Math.Max(100,window.width-500),31),MenuSections.DisplayName(category),Text,23);
@@ -241,6 +243,7 @@ internal static partial class InterfaceMenu {
    if(category=="服务端"){ServerControlPanel.Draw(content,otherPage);return;}if(category=="剧情"){StoryPanel.Draw(content,otherPage);return;}if(category=="数据"&&otherPage is "技能" or "成就" or "钱包"){CharacterDataPanel.Draw(content,otherPage);return;}if(category=="AI 工作台"){AiWorkspace.Draw(content,otherPage);return;}if(category=="玩具枪工具"){ToyDeveloper.DrawWorkspace(content,otherPage);return;}if(category=="战局与物资"&&otherPage=="活动控制"){SeasonalEventControls.Draw(content);return;}
    if(category=="战局与物资"&&otherPage=="地图模式"){EventRaidLauncher.Draw(content);return;}
    switch((category,otherPage)){
+    case ("数据","子弹"):AmmoTuning.Draw(content);break;
     case ("枪械编辑","枪械参数"):WeaponEditor.Draw(content);break;
     case ("枪械编辑","游戏枪械预设"):PlayerWeaponPresets.Draw(content);break;
     case ("战斗与枪械","微自瞄"):SoftAimControl.Draw(content);break;
@@ -295,7 +298,7 @@ internal static partial class InterfaceMenu {
     default:DrawSettings(content);break;
    }
   }
- static void DrawAppearance(Rect content){float height=1246+slots.Count*65;scroll=GUI.BeginScrollView(content,scroll,new Rect(0,0,content.width-20,height));Appearance(new Rect(0,0,content.width-26,height));GUI.EndScrollView();}
+ static void DrawAppearance(Rect content){float height=1386+slots.Count*65;scroll=GUI.BeginScrollView(content,scroll,new Rect(0,0,content.width-20,height));Appearance(new Rect(0,0,content.width-26,height));GUI.EndScrollView();}
  static Vector2 funScroll;
  static void DrawFunFeatures(Rect content){
   var entries=config.Select(pair=>pair.Value).Where(e=>MenuSections.Number(e.Definition.Section)==61).ToArray();
@@ -348,6 +351,7 @@ internal static partial class InterfaceMenu {
  internal static void SetKeyBinding(ConfigEntryBase entry,object value){if(capture==entry)capture=null;entry.BoxedValue=value;}
  static string EnumName(object value)=>value switch{KillEffectStyle effect=>effect switch{KillEffectStyle.Pulse=>"脉冲环",KillEffectStyle.Sparks=>"碎光",_=>"脉冲环与碎光"},BossNameLanguage language=>language==BossNameLanguage.English?"英文":"俄文",AimMode mode=>CnConfig.AimName(mode),ExfilPanelMode mode=>mode==ExfilPanelMode.Off?"关闭":mode==ExfilPanelMode.Hold?"按住显示":"常开",ExfilMarkerMode mode=>mode==ExfilMarkerMode.Off?"关闭":mode==ExfilMarkerMode.Nearest?"最近":"全部",AimTargetPart part=>new[]{"头部","胸部","腹部","左臂","右臂","左腿","右腿"}[(int)part],_=>value.ToString()??""};
  static void Appearance(Rect rect){
+  UiScale.DrawControls(new Rect(rect.x,rect.y,rect.width,122));rect.y+=140;
   Label(new Rect(rect.x,rect.y,rect.width,30),"选择主题",Text,18);
   var names=new[]{"深海蓝","石墨绿","暖琥珀","浅色","纯黑极客","暗夜赤焰","午夜极光","曜石紫"};
   var colors=new[]{new[]{"#111827","#E5EDF5","#38BDF8"},new[]{"#171C19","#E8EEE9","#86CFA5"},new[]{"#221B17","#F4E9DB","#F0B866"},new[]{"#E5EAF1","#192536","#1672B8"},new[]{"#060709","#ECF2F8","#00E5FF"},new[]{"#080709","#F5ECEC","#FF4D6D"},new[]{"#0D131F","#E6F1F8","#4FE3C1"},new[]{"#16131F","#ECE8F8","#B58CFF"}};

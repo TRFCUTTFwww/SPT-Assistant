@@ -75,7 +75,7 @@ internal static partial class WorldEditor {
    if(job.Target is {} target)ContainerScene.Replace(current,target.Resolve(),containerRoot);
    else {var placed=ContainerScene.Create(current,ContainerScene.Prototype(current,job.Template)??throw new ArgumentException("原模型已不可用。"),containerRoots,job.Position,job.Rotation,job.Opened);if(job.Copy!=null)ContainerScene.Rename(placed,job.Copy.Name);}
    containerStatus=job.Target==null?"容器已放置。":"容器物资已重新生成。";FeatureToasts.Show(containerStatus);ClearContainerJob();
-  }catch(Exception e){containerStatus="容器操作失败："+e.GetBaseException().Message;Plugin.Self.Log.LogWarning(containerStatus);FeatureToasts.Show(containerStatus);ClearContainerJob();}
+  }catch(Exception e){containerStatus="容器操作失败："+e.GetBaseException().Message;Plugin.Self.Log.LogWarning(containerStatus+"\n"+e);FeatureToasts.Show(containerStatus);ClearContainerJob();}
  }
  static void ClearContainerJob(){containerJob=null;containerResponse=null;containerRoot=null;containerRoots.Clear();containerRequired=0;containerLoading=null;}
  static void ResetContainerJobs(){containerJobs.Clear();if(containerResponse is {} pending)_=pending.ContinueWith(t=>{_ = t.Exception;},TaskContinuationOptions.OnlyOnFaulted);ClearContainerJob();containerDraining=false;}

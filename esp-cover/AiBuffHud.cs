@@ -12,7 +12,7 @@ internal static class AiBuffHud {
  internal static bool Visible=>enabled.Value&&!InterfaceMenu.Open&&!Cursor.visible&&!DirectorStage.HudHidden&&RaidClock.Active&&target!=null&&target.HealthController?.IsAlive==true&&(target.ActiveHealthController?.Pointer??IntPtr.Zero)==health&&target.ProfileId==profile&&lines.Length>0;
  internal static void Reset(){target=null;world=health=IntPtr.Zero;profile=name="";lines=Array.Empty<string>();offset=0;nextRead=0;}
  internal static void Tick(GameWorld? current,Player? local){try{
-  if(!enabled.Value||!RaidClock.Active||current==null||local?.HealthController?.IsAlive!=true||InterfaceMenu.Open||Cursor.visible||DirectorStage.HudHidden){Reset();return;}
+  if(!enabled.Value||!RaidClock.Active||current==null||!current||local==null||!local||local.Destroyed||local.HealthController?.IsAlive!=true||InterfaceMenu.Open||Cursor.visible||DirectorStage.HudHidden){Reset();return;}
   if(world!=current.Pointer){Reset();world=current.Pointer;}
   if(Time.unscaledTime<nextRead)return;nextRead=Time.unscaledTime+.1f;
   var camera=OverlayProjection.MainCamera;var optics=CameraManager.Instance?.OpticCameraManager;

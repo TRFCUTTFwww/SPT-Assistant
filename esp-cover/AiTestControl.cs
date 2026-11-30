@@ -72,8 +72,7 @@ internal static class AiTestControl {
  internal static void Reset(){AiEquipmentEditor.Close();AiBackpackEditor.Close();CharacterBuffs.CloseAi();AiActorControl.Close();checkedBots.Clear();Resume();AiSpawnService.Reset();bots.Clear();world=null;player=null;spawnAt=null;worldPointer=IntPtr.Zero;nextScan=0;}
  static void CancelSpawn(bool user)=>AiSpawnService.Cancel(user);
  static Vector3 Ground(Vector3 point){
-  if(!NavMesh.SamplePosition(point,out var hit,2.5f,NavMesh.AllAreas)||Math.Abs(hit.position.y-point.y)>1.8f)throw new ArgumentException("所选位置没有可行走道路，请重新对准地面选点。");
-  if(player==null)throw new ArgumentException("本地玩家暂不可用。");return hit.position;
+  if(player==null)throw new ArgumentException("本地玩家暂不可用。");return AiSpawnService.Ground(point,player);
  }
  internal static bool TrySpawnPoint(out Vector3 point){point=spawnAt??default;return RaidClock.Active&&spawnAt.HasValue&&Singleton<GameWorld>.Instance?.Pointer==worldPointer;}
  static void Pick(bool sight){

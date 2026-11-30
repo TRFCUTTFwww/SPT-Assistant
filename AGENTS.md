@@ -1,6 +1,6 @@
 # 当前主仓库
 
-主 MOD 的活动仓库为 local-spt5-assistant-next；本机源码位于 `D:/EFT SPT 5.0BE/EFT SPT 5.0BE/_spt5_assistant_next`。旧 local-spt5-assistant 为只读归档，新仓库以当前源码建立独立初始提交，后续提交只记录新仓库的发展，不包含旧仓库 Git 历史。继续维护时不得重新导入旧 Git 历史或 history 源码快照。
+主 MOD 的活动仓库为 local-spt5-assistant-next；本机源码位于 `D:/SPT-Projects/_spt5_assistant_next`。旧 local-spt5-assistant 为只读归档，新仓库以当前源码建立独立初始提交，后续提交只记录新仓库的发展，不包含旧仓库 Git 历史。继续维护时不得重新导入旧 Git 历史或 history 源码快照。
 
 # AI 提交与协作
 

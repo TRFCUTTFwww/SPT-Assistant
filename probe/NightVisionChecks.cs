@@ -98,8 +98,14 @@ internal static class NightVisionChecks {
   }
   using var assembly=AssemblyDefinition.ReadAssembly(Path.Combine(sourceRoot,"esp-cover/bin/Release/net10.0/Local.Spt5.ESP.Core.dll"));
   var renderer=assembly.MainModule.Types.Single(t=>t.Name=="Nw11Vision");
-  var after=renderer.Methods.Single(m=>m.Name=="RenderGrade");
+  var after=renderer.Methods.Single(m=>m.Name=="BeforeGrade");
   check(!after.Body.Instructions.Select(i=>i.Operand).OfType<MethodReference>().Any(m=>m.Name is "ReadPixels" or "FindObjectsOfType" or "FindObjectsByType" or "Blit" or "GetTemporaryRT"),"active Nw11 grading reuses the native pass without frame readback, scene scans or extra blits");
+  IEnumerable<TypeDefinition> Flat(TypeDefinition t){yield return t;foreach(var nested in t.NestedTypes)foreach(var type in Flat(nested))yield return type;}
+  var calls=Flat(renderer).SelectMany(t=>t.Methods).Where(m=>m.HasBody).SelectMany(m=>m.Body.Instructions).Select(i=>i.Operand).OfType<MethodReference>().ToArray();
+  check(!calls.Any(m=>m.DeclaringType.FullName=="UnityEngine.RenderSettings"&&m.Name is "get_ambientLight" or "set_ambientLight"),"Nw11 cannot replace the stripped ambient probe with scene ambient color");
+  var begin=renderer.Methods.Single(m=>m.Name=="Begin");
+  check(begin.Body.Instructions.Any(i=>i.Operand is FieldReference f&&f.Name=="ambientSupported"),"ambient probe availability is checked before entering a camera lighting scope");
+  check(Math.Abs(NightVisionRules.Pixel(NightVisionRules.Nw11Day,.2f,.2f,.2f).R-.7290077f)<.00001f&&NightVisionRules.Nw11Day.Ambient==.12f&&NightVisionRules.Nw11Green.Gain==12,"Unity 2022 Nw11 presets and tone curve remain unchanged");
  }
  static void IntensityChecks(Action<bool,string> check,string sourceRoot){
   var values=new Dictionary<string,float>{{"AI",7.25f},{"player",2.5f},{"dim lamp",.005f},{"dark",0},{"disabled",12}};
@@ -123,5 +129,14 @@ internal static class NightVisionChecks {
   check(!calls.Any(m=>m.Name=="FindObjectsOfType")&&Calls(lighting.Methods.Single(m=>m.Name=="Scan")).Any(m=>m.Name=="FindObjectsByType"),"light refresh uses the unsorted native enumeration without scanning other component types");
   foreach(string method in new[]{"Frame","End"})
    check(!Calls(lighting.Methods.Single(m=>m.Name==method)).Any(m=>m.Name=="RestoreBuffers"),"native lighting buffers remain masked across stable frames and camera completion");
+  var assist=core.MainModule.Types.Single(t=>t.Name=="NightVisionAssist");
+  var suppressionFields=assist.Methods.Single(m=>m.Name=="SuppressLights").Body.Instructions.Select(i=>i.Operand).OfType<FieldReference>().Select(f=>f.Name).ToArray();
+  check(!suppressionFields.Any(f=>f is "fullLease" or "scopeLease"),"light suppression remains available when Unity 6 has no legacy night vision component");
+  check(Calls(assist.Methods.Single(m=>m.Name=="SuppressLights")).Any(m=>m.Name=="ProfileFor"),"light suppression shares the live player, camera and optic activation gates");
+  foreach(string method in new[]{"RenderStackAreaRendered","RenderStackTubeRendered","RenderStackVolumeRendered"})
+   check(Calls(lighting.Methods.Single(m=>m.Name==method)).Any(m=>m.Name=="TrackRenderStack"),"Unity 6 native lighting renderers register buffers for the camera mask");
+  var nativeMasks=lighting.Methods.Where(m=>m.Name=="MaskRenderStack").SelectMany(Calls).ToArray();
+  check(nativeMasks.Any(m=>m.DeclaringType.FullName=="RenderStackStructure.Core.OrderedBufferCollection"&&m.Name=="RemoveCommandBuffer"),"masking updates the native render order collection so other features cannot reattach the light");
+  check(Calls(lighting.Methods.Single(m=>m.Name=="RestoreRenderStackBuffers")).Any(m=>m.DeclaringType.FullName=="RenderStackStructure.Core.OrderedBufferCollection"&&m.Name=="AddCommandBuffer"),"native lighting restoration uses the original injection point and native priority ordering");
  }
 }

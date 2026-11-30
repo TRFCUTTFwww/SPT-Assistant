@@ -83,7 +83,7 @@ internal sealed class ScopeBoxes {
    if(indexBuffer==null||indexBuffer.Length<indices.Count)indexBuffer=new(Math.Max(1536,indices.Count*2));
    for(int i=0;i<vertices.Count;i++){vertexBuffer[i]=vertices[i];colorBuffer![i]=colors[i];}
    for(int i=0;i<indices.Count;i++)indexBuffer[i]=indices[i];
-   mesh!.Clear();mesh.SetVertices(vertexBuffer,0,vertices.Count);mesh.SetColors(colorBuffer!,0,colors.Count);mesh.SetTriangles(indexBuffer,0,indices.Count,0,false,0);mesh.RecalculateBounds();
+   mesh!.Clear();Unity6Mesh.Vertices(mesh,vertexBuffer,vertices.Count);Unity6Mesh.Colors(mesh,colorBuffer!,colors.Count);Unity6Mesh.Indices(mesh,indexBuffer,indices.Count);mesh.RecalculateBounds();
    // Use the same native render matrices and texture orientation as the actors.
    // Never freeze a LateUpdate camera matrix or force an orthographic overlay.
    commands.DrawMesh(mesh,Matrix4x4.identity,material!,0,0);

@@ -8,9 +8,9 @@ using EFT;
 using UnityEngine;
 using Runner=Il2CppSystem.Runtime.CompilerServices.AsyncMethodBuilderCore.MoveNextRunner;
 #if EFT_48558
-using MapLoadState=EFT.TarkovApplication._LoadMapAndData_d__236;
+using MapLoadState=EFT.TarkovApplication._LoadMapAndData_d__250;
 #else
-using MapLoadState=EFT.TarkovApplication._LoadMapAndData_d__237;
+using MapLoadState=EFT.TarkovApplication._LoadMapAndData_d__250;
 #endif
 namespace LocalSpt5Esp;
 internal static class EventMapTrace {

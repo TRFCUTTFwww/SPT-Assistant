@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><AssemblyName>Local.EditorLifecycleReview</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+<ItemGroup><Compile Include="Review.cs"/><Reference Include="$(GameRoot)/BepInEx/core/*.dll" Exclude="$(GameRoot)/BepInEx/core/dobby.dll"><Private>false</Private></Reference><Reference Include="$(GameRoot)/BepInEx/interop/*.dll"><Private>false</Private></Reference><Reference Include="$(GameRoot)/BepInEx/plugins/UniversalModHost/Local.ModHost.Contracts.dll"><Private>false</Private></Reference></ItemGroup>
+</Project>

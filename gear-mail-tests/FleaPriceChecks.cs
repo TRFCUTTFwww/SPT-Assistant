@@ -37,11 +37,19 @@ internal static class FleaPriceChecks
         internal string Pvp = "";
         internal string Pve = "";
         internal int Calls;
+        internal bool FailPrimary;
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
-            string content = request.RequestUri!.AbsolutePath.EndsWith("prices-pve.json") ? Pve : Pvp;
+            if(FailPrimary&&request.RequestUri!.Host=="json.tarkov.dev")
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            bool pve=request.RequestUri!.AbsolutePath.Contains("/pve/");
+            string content=pve?Pve:Pvp;
+            if(pve){
+                var entries=JsonSerializer.Deserialize<Dictionary<string,int>>(content)!;
+                content=JsonSerializer.Serialize(new{data=new{items=entries.ToDictionary(pair=>pair.Key,pair=>new{id=pair.Key,lastLowPrice=pair.Value,avg24hPrice=pair.Value*2,types=new[]{"keys"},updated=DateTimeOffset.UtcNow})}});
+            }
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(content) });
         }
     }
@@ -75,6 +83,7 @@ internal static class FleaPriceChecks
             book.SetListing(item, false);
             book.SetListing(missing, true);
             book.SetMode(FleaPriceBook.Pve);
+            handler.FailPrimary=true;
             await book.Schedule()!;
             Check(book.Current.TryGet(item, out price) && price == 700 && book.Current.Online!.Prices[item] == 4000,
                 "manual price overrides the independent PvE feed");
@@ -85,6 +94,15 @@ internal static class FleaPriceChecks
             Check(reloaded.Current.Listings[item] == false && reloaded.Current.Listings[missing], "listing choices survive a reload");
             Check(reloaded.Current.Online!.Prices[item] == 4000, "last good feed survives a reload");
 
+            Check(reloaded.Current.Online!.Basis==FleaLiveFeed.Basis,"Verified latest-low cache survives reload after primary-source failover");
+            string legacyPath=Path.Combine(path,"legacy");
+            Directory.CreateDirectory(legacyPath);
+            File.WriteAllText(Path.Combine(legacyPath,"settings.json"),"{\"Mode\":\"pve\",\"Overrides\":{}}");
+            File.WriteAllText(Path.Combine(legacyPath,"prices-pve.json"),JsonSerializer.Serialize(new Dictionary<string,int>{{item.ToString(),200000}}));
+            var legacyBook=new FleaPriceBook(legacyPath,http);
+            Check(legacyBook.Current.Online!.Basis!="latest-low","Legacy average cache is not mislabeled as current prices");
+            await legacyBook.Schedule()!;
+            Check(legacyBook.Current.Online!.Basis=="latest-low"&&legacyBook.Current.Online.Prices[item]==4000,"Freshly downloaded legacy cache is still migrated immediately");
             var templates = Activator.CreateInstance<TemplateTable>();
             var original = new Dictionary<MongoId, double> { [item] = 9000, [missing] = 5000 };
             typeof(TemplateTable).GetProperty(nameof(TemplateTable.Prices))!.SetValue(templates, original);

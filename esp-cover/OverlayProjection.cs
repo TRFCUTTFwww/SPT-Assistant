@@ -8,53 +8,83 @@ namespace LocalSpt5Esp;
 internal static class OverlayProjection {
  static Camera.CameraCallback? callback;
  static ConfigEntry<bool> markersInViewOnly=null!;
- static IntPtr pointer;static Matrix4x4 view,projection;static Rect viewport;
- static int frame=-10,guiFrame=-10,outputWidth,outputHeight;static float nextReport,nextCaptureError;
+ static IntPtr pointer;static Matrix4x4 view,viewProjection;
+ static int frame=-10,guiFrame=-10,outputWidth,outputHeight,captureWidth,captureHeight;
+ static float clipYSign=1,nextReport,nextCaptureError;
+ static bool fromRenderStack,stableProjection;static Vector2Int inputSize;
  internal static Camera? MainCamera {
   get { var camera=CameraManager.Instance?.Camera;return camera!=null&&camera.isActiveAndEnabled?camera:Camera.main; }
  }
  internal static void Initialize(){
   markersInViewOnly=FeatureConfig.Bind("14. Exfiltration","Markers in view only","地点标记仅显示镜头内",false,
    "按当前镜头视野过滤撤离点、BTR 站点、追踪物品和传送标记。");
-  callback=DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(Capture));Camera.onPreRender+=callback;
+  callback=DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(Capture));
+  Camera.onPreRender+=callback;Camera.onPostRender+=callback;
  }
  static void Capture(Camera camera){
   try{
    var main=MainCamera;if(camera==null||main==null||camera.Pointer!=main.Pointer)return;
-   view=camera.worldToCameraMatrix;var rendered=camera.projectionMatrix;var stable=camera.nonJitteredProjectionMatrix;
-   Span<float> renderValues=stackalloc float[16],stableValues=stackalloc float[16];
-   for(int i=0;i<16;i++){renderValues[i]=rendered[i];stableValues[i]=stable[i];}
-   bool useStable=OverlayProjectionRules.CanUseStable(renderValues,stableValues,camera.orthographic);
-   projection=useStable?stable:rendered;viewport=camera.rect;pointer=camera.Pointer;frame=Time.frameCount;
-   if(Time.unscaledTime>=nextReport){nextReport=Time.unscaledTime+30;Plugin.Self.Log.LogInfo($"ESP stable projection: camera={camera.name}, nonJittered={useStable}, sampleOffset=({rendered.m02-projection.m02:F7},{rendered.m12-projection.m12:F7}), output={Screen.width}x{Screen.height}");}
+   // RenderStack owns temporal jitter and restores Unity's camera after rendering.
+   // Its current shader constants retain the exact view and the stable output lens.
+   bool renderStack=OverlayRenderStack.TryRead(camera,out var capturedView,out var capturedVp,out var ySign,out var input);
+   bool stable=false;
+   if(!renderStack){
+    // Keep a valid pre-render capture if a later callback sees reset camera state.
+    if(pointer==camera.Pointer&&frame==Time.frameCount)return;
+    capturedView=camera.worldToCameraMatrix;var rendered=camera.projectionMatrix;var nonJittered=camera.nonJitteredProjectionMatrix;
+    Span<float> renderValues=stackalloc float[16],stableValues=stackalloc float[16];
+    for(int i=0;i<16;i++){renderValues[i]=rendered[i];stableValues[i]=nonJittered[i];}
+    stable=OverlayProjectionRules.CanUseStable(renderValues,stableValues,camera.orthographic);
+    capturedVp=(stable?nonJittered:rendered)*capturedView;ySign=1;
+   }
+   Span<float> viewValues=stackalloc float[16],vpValues=stackalloc float[16];
+   for(int i=0;i<16;i++){viewValues[i]=capturedView[i];vpValues[i]=capturedVp[i];}
+   if(!OverlayProjectionRules.ValidMatrix(viewValues)||!OverlayProjectionRules.ValidMatrix(vpValues))return;
+   view=capturedView;viewProjection=capturedVp;clipYSign=ySign;
+   captureWidth=UnityEngine.Screen.width;captureHeight=UnityEngine.Screen.height;
+   pointer=camera.Pointer;frame=Time.frameCount;
+   fromRenderStack=renderStack;stableProjection=renderStack||stable;inputSize=input;
   }catch(Exception e){pointer=IntPtr.Zero;if(Time.unscaledTime>=nextCaptureError){nextCaptureError=Time.unscaledTime+20;Plugin.Self.Log.LogWarning("ESP camera capture: "+e);}}
  }
- internal static void Shutdown(){if(callback!=null){Camera.onPreRender-=callback;callback=null;}pointer=IntPtr.Zero;frame=guiFrame=-10;}
- internal static void BeginGui(){guiFrame=Time.frameCount;outputWidth=Screen.width;outputHeight=Screen.height;}
- static bool HasCapturedView(Camera camera)=>pointer==camera.Pointer&&frame>=guiFrame-1&&guiFrame>=0;
+ internal static void Shutdown(){if(callback!=null){Camera.onPreRender-=callback;Camera.onPostRender-=callback;callback=null;}pointer=IntPtr.Zero;frame=guiFrame=-10;}
+ internal static void BeginGui(){
+  guiFrame=Time.frameCount;outputWidth=UnityEngine.Screen.width;outputHeight=UnityEngine.Screen.height;
+  if(pointer!=IntPtr.Zero&&OverlayProjectionRules.CurrentSnapshot(frame,guiFrame,captureWidth,captureHeight,outputWidth,outputHeight)&&Time.unscaledTime>=nextReport){
+   nextReport=Time.unscaledTime+30;Plugin.Self.Log.LogInfo($"ESP projection: source={(fromRenderStack?"RenderStack shader constants":"Unity camera")}, frame={frame}, stable={stableProjection}, input={inputSize.x}x{inputSize.y}, output={outputWidth}x{outputHeight}, gpuY={clipYSign}");
+  }
+ }
+ static bool HasCapturedView(Camera camera)=>pointer==camera.Pointer&&OverlayProjectionRules.CurrentSnapshot(frame,guiFrame,captureWidth,captureHeight,outputWidth,outputHeight);
  internal static bool ShouldDrawMarker(Camera camera,Vector3 screen)=>!markersInViewOnly.Value||InView(camera,screen);
  internal static bool InView(Camera camera,Vector3 screen){
+  screen=UiScale.ToPhysical(screen);
   bool captured=HasCapturedView(camera);
-  var rect=captured?viewport:camera.rect;
-  return OverlayProjectionRules.InViewport(screen.x,screen.y,screen.z,rect.x,rect.y,rect.width,rect.height,
-   captured?outputWidth:Screen.width,captured?outputHeight:Screen.height);
+  return OverlayProjectionRules.InViewport(screen.x,screen.y,screen.z,0,0,1,1,
+   captured?outputWidth:UnityEngine.Screen.width,captured?outputHeight:UnityEngine.Screen.height);
  }
- // IMGUI runs after camera rendering and image effects can reset camera state.
- // Reuse the scene's matrix, rather than projecting against a different view.
+ // RenderStack may leave camera.rect set to its input render region (e.g. 2/3).
+ // Screen overlays and pointer rays belong to the complete final output instead.
+ internal static Ray PointerRay(Camera camera,Vector2 physicalPoint){
+  int width=UnityEngine.Screen.width,height=UnityEngine.Screen.height;
+  if(width<=0||height<=0)throw new ArgumentException("Display output is not ready.");
+  var point=new Vector3(physicalPoint.x/width,physicalPoint.y/height);
+#if EFT_48982
+  return UnityCompat.ViewportPointToRay(camera,point);
+#else
+  return camera.ViewportPointToRay(point);
+#endif
+ }
  internal static Vector3 ScreenPoint(Camera camera,Vector3 position){
   if(HasCapturedView(camera)){
-   float x=view.m00*position.x+view.m01*position.y+view.m02*position.z+view.m03;
-   float y=view.m10*position.x+view.m11*position.y+view.m12*position.z+view.m13;
-   float z=view.m20*position.x+view.m21*position.y+view.m22*position.z+view.m23;
-   float cx=projection.m00*x+projection.m01*y+projection.m02*z+projection.m03;
-   float cy=projection.m10*x+projection.m11*y+projection.m12*z+projection.m13;
-   float w=projection.m30*x+projection.m31*y+projection.m32*z+projection.m33;
-   if(!float.IsFinite(w)||Math.Abs(w)<.000001f)return new(0,0,-1);
-   var pixel=OverlayProjectionRules.Pixels(cx/w*.5f+.5f,cy/w*.5f+.5f,viewport.x,viewport.y,viewport.width,viewport.height,outputWidth,outputHeight);
-   return new(pixel.X,pixel.Y,-z);
+   float depth=-(view.m20*position.x+view.m21*position.y+view.m22*position.z+view.m23);
+   float cx=viewProjection.m00*position.x+viewProjection.m01*position.y+viewProjection.m02*position.z+viewProjection.m03;
+   float cy=viewProjection.m10*position.x+viewProjection.m11*position.y+viewProjection.m12*position.z+viewProjection.m13;
+   float w=viewProjection.m30*position.x+viewProjection.m31*position.y+viewProjection.m32*position.z+viewProjection.m33;
+   if(!OverlayProjectionRules.TryViewport(cx,cy,w,depth,clipYSign,out var point))return new(0,0,-1);
+   var pixel=OverlayProjectionRules.OutputPixels(point.X,point.Y,outputWidth,outputHeight);
+   return UiScale.ToGui(new Vector3(pixel.X,pixel.Y,point.Z));
   }
-  var point=camera.WorldToViewportPoint(position);var rect=camera.rect;
-  var fallback=OverlayProjectionRules.Pixels(point.x,point.y,rect.x,rect.y,rect.width,rect.height,Screen.width,Screen.height);
-  return new(fallback.X,fallback.Y,point.z);
+  var fallbackPoint=camera.WorldToViewportPoint(position);
+  var fallback=OverlayProjectionRules.OutputPixels(fallbackPoint.x,fallbackPoint.y,UnityEngine.Screen.width,UnityEngine.Screen.height);
+  return UiScale.ToGui(new Vector3(fallback.X,fallback.Y,fallbackPoint.z));
  }
 }

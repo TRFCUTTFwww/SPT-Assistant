@@ -7,7 +7,7 @@ namespace LocalSpt5Esp;
 internal static partial class WorldEditor {
  internal static object Diagnostics(){
   var current=Singleton<GameWorld>.Instance;var local=current?.MainPlayer;
-  return new{active=Active,moving,moveIgnored=moveIgnored?.Value,moveInvincible=moveInvincible?.Value,selectedAirdrops=selectedAirdrops.Count,airdrops=current==null?0:AirdropControl.EditorDrops(current).Length,sniperBlind=MiscPanel.Options.SniperBlind,sniperProtected=MiscPanel.SniperProtected(local),sniperDamageBlocked=local?.ActiveHealthController is {} health&&MiscPanel.SniperDamage(health,EDamageType.Sniper),ordinaryBulletBlocked=local?.ActiveHealthController is {} h&&MiscPanel.SniperDamage(h,EDamageType.Bullet)};
+  return new{active=Active,moving,notice,selectionCount=SelectionCount,selectionKind=selectionKind.ToString(),moveIgnored=moveIgnored?.Value,moveInvincible=moveInvincible?.Value,selectedAirdrops=selectedAirdrops.Count,airdrops=current==null?0:AirdropControl.EditorDrops(current).Length,sniperBlind=MiscPanel.Options.SniperBlind,sniperProtected=MiscPanel.SniperProtected(local),sniperDamageBlocked=local?.ActiveHealthController is {} health&&MiscPanel.SniperDamage(health,EDamageType.Sniper),ordinaryBulletBlocked=local?.ActiveHealthController is {} h&&MiscPanel.SniperDamage(h,EDamageType.Bullet)};
  }
  internal static object CheckAirdrop(){
   var current=Current();if(moving||HasSelection||dialog.Length>0)throw new ArgumentException("请先结束编辑操作。");

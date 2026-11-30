@@ -24,10 +24,10 @@ internal static class AiFreePlacement {
   if(!Match(player,out var anchor))return;
   anchor.Reference.Resolve();
   var point=anchor.Point;
-  if(!NavMesh.SamplePosition(point,out var nav,.6f,NavMesh.AllAreas)){
+  if(!AiNavigation.TrySample(point,out var nav,.6f,.6f)){
    int mask=LayerMask.GetMask("Terrain","HighPolyCollider","LowPolyCollider");
    if(!Physics.Raycast(point+Vector3.up*.1f,Vector3.down,out var ground,200,mask,QueryTriggerInteraction.Ignore)||
-      !NavMesh.SamplePosition(ground.point,out nav,2f,NavMesh.AllAreas))
+      !AiNavigation.TrySample(ground.point,out nav,2f))
     throw new ArgumentException("固定点下方没有可行走地面，请把 AI 移到道路上方再解除。");
   }
   var mover=player.AIData?.BotOwner?.Mover;
@@ -46,7 +46,7 @@ internal static class AiFreePlacement {
   // Preserve exact airborne coordinates and synchronize the native mover on walkable ground.
   try{
    bot.StopMove();bot.Mover?.AllowTeleport();actor.Teleport(point,true);
-   bool ground=NavMesh.SamplePosition(point,out var nav,.4f,NavMesh.AllAreas)&&Vector3.Distance(nav.position,point)<=.35f;
+   bool ground=AiNavigation.TrySample(point,out var nav,.4f,.35f)&&Vector3.Distance(nav.position,point)<=.35f;
    anchors.Remove(actor.Pointer);
    bool pin=anchorInAir&&!ground;
    if(pin)anchors[actor.Pointer]=new(new(current,actor),actor,point,paused);

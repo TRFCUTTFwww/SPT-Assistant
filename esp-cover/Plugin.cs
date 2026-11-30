@@ -353,6 +353,7 @@ internal class Overlay {
  }
  void Warn(Exception e){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+20;Plugin.Self.Error(e);}
  public void OnGUI(){try{
+  using var uiScale=UiScale.Begin();
   camera=OverlayProjection.MainCamera;
   if(world==null||me==null||camera==null){AiRouteDisplay.Clear();return;}
   if(Event.current.type!=EventType.Repaint){if(style!=null)ArmorAnalysis.Draw(world,me,camera,style);return;}
@@ -560,7 +561,7 @@ internal class Overlay {
   GUI.color=color;GUI.DrawTexture(new Rect(from.x-2,from.y-2,4,4),Texture2D.whiteTexture);
   if(length<4)return;
   var matrix=GUI.matrix;
-  try{GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg,from);GUI.DrawTexture(new Rect(from.x,from.y,length,1),Texture2D.whiteTexture);}
+  try{UnityCompat.RotateAroundPivot(Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg,from);GUI.DrawTexture(new Rect(from.x,from.y,length,1),Texture2D.whiteTexture);}
   finally{GUI.matrix=matrix;}
  }
  static Color LootColor(Color color,float opacity)=>new(color.r,color.g,color.b,color.a*opacity);

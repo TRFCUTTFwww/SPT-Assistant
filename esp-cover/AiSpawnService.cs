@@ -31,10 +31,12 @@ internal static class AiSpawnService {
  internal static bool GameStarted {get{var game=Singleton<AbstractGame>.Instance;var timer=game?.GameTimer;return AiActivationRules.SpawnWindow(timer?.Status==GameTimer.EGameTimerStatus.Started,timer?.StartDateTime.HasValue==true,game?.TryCast<IBotGame>()?.BotsController?.IsEnable==true);}}
  internal static Vector3 Ground(Vector3 point,Player player,bool sceneRestore=false){
   if(!float.IsFinite(point.x)||!float.IsFinite(point.y)||!float.IsFinite(point.z))throw new ArgumentException("生成坐标无效。");
-  if(Physics.Raycast(point+Vector3.up*1.8f,Vector3.down,out var floor,6,LayerMask.GetMask("HighPolyCollider","Terrain","LowPolyCollider"),QueryTriggerInteraction.Ignore))point=floor.point;
-  if(!NavMesh.SamplePosition(point,out var hit,3,NavMesh.AllAreas)||Math.Abs(hit.position.y-point.y)>2)throw new ArgumentException("弹着点附近没有可行走地面，请对准有效地面。");
+  if(AiNavigation.TrySample(point,out var hit,3))return hit.position;
+  int mask=LayerMask.GetMask("HighPolyCollider","Terrain","LowPolyCollider");
+  if(Physics.Raycast(point+Vector3.up*1.8f,Vector3.down,out var floor,6,mask,QueryTriggerInteraction.Ignore)&&AiNavigation.TrySample(floor.point,out hit,3))return hit.position;
+  if(Physics.Raycast(point+Vector3.up*.15f,Vector3.down,out floor,6,mask,QueryTriggerInteraction.Ignore)&&AiNavigation.TrySample(floor.point,out hit,3))return hit.position;
+  throw new ArgumentException("所选地面附近没有 AI 可用的导航网格，请换到道路或原生 AI 活动区域。");
 
-  return hit.position;
  }
  internal static void Enqueue(GameWorld current,Vector3 position,AiSpawnOption option,int difficulty,int count,AiBirthPreset preset,string label,bool sceneRestore=false,CorpseRevival? revival=null){if(!option.Enabled)throw new ArgumentException(option.Unavailable);if(!Enum.TryParse<WildSpawnType>(option.Role,out _))throw new ArgumentException("当前客户端不支持此 AI 类型。");
   if(!RaidClock.Active||current.MainPlayer?.HealthController?.IsAlive!=true)throw new ArgumentException("请进入战局且保持存活。");

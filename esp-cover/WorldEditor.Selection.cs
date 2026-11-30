@@ -25,7 +25,7 @@ internal static partial class WorldEditor {
  static void TargetAt(int index){selectionIndex=Math.Clamp(index,0,Math.Max(0,SelectionCount-1));actor=selectionKind==SelectionKind.Ai&&selectedActors.Count>0?selectedActors[selectionIndex]:null;loot=selectionKind==SelectionKind.Items&&selectedItems.Count>0?selectedItems[selectionIndex]:null;}
  static Player[] SelectedActors()=>selectedActors.Select(reference=>{var value=reference.Resolve();if(!Editable(value))throw new ArgumentException("只允许编辑本机控制的普通 AI。");return value;}).ToArray();
  static Camera View=>EFT.CameraControl.CameraManager.Instance?.Camera??throw new ArgumentException("镜头尚未就绪。");
- static Ray PointerRay(bool mouse){var camera=View;if(!mouse)return camera.ViewportPointToRay(new Vector3(.5f,.5f));var rect=camera.rect;if(rect.width<=0||rect.height<=0)throw new ArgumentException("镜头尚未就绪。");return camera.ViewportPointToRay(new Vector3((Input.mousePosition.x/Screen.width-rect.x)/rect.width,(Input.mousePosition.y/Screen.height-rect.y)/rect.height));}
+ static Ray PointerRay(bool mouse){var camera=View;var point=mouse?new Vector2(Input.mousePosition.x,Input.mousePosition.y):new Vector2(UnityEngine.Screen.width*.5f,UnityEngine.Screen.height*.5f);return OverlayProjection.PointerRay(camera,point);}
  static void ReadPoint(GameWorld current,Ray ray){var hit=CrosshairProbe.Read(current,current.MainPlayer,ray,100);if(hit.State==CrosshairState.Overflow)throw new ArgumentException("目标过于复杂，请换一个位置重新选择。");point=hit.State==CrosshairState.Empty?ray.GetPoint(5):hit.Point;distance=hit.Distance>0?hit.Distance:5;}
  static void SyncCursor(){
   bool wanted=dialog.Length>0||altCursor;
@@ -87,6 +87,7 @@ internal static partial class WorldEditor {
   return true;
  }
  static void DrawSelection(){
+  using var uiScale=UiScale.Begin();
   OverlayProjection.BeginGui();
   void Mark(Vector3 position,string name,Color color){var p=OverlayProjection.ScreenPoint(View,position);if(p.z<=0||p.x<0||p.x>Screen.width||p.y<0||p.y>Screen.height)return;float x=p.x,y=Screen.height-p.y;InterfaceMenu.Surface(new Rect(x-7,y-7,14,2),color,0);InterfaceMenu.Surface(new Rect(x-7,y+5,14,2),color,0);InterfaceMenu.Surface(new Rect(x-7,y-7,2,14),color,0);InterfaceMenu.Surface(new Rect(x+5,y-7,2,14),color,0);InterfaceMenu.Label(new Rect(x+10,y-12,220,24),name,color,12);}
   foreach(var reference in selectedActors)try{var value=reference.Resolve();Mark(ActorSelectionPoint(value),value.Profile.Nickname,InterfaceMenu.Accent);}catch{}
@@ -96,7 +97,7 @@ internal static partial class WorldEditor {
   foreach(var reference in selectedContainers)try{var c=reference.Resolve();Mark(ContainerAnchor.Position(c),ContainerScene.Name(c),new Color(.5f,.85f,1));}catch{}
   foreach(var reference in selectedDoors)try{var door=reference.Resolve();Mark(door.transform.position,"门 · "+DoorReference.State(door),new Color(1,.45f,.35f));}catch{}
   foreach(var reference in selectedMines)try{var mine=reference.Resolve();Mark(mine.transform.position,"阔剑",new Color(1,.25f,.15f));}catch{}
-  if(dragging){var b=EditorSelectionRules.Box(dragStart.x,dragStart.y,dragEnd.x,dragEnd.y);var rect=new Rect(b.X,b.Y,b.Width,b.Height);var color=InterfaceMenu.Accent;InterfaceMenu.Surface(rect,new Color(color.r,color.g,color.b,.14f),0);InterfaceMenu.Surface(new Rect(rect.x,rect.y,rect.width,1),color,0);InterfaceMenu.Surface(new Rect(rect.x,rect.yMax-1,rect.width,1),color,0);InterfaceMenu.Surface(new Rect(rect.x,rect.y,1,rect.height),color,0);InterfaceMenu.Surface(new Rect(rect.xMax-1,rect.y,1,rect.height),color,0);}
+  if(dragging){var b=EditorSelectionRules.Box(dragStart.x,dragStart.y,dragEnd.x,dragEnd.y);var rect=new Rect(b.X/UiScale.Current,b.Y/UiScale.Current,b.Width/UiScale.Current,b.Height/UiScale.Current);var color=InterfaceMenu.Accent;InterfaceMenu.Surface(rect,new Color(color.r,color.g,color.b,.14f),0);InterfaceMenu.Surface(new Rect(rect.x,rect.y,rect.width,1),color,0);InterfaceMenu.Surface(new Rect(rect.x,rect.yMax-1,rect.width,1),color,0);InterfaceMenu.Surface(new Rect(rect.x,rect.y,1,rect.height),color,0);InterfaceMenu.Surface(new Rect(rect.xMax-1,rect.y,1,rect.height),color,0);}
   }
  static void DrawTargetNavigation(float x,ref float y,float width){
   if(SelectionCount<2)return;

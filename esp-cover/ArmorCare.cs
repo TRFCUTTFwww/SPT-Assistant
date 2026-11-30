@@ -23,7 +23,7 @@ internal static class ArmorCare {
   plugin.Patches.Patch(AccessTools.PropertyGetter(typeof(RepairableComponent),"RepairDegradation"),postfix:new HarmonyMethod(typeof(ArmorCare),nameof(RepairPreview)));
   var perkType=AccessTools.TypeByName("EFT.PerkManager");var usage=perkType==null?null:AccessTools.Method(perkType,"GetKeyUsageConsumptionChance",new[]{typeof(KeyComponent)});
   if(usage!=null){plugin.Patches.Patch(usage,postfix:new HarmonyMethod(typeof(ArmorCare),nameof(KeyChance)));keyHook=true;}
-#if EFT_48558
+#if EFT_48558 || EFT_48982
   plugin.Patches.Patch(AccessTools.Method(typeof(LocationAccessRequirementsUtility),"TryConsumeAccessRequirement"),prefix:new HarmonyMethod(typeof(ArmorCare),nameof(EntryKey)));
   entryHook=true;
 #endif
@@ -52,7 +52,7 @@ internal static class ArmorCare {
   var local=Singleton<GameWorld>.Instance?.MainPlayer;var equipment=local?.Profile?.Inventory?.Equipment;
   if(local?.IsYourPlayer==true&&equipment!=null&&equipment.TryFindItem(__0.Item.Id,out var item)&&item?.Pointer==__0.Item.Pointer)__result=0;
  }
-#if EFT_48558
+#if EFT_48558 || EFT_48982
  // Validate through the native selector first: a missing, exhausted or ineligible card must still fail.
  static bool EntryKey(Il2CppSystem.Collections.Generic.IEnumerable<Item> __0,Il2CppSystem.Collections.Generic.IReadOnlyDictionary<string,int> __1,Il2CppSystem.Func<Item,bool> __2,ref bool __result){
   var decision=EntryDecision(keys.Value,__0,__1,__2);if(decision==null)return true;__result=decision.Value;return false;

@@ -5,6 +5,13 @@ using EFT.CameraControl;
 using EFT.InventoryLogic;
 using HarmonyLib;
 using UnityEngine;
+#if EFT_48558
+using OpticUpdater = EFT.CameraControl.OpticComponentUpdater;
+using FixedOpticData = EFT.CameraControl.ScopeCameraData;
+#else
+using OpticUpdater = OpticCameraUpdaterRs;
+using FixedOpticData = OpticSettings.CameraModule.Discrete;
+#endif
 
 namespace LocalSpt5Esp;
 
@@ -14,8 +21,8 @@ internal static class OpticZoom
     static OpticSight? optic;
     static SightComponent? sight;
     static ScopeZoomHandler? handler;
-    static OpticComponentUpdater? updater;
-    static ScopeCameraData? fixedData;
+    static OpticUpdater? updater;
+    static FixedOpticData? fixedData;
     static int scopeIndex, scopeMode, inputFrame = -1;
     static bool custom;
     static float fov, nativeFov, nextError;
@@ -27,7 +34,7 @@ internal static class OpticZoom
         Enabled.SettingChanged += Changed;
         plugin.Patches.Patch(AccessTools.Method(typeof(ScopeZoomHandler), "UpdateFieldOfView"),
             prefix: new HarmonyMethod(typeof(OpticZoom), nameof(BeforeFieldOfView)));
-        plugin.Patches.Patch(AccessTools.Method(typeof(OpticComponentUpdater), "LateUpdate"),
+        plugin.Patches.Patch(AccessTools.Method(typeof(OpticUpdater), "LateUpdate"),
             prefix: new HarmonyMethod(typeof(OpticZoom), nameof(BeforeOpticUpdate)),
             postfix: new HarmonyMethod(typeof(OpticZoom), nameof(AfterOpticUpdate)));
         plugin.Patches.Patch(AccessTools.Method(typeof(ScopeZoomHandler), "ForceChangeScopeState"),
@@ -47,7 +54,12 @@ internal static class OpticZoom
         var aiming = animation?.CurrentAimingMod;
         var manager = CameraManager.Instance?.OpticCameraManager;
         var lens = manager?.CurrentOpticSight;
+#if EFT_48558
         var target = manager?.Updater;
+#else
+        // The RenderStack manager keeps the legacy Updater getter, but it always returns null.
+        var target = manager?.TryCast<OpticCameraManagerRs>()?._opticUpdater;
+#endif
         if (!Enabled.Value || player?.IsYourPlayer != true || player.HealthController?.IsAlive != true ||
             animation?.IsAiming != true || aiming == null || lens == null || target == null ||
             manager?.Camera == null || target._opticSight?.Pointer != lens.Pointer || DirectorStage.FreeActive)
@@ -64,11 +76,21 @@ internal static class OpticZoom
             updater = target;
             scopeIndex = aiming.SelectedScopeIndex;
             scopeMode = aiming.SelectedScopeMode;
+#if EFT_48558
             var zoom = lens.CameraData?.TryCast<ScopeSmoothCameraData>()?.ScopeZoomHandler;
+#else
+            var zoom = target._scopeZoomHandler;
+#endif
             if (zoom?._isInited == true && zoom._sightComponent?.Pointer == aiming.Pointer)
                 handler = zoom;
             else
+#if EFT_48558
                 fixedData = lens.CameraData?.TryCast<ScopeCameraData>();
+#else
+                // Adjustable settings also contain discrete defaults; wait for their own handler.
+                fixedData = lens.OpticSettings?.Camera?.IsAdjustableOptic == false
+                    ? lens.OpticSettings.Camera.DiscreteSettings : null;
+#endif
             minimum = OpticZoomRules.MinimumFov;
             maximum = OpticZoomRules.MaximumFov;
         }
@@ -175,13 +197,13 @@ internal static class OpticZoom
         catch (Exception error) { Failed(error); return true; }
     }
 
-    static void BeforeOpticUpdate(OpticComponentUpdater __instance)
+    static void BeforeOpticUpdate(OpticUpdater __instance)
     {
         try { if (Context() && updater?.Pointer == __instance.Pointer) Capture(); }
         catch (Exception error) { Failed(error); }
     }
 
-    static void AfterOpticUpdate(OpticComponentUpdater __instance)
+    static void AfterOpticUpdate(OpticUpdater __instance)
     {
         if (!custom || updater?.Pointer != __instance.Pointer) return;
         try

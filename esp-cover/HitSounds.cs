@@ -1,16 +1,16 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using BepInEx.Configuration;
 using Comfort.Common;
 using EFT.UI;
 using UnityEngine;
-using UnityEngine.Networking;
 namespace LocalSpt5Esp;
 internal static class HitSounds {
  internal static ConfigEntry<bool> Enabled=null!;
  static ConfigEntry<int> mode=null!;static ConfigEntry<float> volume=null!;static ConfigEntry<string> file=null!;
- static UnityWebRequest? loading;static AudioClip? custom;static string observed="",status="",loadingPath="";static DateTime stamp;static float nextPoll,nextHit,nextBuiltin;
+ static Task<UnityCompat.DecodedAudio>? loading;static AudioClip? custom;static string observed="",status="",loadingPath="";static DateTime stamp;static float nextPoll,nextHit,nextBuiltin;
  static bool previewAfterLoad,validatedBuiltins;static Vector2 scroll;
  internal static string Home=>Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","Sounds");
  internal static void Initialize(){
@@ -22,15 +22,17 @@ internal static class HitSounds {
  }
  static string ChosenPath()=>string.IsNullOrWhiteSpace(file.Value)?"":Path.GetFullPath(Path.IsPathRooted(file.Value.Trim(' ','"'))?file.Value.Trim(' ','"'):Path.Combine(Home,file.Value.Trim(' ','"')));
  static void ClearClip(){if(custom!=null)UnityEngine.Object.Destroy(custom);custom=null;}
- static void CancelLoad(){if(loading==null)return;try{loading.Abort();loading.Dispose();}catch{}loading=null;}
+ static void CancelLoad(){loading=null;}
  internal static void Shutdown(){CancelLoad();ClearClip();observed="";stamp=default;previewAfterLoad=false;nextHit=0;}
  internal static void Tick(){
   try{
    if(!validatedBuiltins&&Time.unscaledTime>=nextBuiltin){nextBuiltin=Time.unscaledTime+2;if(GUISounds.Exist(out var native)&&native?._UISounds is {} library){var insurance=library.GetUIClip(EUISoundType.InsuranceInsured);var quest=library.GetUIClip(EUISoundType.QuestSubTrackComplete);if(insurance!=null&&quest!=null){validatedBuiltins=true;Plugin.Self.Log.LogInfo($"Hit sound built-ins ready: insurance={insurance.length:F2}s, questSubTrackComplete={quest.length:F2}s; no preview played");}}}
-   if(loading!=null&&loading.isDone){
+   if(loading!=null&&loading.IsCompleted){
     var request=loading;loading=null;
-    try{if(request.result!=UnityWebRequest.Result.Success)throw new IOException(request.error);var clip=DownloadHandlerAudioClip.GetContent(request);if(clip==null||clip.length<=0)throw new IOException("音频未能解码。");ClearClip();custom=clip;status="已加载："+Path.GetFileName(loadingPath);if(previewAfterLoad){previewAfterLoad=false;Play(true);}}
-    finally{request.Dispose();}
+    var decoded=request.GetAwaiter().GetResult();
+    var clip=UnityCompat.CreateAudioClip("HitSound "+Path.GetFileNameWithoutExtension(loadingPath),decoded);
+    if(clip==null||clip.length<=0)throw new IOException("音频未能解码。");
+    ClearClip();custom=clip;status="已加载："+Path.GetFileName(loadingPath);if(previewAfterLoad){previewAfterLoad=false;Play(true);}
    }
    if(Time.unscaledTime<nextPoll)return;nextPoll=Time.unscaledTime+1;
    if(mode.Value!=2)return;
@@ -39,8 +41,8 @@ internal static class HitSounds {
    observed=path;stamp=changed;CancelLoad();ClearClip();
    if(path.Length==0){status="请选择自定义音频；当前回退到投保音效。";return;}
    if(!File.Exists(path))throw new FileNotFoundException("找不到自定义音频；当前回退到投保音效。",path);
-   var type=Path.GetExtension(path).ToLowerInvariant() switch{".wav"=>AudioType.WAV,".ogg"=>AudioType.OGGVORBIS,".mp3"=>AudioType.MPEG,_=>throw new ArgumentException("请选择 WAV、OGG 或 MP3 音频。")};
-   loadingPath=path;loading=UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri,type);loading.timeout=15;loading.SendWebRequest();status="正在加载："+Path.GetFileName(path);
+   _ = Path.GetExtension(path).ToLowerInvariant() switch{".wav" or ".ogg" or ".mp3"=>true,_=>throw new ArgumentException("请选择 WAV、OGG 或 MP3 音频。")};
+   loadingPath=path;loading=Task.Run(()=>UnityCompat.DecodeAudioFile(path));status="正在加载："+Path.GetFileName(path);
   }catch(Exception error){status=error.Message;previewAfterLoad=false;Plugin.Self.Log.LogWarning("Hit sound: "+error.Message);}
  }
  internal static void Confirmed(){if(!Enabled.Value||Time.unscaledTime<nextHit)return;nextHit=Time.unscaledTime+.06f;try{Play(false);}catch(Exception error){status=error.Message;}}

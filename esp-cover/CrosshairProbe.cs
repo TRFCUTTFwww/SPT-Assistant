@@ -23,16 +23,19 @@ internal static class CrosshairProbe {
   if(!reported&&bodies.Count>0){reported=true;Plugin.Self.Log.LogInfo($"Crosshair collider map ready: native body colliders={bodies.Count}, bodyMask={bodyMask}; native GunshotMask + body layers");}
  }
  internal static bool LocalCollider(GameWorld current,Player local,Collider collider){
+  if(!local||!collider)return false;
   if(collider.transform.IsChildOf(local.transform))return true;
   if(bodies.TryGetValue(collider.Pointer,out var entry))return entry.Actor.Pointer==local.Pointer;
   return current.PlayersColliders?.TryGetValue(collider,out var registered)==true&&registered?.ProfileId==local.ProfileId;
  }
  internal static CrosshairContact Read(GameWorld current,Player local,Camera camera,float range){
-  return Read(current,local,camera.ViewportPointToRay(new Vector3(.5f,.5f)),range);
+  if(!current||!local||!camera)return new(CrosshairState.Empty,null,null,default,0);
+  return Read(current,local,UnityCompat.ViewportPointToRay(camera,new Vector3(.5f,.5f)),range);
  }
  internal static CrosshairContact Read(GameWorld current,Player local,Ray ray,float range,bool ignoreEnvironment=false){
+  if(!current||!local||local.Destroyed)return new(CrosshairState.Empty,null,null,default,0);
   Refresh(current);
-  int nativeMask=EFTHardSettings.Instance!=null?(int)EFTHardSettings.Instance.GunshotMask:0;int mask=nativeMask|bodyMask;if(mask==0)mask=~0;
+  int nativeMask=EFTHardSettings.Instance!=null?(int)EFTHardSettings.Instance.GunshotMask:0;int mask=nativeMask|bodyMask|LayerMask.GetMask("HighPolyCollider","Terrain","LowPolyCollider");if(mask==0)mask=~0;
   // Opt-in laser mode still tests exact native player shapes below. Other callers
   // retain environment queries and their overflow/nearest-obstacle behavior.
   int count=ignoreEnvironment?0:Physics.RaycastNonAlloc(ray.origin,ray.direction,hits,range,mask,QueryTriggerInteraction.Collide);

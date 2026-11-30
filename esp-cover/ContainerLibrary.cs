@@ -16,8 +16,18 @@ internal static class ContainerLibrary {
  internal static bool Busy=>loading!=null||prefab!=null;
  static readonly HashSet<string> available=new(StringComparer.Ordinal);static bool indexed;static float nextProbe;
  internal static bool Available(string id){
-  if(!indexed){indexed=true;try{using var catalog=JsonDocument.Parse(File.ReadAllText(Path.Combine(DirectoryPath,"catalog.json")));foreach(var entry in catalog.RootElement.EnumerateObject())if(entry.Name.Length==24&&entry.Value.TryGetProperty("version",out var version)&&version.GetInt32()==2&&File.Exists(Path.Combine(DirectoryPath,entry.Name+".bundle")))available.Add(entry.Name);}catch(Exception e){Plugin.Self.Log.LogWarning("Container library index unavailable: "+e.GetBaseException().Message);}}
+  if(!indexed){indexed=true;try{using var catalog=JsonDocument.Parse(File.ReadAllText(Path.Combine(DirectoryPath,"catalog.json")));foreach(var entry in catalog.RootElement.EnumerateObject())if(entry.Name.Length==24&&entry.Value.TryGetProperty("version",out var version)&&version.GetInt32()==2&&CompatibleBundle(Path.Combine(DirectoryPath,entry.Name+".bundle")))available.Add(entry.Name);}catch(Exception e){Plugin.Self.Log.LogWarning("Container library index unavailable: "+e.GetBaseException().Message);}}
   return available.Contains(id);
+ }
+ static bool CompatibleBundle(string path){
+  if(!File.Exists(path))return false;
+  try{
+   using var stream=File.OpenRead(path);using var reader=new BinaryReader(stream);
+   string ReadString(){var bytes=new List<byte>();byte b;while((b=reader.ReadByte())!=0){if(bytes.Count>128)throw new InvalidDataException("Invalid bundle header");bytes.Add(b);}return System.Text.Encoding.ASCII.GetString(bytes.ToArray());}
+   if(ReadString()!="UnityFS")return false;reader.ReadBytes(4);ReadString();string engine=ReadString();
+   string Family(string value)=>string.Join(".",value.Split('.').Take(2));
+   return Family(engine)==Family(Application.unityVersion);
+  }catch{return false;}
  }
  internal static string Status(string id)=>errors.TryGetValue(id,out var error)?error:Busy&&id==template?"正在异步加载跨地图模型…":loaded.ContainsKey(id)?"跨地图模型已加载。":Available(id)?"本机模型库可加载；无需进入来源地图。":"模型库尚未收录此容器。";
  internal static GameObject? Get(string id)=>loaded.GetValueOrDefault(id);

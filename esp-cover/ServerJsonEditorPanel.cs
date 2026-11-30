@@ -418,12 +418,12 @@ internal static class ServerJsonEditorPanel
         codeScroll.y = Math.Clamp(codeScroll.y, 0, Math.Max(0, height - viewport.height));
         var ev = Event.current;
         if (viewport.Contains(ev.mousePosition) && ev.type == EventType.ScrollWheel) { codeScroll.y = Math.Clamp(codeScroll.y + ev.delta.y * 42, 0, Math.Max(0, height - viewport.height)); ev.Use(); }
-        bool revealCaret = GUI.GetNameOfFocusedControl() == Control && ev.type == EventType.KeyDown;
+        bool revealCaret = UnityCompat.GetNameOfFocusedControl() == Control && ev.type == EventType.KeyDown;
         codeScroll = GUI.BeginScrollView(viewport, codeScroll, new(0, 0, width, height), false, true, GUIStyle.none, GUI.skin.verticalScrollbar);
         try
         {
-            GUI.SetNextControlName(Control);
-            draft = JsonEditorText.Accept(GUI.TextArea(new(0, 0, width, height), draft, codeStyle));
+            UnityCompat.SetNextControlName(Control);
+            draft = JsonEditorText.Accept(UnityCompat.TextArea(new(0, 0, width, height), draft, codeStyle));
             if (revealCaret)
             {
                 var editor = GUIUtility.GetStateObject(Il2CppInterop.Runtime.Il2CppType.Of<TextEditor>(), GUIUtility.keyboardControl)?.TryCast<TextEditor>();

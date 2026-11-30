@@ -295,7 +295,7 @@ internal static class PlayerWeaponPresets {
    var pasteBox=new Rect(ix,iy,iw,boxH-48);
    InterfaceMenu.Surface(pasteBox,Color.Lerp(InterfaceMenu.Background,InterfaceMenu.Text,.075f),6);
    importScroll=GUI.BeginScrollView(pasteBox,importScroll,new Rect(0,0,iw-20,Math.Max(pasteBox.height,180)),false,true);
-   try{importDraft=JsonEditorText.Accept(GUI.TextArea(new Rect(0,0,iw-20,Math.Max(pasteBox.height,180)),importDraft,524288,pasteStyle));}
+   try{importDraft=JsonEditorText.Accept(UnityCompat.TextArea(new Rect(0,0,iw-20,Math.Max(pasteBox.height,180)),importDraft,524288,pasteStyle));}
    finally{GUI.EndScrollView();}
    if(importDraft.Length==0)InterfaceMenu.Label(new Rect(ix+8,iy+6,iw-28,24),"在此粘贴预设 JSON 或 Base64 文本（支持单套预设、预设数组或扁平物品数组）…",Color.Lerp(InterfaceMenu.Text,InterfaceMenu.Background,.45f),11);
    y+=boxH+8;

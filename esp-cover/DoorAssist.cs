@@ -34,7 +34,7 @@ internal static class DoorAssist {
   if(Time.unscaledTime<nextScan)return;nextScan=Time.unscaledTime+.25f;nearby.Clear();
   // Only the doors under the local interaction ray need menu flags. Never scan
   // every Door in a loaded map, or walk the entire door roster twice a second.
-  var camera=OverlayProjection.MainCamera;if(camera!=null){var ray=camera.ViewportPointToRay(new Vector3(.5f,.5f));int count=Physics.RaycastNonAlloc(ray.origin,ray.direction,hits,4,~0,QueryTriggerInteraction.Collide);
+  var camera=OverlayProjection.MainCamera;if(camera!=null){var ray=UnityCompat.ViewportPointToRay(camera,new Vector3(.5f,.5f));int count=Physics.RaycastNonAlloc(ray.origin,ray.direction,hits,4,~0,QueryTriggerInteraction.Collide);
    for(int i=0;i<count;i++){var door=hits[i].collider?.GetComponentInParent<Door>();if(!NearLocal(door)||door!.DoorState!=EDoorState.Locked&&door.DoorState!=EDoorState.Shut)continue;nearby.Add(door.Pointer);Offer(door);}
   }
   foreach(var key in new List<IntPtr>(changed.Keys)){var saved=changed[key];bool interacting=player.MovementContext?.InteractionDoor?.Pointer==key;if(!nearby.Contains(key)&&!interacting){Restore(saved);changed.Remove(key);}}

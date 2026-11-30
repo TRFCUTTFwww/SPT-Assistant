@@ -32,7 +32,9 @@ internal sealed class FleaPriceBook
     private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
     private static readonly JsonSerializerOptions FlexibleJson = new() { PropertyNameCaseInsensitive = true };
 
-    internal sealed record Feed(DateTimeOffset Updated, Dictionary<MongoId, int> Prices);
+    internal sealed record Feed(DateTimeOffset Updated, Dictionary<MongoId, int> Prices,string Basis="24h-average",string? Fingerprint=null,DateTimeOffset? Observed=null);
+    private sealed record FeedMetadata(string Basis,string Fingerprint,DateTimeOffset Updated,string Source,DateTimeOffset? Observed);
+    private static string Fingerprint(string json)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json)));
     internal sealed record State(
         string Mode,
         Dictionary<MongoId, int> Manual,
@@ -362,7 +364,7 @@ internal sealed class FleaPriceBook
                 return refresh;
             if (now < retryAfter && !force)
                 return null;
-            if (!force && state.Online is { } feed && now - feed.Updated < TimeSpan.FromHours(1))
+            if (!force && state.Online is { } feed && (mode != Pve || feed.Basis == FleaLiveFeed.Basis) && now - feed.Updated < (mode == Pve ? TimeSpan.FromMinutes(5) : TimeSpan.FromHours(1)))
                 return null;
             retryAfter = now.AddMinutes(1);
             return refresh = Task.Run(() => Fetch(mode));
@@ -373,17 +375,24 @@ internal sealed class FleaPriceBook
     {
         try
         {
-            using var response = await client.GetAsync(FeedRoot + FeedName(mode));
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync();
-            var prices = ParseFeed(json);
+            string json,source;Dictionary<MongoId,int> prices;DateTimeOffset? observed=null;
+            if(mode==Pve){
+                var live=await FetchLivePve();prices=ValidPrices(live.Snapshot.Prices);source=live.Source;observed=live.Snapshot.Observed;
+                json=JsonSerializer.Serialize(live.Snapshot.Prices);
+            }else{
+                source=FeedRoot+FeedName(mode);
+                using var response=await client.GetAsync(source);
+                response.EnsureSuccessStatusCode();json=await response.Content.ReadAsStringAsync();prices=ParseFeed(json);
+            }
             var updated = DateTimeOffset.UtcNow;
+            string fingerprint=Fingerprint(json);
             lock (gate)
             {
                 Write(FeedName(mode), json);
+                if(mode==Pve)Write("prices-pve-meta.json",JsonSerializer.Serialize(new FeedMetadata(FleaLiveFeed.Basis,fingerprint,updated,source,observed)));
                 if (state.Mode == mode)
                 {
-                    Volatile.Write(ref state, state with { Online = new(updated, prices) });
+                    Volatile.Write(ref state, state with { Online = new(updated, prices,mode==Pve?FleaLiveFeed.Basis:"24h-average",fingerprint,observed) });
                     failedMode = null;
                 }
             }
@@ -395,6 +404,20 @@ internal sealed class FleaPriceBook
                 if (state.Mode == mode)
                     failedMode = mode;
         }
+    }
+
+    private async Task<(FleaLiveFeed.Snapshot Snapshot,string Source)> FetchLivePve(){
+        Exception? failure=null;
+        foreach(string source in FleaLiveFeed.PveUrls){
+            try{
+                using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                using var response=await client.GetAsync(source,timeout.Token);
+                response.EnsureSuccessStatusCode();
+                var json=await response.Content.ReadAsStringAsync(timeout.Token);
+                return(FleaLiveFeed.Parse(json),source);
+            }catch(Exception error) when(error is HttpRequestException or IOException or JsonException or OperationCanceledException){failure=error;}
+        }
+        throw failure??new HttpRequestException("PvE market sources unavailable.");
     }
 
     private void Save(State next)
@@ -471,7 +494,15 @@ internal sealed class FleaPriceBook
         var file = Path.Combine(home, FeedName(mode));
         try
         {
-            return new(File.GetLastWriteTimeUtc(file), ParseFeed(File.ReadAllText(file)));
+            var json=File.ReadAllText(file);var prices=ParseFeed(json);
+            if(mode==Pve){
+                try{
+                    var metadata=JsonSerializer.Deserialize<FeedMetadata>(File.ReadAllText(Path.Combine(home,"prices-pve-meta.json")),FlexibleJson);
+                    if(metadata?.Basis==FleaLiveFeed.Basis&&metadata.Fingerprint==Fingerprint(json))
+                        return new(metadata.Updated,prices,metadata.Basis,metadata.Fingerprint,metadata.Observed);
+                }catch(Exception error) when(error is IOException or UnauthorizedAccessException or JsonException){}
+            }
+            return new(File.GetLastWriteTimeUtc(file),prices);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {

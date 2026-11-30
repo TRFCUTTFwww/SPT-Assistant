@@ -8,6 +8,19 @@ using Mono.Cecil;
 using LocalSpt5Esp;
 using LocalRaidShared;
 var sourceRoot=Path.GetFullPath(Environment.GetEnvironmentVariable("SPT_SOURCE_ROOT")??"_spt5_esp_fix");
+if(args.Contains("--editor-lifecycle-only")){EditorLifecycleChecks.Run(sourceRoot);return;}
+if(args.Contains("--overlay-scale-only")){
+ UiOverlayChecks.Run(sourceRoot);
+ return;
+}
+if(args.Contains("--projection-only")){
+ ProjectionChecks.Run(sourceRoot);
+ return;
+}
+if(args.Contains("--exfil-safety-only")){
+ ExfilSafetyChecks.Run(sourceRoot);
+ return;
+}
 if(args.Contains("--night-vision-only")){
  NightVisionChecks.Run(sourceRoot,Environment.GetEnvironmentVariable("SPT_GAME_ROOT"));
  return;

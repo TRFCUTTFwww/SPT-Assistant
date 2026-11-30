@@ -48,15 +48,15 @@ internal static class ContainerScene {
    clone.transform.localPosition=Vector3.zero;clone.transform.localRotation=BaseRotation(source);clone.transform.localScale=original.lossyScale;wrapper.transform.SetPositionAndRotation(position,rotation);
    var targets=clone.GetComponentsInChildren<LootableContainer>(true);if(targets.Length!=inventories.Count)throw new ArgumentException("模型容器数量与库存数量不匹配。");
    for(int i=0;i<targets.Length;i++){
-    var target=targets[i];var root=inventories[i];string id=root.Id.ToString();target.Id=id;target.Template=root.TemplateId.ToString();target.InteractingPlayer=null;target.NoInteractionsAllowed=false;target.Operatable=true;target._forceLocalInteraction=true;
+    var target=targets[i];var root=inventories[i];string id=root.Id.ToString();target.Id=id;target.Template=root.TemplateId.ToString();target.InteractingPlayer=null;target.NoInteractionsAllowed=false;target.Operatable=true;
     var owner=new ItemController(root,id,ItemSpawner.TemplateName(root.TemplateId.ToString()),false,EOwnerType.Profile);target.ItemOwner=null;target.Init(owner);
     var key=owner.Cast<IItemOwner>();current.ItemOwners[key]=new GameWorld.ItemOwnerWorldData(target.transform,false,key);created[target.Pointer]=wrapper;registered.Add(target);
    }
    ContainerRendering.Prepare(clone.transform);foreach(var body in clone.GetComponentsInChildren<Rigidbody>(true)){if(!body.isKinematic){body.velocity=Vector3.zero;body.angularVelocity=Vector3.zero;}body.isKinematic=true;body.useGravity=false;}clone.SetActive(true);
    // Native registration dereferences NetworkWorld in offline games.
-   foreach(var target in targets){if(current.NetworkWorld!=null)current.RegisterWorldInteractionObject(target);SetOpen(target,opened);}
-   ContainerRendering.Created(wrapper.transform);nextScan=0;RaidLoot.Invalidate();return targets[0];
-  }catch{foreach(var target in registered){if(target.ItemOwner is {} owner)current.ItemOwners.Remove(owner.Cast<IItemOwner>());created.Remove(target.Pointer);}UnityEngine.Object.Destroy(wrapper);throw;}
+   ContainerRendering.Created(wrapper.transform);
+   foreach(var target in targets){SetOpen(target,opened);if(current.NetworkWorld!=null)current.RegisterWorldInteractionObject(target);}nextScan=0;RaidLoot.Invalidate();return targets[0];
+  }catch{foreach(var target in registered){if(target.ItemOwner is {} owner)current.ItemOwners.Remove(owner.Cast<IItemOwner>());created.Remove(target.Pointer);}wrapper.SetActive(false);UnityEngine.Object.Destroy(wrapper);throw;}
  }
  internal static void Replace(GameWorld current,LootableContainer target,Item root){RequireIdle(target);var old=target.ItemOwner??throw new ArgumentException("容器库存尚未就绪。");var owner=new ItemController(root,root.Id.ToString(),Name(target),false,EOwnerType.Profile);try{target.Init(owner);var key=owner.Cast<IItemOwner>();current.ItemOwners[key]=new GameWorld.ItemOwnerWorldData(target.transform,false,key);current.ItemOwners.Remove(old.Cast<IItemOwner>());}catch{target.Init(old);throw;}nextScan=0;RaidLoot.Invalidate();}
  internal static void Remove(GameWorld current,LootableContainer target){var root=Root(target);var group=Group(target);foreach(var member in group)RequireIdle(member);bool placed=created.ContainsKey(target.Pointer);foreach(var c in group){if(c.ItemOwner is {} owner)current.ItemOwners.Remove(owner.Cast<IItemOwner>());deleted.Add(c.Pointer);created.Remove(c.Pointer);roots.Remove(c.Pointer);}root.gameObject.SetActive(false);if(placed)UnityEngine.Object.Destroy(root.gameObject);nextScan=0;RaidLoot.Invalidate();}

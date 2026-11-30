@@ -58,7 +58,7 @@ public sealed partial class RuntimeReloader:IHostServices,IDisposable {
  public void Draw(){
   if(pause==null){try{module?.OnGUI();}catch(Exception e){Diagnostics.Record("ERROR","Module OnGUI",e.ToString());}return;}
   if(silentSwap&&!SafetyBlocked&&swapStartedTicks!=0&&Stopwatch.GetElapsedTime(swapStartedTicks).TotalMilliseconds<150)return;
-  int oldDepth=GUI.depth;GUI.depth=-10000;var oldColor=GUI.color;
+  int oldDepth=TryGetGuiDepth();TrySetGuiDepth(-10000);var oldColor=GUI.color;
   try{
    GUI.color=new Color(0,0,0,.8f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=Color.white;
    var rect=new Rect((Screen.width-580)/2f,(Screen.height-220)/2f,580,220);GUI.Box(rect,"");
@@ -69,8 +69,11 @@ public sealed partial class RuntimeReloader:IHostServices,IDisposable {
       &&GUI.Button(new Rect(rect.x+180,rect.y+165,220,32),LoadingText("回退上一版本","Roll back")))RequestRollback();
    if(Event.current.type==EventType.Repaint)painted++;
    if(Event.current.type is EventType.KeyDown or EventType.KeyUp or EventType.MouseDown or EventType.MouseUp or EventType.ScrollWheel)Event.current.Use();
-  }finally{GUI.color=oldColor;GUI.depth=oldDepth;}
+  }finally{GUI.color=oldColor;TrySetGuiDepth(oldDepth);}
  }
+ static bool guiDepthSupported=true;
+ static int TryGetGuiDepth(){if(!guiDepthSupported)return 0;try{return GUI.depth;}catch{guiDepthSupported=false;return 0;}}
+ static void TrySetGuiDepth(int value){if(!guiDepthSupported)return;try{GUI.depth=value;}catch{guiDepthSupported=false;}}
  string LoadingText(string zh,string en)=>Diagnostics.Language.Value.StartsWith("en",StringComparison.OrdinalIgnoreCase)?en:zh;
  string LoadingPhase()=>LoadingText(phase,phase switch{"正在保存设置并准备切换…"=>"Saving settings and preparing the update…","正在释放旧功能…"=>"Unloading the previous features…","正在启用新功能…"=>"Enabling the updated features…","正在保存更新结果…"=>"Saving the update result…","已恢复上一版本，正在保存结果…"=>"Previous version restored. Saving the result…",_=>failure.Length>0?"The update could not be completed. Review the diagnostic logs.":"Preparing the update…"});
  void Poll(){

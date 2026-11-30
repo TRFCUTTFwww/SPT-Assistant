@@ -116,7 +116,6 @@ internal static class FleaOfferEditor {
    if(InterfaceMenu.Button(new(left,bounds.yMax-44,(w-12)/2,30),"取消"))Close();
    GUI.enabled=enabled&&!Saving&&template.Length>0;
    if(InterfaceMenu.Button(new(left+(w+12)/2,bounds.yMax-44,(w-12)/2,30),inactive?"保存并重新上架":id.Length==0?"添加报价":"保存修改",true))Save();
-   FeatureToasts.Draw();
   }finally{GUI.enabled=enabled;GUI.color=color;var e=Event.current;if(e!=null&&(e.isMouse||e.type==EventType.ScrollWheel))e.Use();}
  }
  static void Close(){open=false;reading=null;input.SetOpen(false,Time.frameCount);RestoreNativeInput();}

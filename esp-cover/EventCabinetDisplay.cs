@@ -14,7 +14,7 @@ internal static class EventCabinetDisplay {
  static float nextRead,nextScan,nextError,scanUntil;
  internal static void Initialize()=>enabled=FeatureConfig.Bind("6. Loot details","Halloween cabinet hints","万圣节柜子：钱包／手雷提示",true,"读取已触发的钱包、手雷或断手结果；开启前尚未随机，显示结果未定。");
  static void Clear(){cabinets.Clear();markers.Clear();world=IntPtr.Zero;nextRead=nextScan=0;scanUntil=Time.unscaledTime+20;}
- static string Clip(Animator animator){if(animator.IsInTransition(0)){foreach(var item in animator.GetNextAnimatorClipInfo(0))if(item.clip!=null&&item.weight>0)return item.clip.name;}foreach(var item in animator.GetCurrentAnimatorClipInfo(0))if(item.clip!=null&&item.weight>0)return item.clip.name;return "";}
+ static string Clip(Animator animator){if(animator.IsInTransition(0)){foreach(var item in UnityCompat.GetAnimatorClips(animator,0,true))if(item.clip!=null&&item.weight>0)return item.clip.name;}foreach(var item in UnityCompat.GetAnimatorClips(animator,0,false))if(item.clip!=null&&item.weight>0)return item.clip.name;return "";}
  static void Warn(Exception error){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+20;Plugin.Self.Log.LogWarning("Halloween cabinet hints: "+error.Message);}
  static void Scan(){
   nextScan=Time.unscaledTime+2;

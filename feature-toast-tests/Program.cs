@@ -44,8 +44,21 @@ try {
  FeatureToasts.Initialize(new Plugin(config));
  center.Value = false;
  Check(Pending().Length == 1, "reload can subscribe again without duplicate notices");
+ UnityCompat.Depth=17;UnityEngine.GUI.enabled=false;
+ FeatureToasts.Draw();
+ Check(Pending().Length==0&&InterfaceMenu.Drawn.Count==1&&InterfaceMenu.Drawn[0].EndsWith("已关闭"),"disabled modal controls do not defer queued failure messages");
+ Check(UnityCompat.Depth==17&&!UnityEngine.GUI.enabled,"toast drawing restores the dialog depth and enabled state");
+ InterfaceMenu.FailDraw=true;
+ try{FeatureToasts.Draw();}catch(InvalidOperationException){}
+ Check(UnityCompat.Depth==17&&!UnityEngine.GUI.enabled,"failed rendering also restores the caller GUI state");
+ InterfaceMenu.FailDraw=false;DirectorStage.ModNotifications=false;FeatureToasts.Show("hidden");FeatureToasts.Draw();
+ Check(Pending().Length==0&&InterfaceMenu.Drawn.Count==1,"disabled notifications still clear pending messages");
+ DirectorStage.ModNotifications=true;
  using var core = AssemblyDefinition.ReadAssembly(args[0]);
  var runtime = core.MainModule.Types.Single(t => t.Name == "RuntimeModule");
+ var gui=runtime.Methods.Single(m=>m.Name=="OnGUI");
+ var toastCalls=gui.Body.Instructions.Where(i=>i.Operand is MethodReference m&&m.DeclaringType.Name=="FeatureToasts"&&m.Name=="Draw").ToArray();
+ Check(toastCalls.Length==1&&gui.Body.ExceptionHandlers.Any(h=>h.HandlerType==Mono.Cecil.Cil.ExceptionHandlerType.Finally&&toastCalls[0].Offset>=h.HandlerStart.Offset&&toastCalls[0].Offset<h.HandlerEnd.Offset),"compiled UI draws notifications in finally, including every modal early return");
  var iterator = runtime.NestedTypes.Single(t => t.Name.StartsWith("<RawInitializeSteps>"));
  var move = iterator.Methods.Single(m => m.Name == "MoveNext");
  string[] calls = move.Body.Instructions.Where(i => i.OpCode.Code == Mono.Cecil.Cil.Code.Ldftn).Select(i => (MethodReference)i.Operand)

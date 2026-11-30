@@ -18,7 +18,7 @@ internal static partial class WorldEditor {
   ReadBehavior(target);
   var combat=AiActorControl.EditorState(target);invincible=combat.Invincible;damageFactor=combat.Damage.ToString("G7",CultureInfo.InvariantCulture);
  }
- static void ChangePropertyPage(int next){Actor();propertyPage=next;scroll=Vector2.zero;GUI.FocusControl("");}
+ static void ChangePropertyPage(int next){Actor();propertyPage=next;scroll=Vector2.zero;UnityCompat.FocusControl("");}
  static void ReadBehavior(Player target){behavior=AiSceneDirector.For(target);followRange=behavior.FollowDistance.ToString("G7",CultureInfo.InvariantCulture);followSpeed=behavior.Speed.ToString("G7",CultureInfo.InvariantCulture);behaviorYaw=behavior.Yaw.ToString("G7",CultureInfo.InvariantCulture);behaviorPitch=behavior.Pitch.ToString("G7",CultureInfo.InvariantCulture);}
  static void DrawAiProperties(Rect rect){
   var target=Actor();InterfaceMenu.Label(new Rect(rect.x,rect.y,rect.width,24),target.Profile.Nickname+" · "+target.Profile.Info.Settings.Role,InterfaceMenu.Accent,14);

@@ -51,6 +51,8 @@ internal static class HitDisplay {
    try{
     var ricochet=typeof(Shot).GetMethod("IsRicocheted",Type.EmptyTypes)??throw new MissingMethodException("Shot.IsRicocheted");
     p.Patches.Patch(ricochet,postfix:new HarmonyMethod(typeof(HitDisplay),nameof(AfterRicochet)));
+    if(typeof(Shot).GetMethod("CreateFragments",Type.EmptyTypes) is {} createFragments)
+     p.Patches.Patch(createFragments,postfix:new HarmonyMethod(typeof(HitDisplay),nameof(AfterCreateFragments)));
     p.Log.LogInfo("Hit display ricochet hook ready");
    }catch(Exception error){p.Log.LogWarning("Ricochet hint unavailable: "+error);}
   }catch(Exception e){ready=false;p.Log.LogError("Hit display unavailable: "+e);}
@@ -131,6 +133,7 @@ internal static class HitDisplay {
    feed.Kill(__instance.ProfileId,__instance.Profile?.Nickname??"目标",Part(__2),Time.unscaledTime,ExpiryRules.Lifetime(Duration.Value),Lines.Value);
   }catch(Exception e){Warn(e);}
  }
+ static void AfterCreateFragments(Shot __instance){if(__instance?.BulletState==Shot.EBulletState.RicochetHit)AfterRicochet(__instance,true);}
  static void AfterRicochet(Shot __instance,bool __result){
   try{
    if(!ready||!Enabled.Value||!__result||__instance==null||!IsLocal(__instance.Player?.iPlayer))return;

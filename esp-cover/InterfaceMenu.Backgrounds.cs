@@ -111,8 +111,7 @@ internal static partial class InterfaceMenu {
    texture=new Texture2D(2,2,TextureFormat.RGBA32,false){
     hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp
    };
-   var bytes=new Il2CppStructArray<byte>(data);
-   if(!ImageConversion.LoadImage(texture,bytes,true))throw new InvalidDataException("Invalid PNG data");
+   if(!UnityCompat.LoadImage(texture,data,true))throw new InvalidDataException("Invalid PNG data");
    return backgrounds[name]=new(texture,name=="战局4.png");
   }catch(Exception error){
    if(texture!=null)UnityEngine.Object.Destroy(texture);

@@ -25,7 +25,7 @@ internal static partial class MemoryEditor
         var ev = Event.current;
         if (!insideList || ev.type != EventType.MouseDown || ev.button != 1 || !row.Contains(ev.mousePosition))
             return false;
-        menuAnchor = GUIUtility.GUIToScreenPoint(ev.mousePosition);
+        menuAnchor = LocalSpt5Esp.UnityCompat.GuiToScreenPoint(ev.mousePosition);
         ev.Use();
         return true;
     }
@@ -53,7 +53,7 @@ internal static partial class MemoryEditor
 
     static Rect MenuBounds(Rect content)
     {
-        var point = GUIUtility.ScreenToGUIPoint(menuAnchor);
+        var point = LocalSpt5Esp.UnityCompat.ScreenToGuiPoint(menuAnchor);
         float w = Math.Min(230, content.width), h = menuItems.Length * RowHeight + 8;
         return new(Math.Clamp(point.x, content.x, Math.Max(content.x, content.xMax - w)),
             Math.Clamp(point.y, content.y, Math.Max(content.y, content.yMax - h)), w, h);
@@ -220,7 +220,7 @@ internal static partial class MemoryEditor
             contextPopupScroll = GUI.BeginScrollView(view, contextPopupScroll, new Rect(0, 0, contentW, contentH));
             try
             {
-                GUI.TextArea(new Rect(4, 4, contentW - 8, contentH - 8), contextPopupText);
+                UnityCompat.TextArea(new Rect(4, 4, contentW - 8, contentH - 8), contextPopupText);
             }
             finally { GUI.EndScrollView(); }
         }
@@ -267,11 +267,11 @@ internal static partial class MemoryEditor
             InterfaceMenu.Label(new(12, ly, leftW - 266, 26),
                 $"{I18n.Text("扫描结果")} · {matches.Count:N0}", InterfaceMenu.Accent, 13, translate: false);
             if (InterfaceMenu.Button(new(leftW - 252, ly, 28, 26), "‹") && page > 0) SetPage(page - 1, pages);
-            GUI.SetNextControlName("MemoryEditorPage");
+            UnityCompat.SetNextControlName("MemoryEditorPage");
             pageInput = InterfaceMenu.Field(new(leftW - 220, ly, 50, 26), pageInput);
             if (Event.current.type == EventType.KeyDown &&
                 Event.current.keyCode is KeyCode.Return or KeyCode.KeypadEnter &&
-                GUI.GetNameOfFocusedControl() == "MemoryEditorPage")
+                UnityCompat.GetNameOfFocusedControl() == "MemoryEditorPage")
             {
                 Event.current.Use();
                 JumpToPage(pages);
@@ -655,16 +655,16 @@ internal static partial class MemoryEditor
             GUI.enabled = enabled && selectedEntry is { Valid: true, Writable: true };
             InterfaceMenu.Label(new(214, r1, 40, 28), "数值", MutedText, 12);
             const string valueControl = "MemoryEditorValue";
-            if (!valueDraftEdited && selectedEntry is { Valid: true } inspected && GUI.GetNameOfFocusedControl() != valueControl)
+            if (!valueDraftEdited && selectedEntry is { Valid: true } inspected && UnityCompat.GetNameOfFocusedControl() != valueControl)
                 editValueText = Format(inspected.Current, inspected.Type, hexDisplay, unsignedDisplay);
-            GUI.SetNextControlName(valueControl);
+            UnityCompat.SetNextControlName(valueControl);
             string nextValue = InterfaceMenu.Field(new(256, r1, Math.Max(100, width - 566), 28), editValueText);
             if (nextValue != editValueText)
             {
                 editValueText = nextValue;
                 valueDraftEdited = true;
             }
-            if (focusValue) { GUI.FocusControl(valueControl); focusValue = false; }
+            if (focusValue) { UnityCompat.FocusControl(valueControl); focusValue = false; }
 
             if (InterfaceMenu.Button(new(width - 300, r1, 66, 28), "写入") && selectedEntry is {} wEntry) SetEntryValue(wEntry, false);
             if (InterfaceMenu.Button(new(width - 228, r1, 68, 28), selectedEntry?.Locked == null ? "锁定" : "解锁", selectedEntry?.Locked != null) && selectedEntry is {} lEntry)
@@ -1130,9 +1130,9 @@ internal static partial class MemoryEditor
             const string addressControl = "MemoryEditorDisassemblyAddress";
             var ev = Event.current;
             bool enter = prev && ev.type == EventType.KeyDown && ev.keyCode is KeyCode.Return or KeyCode.KeypadEnter &&
-                GUI.GetNameOfFocusedControl() == addressControl;
+                UnityCompat.GetNameOfFocusedControl() == addressControl;
             if (enter) ev.Use();
-            GUI.SetNextControlName(addressControl);
+            UnityCompat.SetNextControlName(addressControl);
             codeAddressInput = InterfaceMenu.Field(new(114, 40, width - 210, 26), codeAddressInput);
             if (InterfaceMenu.Button(new(width - 90, 40, 80, 26), "转到") || enter)
             {
@@ -1559,9 +1559,9 @@ internal static partial class MemoryEditor
         const string addressControl = "MemoryEditorHexAddress";
         var ev = Event.current;
         bool enter = GUI.enabled && ev.type == EventType.KeyDown && ev.keyCode is KeyCode.Return or KeyCode.KeypadEnter &&
-            GUI.GetNameOfFocusedControl() == addressControl;
+            UnityCompat.GetNameOfFocusedControl() == addressControl;
         if (enter) ev.Use();
-        GUI.SetNextControlName(addressControl);
+        UnityCompat.SetNextControlName(addressControl);
         hexAddressInput = InterfaceMenu.Field(new(240, 8, width - 538, 24), hexAddressInput);
         if (InterfaceMenu.Button(new(width - 292, 8, 60, 24), "转到") || enter)
         {
@@ -1654,7 +1654,7 @@ internal static partial class MemoryEditor
         bool insideHex = hexView.Contains(Event.current.mousePosition);
         int rows = (hexViewBytes.Length + 15) / 16;
         ulong nearby = 0;
-        hexFont ??= Font.CreateDynamicFontFromOSFont("Consolas", 12);
+        hexFont ??= UnityCompat.DefaultFont();
         var cellStyle = hexCellStyle ??= new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter, font = hexFont, fontSize = 12, wordWrap = false,

@@ -37,7 +37,7 @@ internal static class FleaPrices
     private static readonly MongoId EurId = new(EurTpl);
     private static readonly JsonSerializerOptions FlexibleJson = new() { PropertyNameCaseInsensitive = true };
 
-    private static readonly HttpClient client = new() { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 2 * 1024 * 1024 };
+    private static readonly HttpClient client = new(new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(45), MaxResponseContentBufferSize = 32 * 1024 * 1024 };
     private static readonly FieldInfo offerService = ControllerField<RagfairOfferService>();
     private static readonly FieldInfo eventOutput = ControllerField<EventOutputHolder>();
     private static readonly FieldInfo responses = ControllerField<HttpResponseUtil>();
@@ -59,6 +59,9 @@ internal static class FleaPrices
 
     [ThreadStatic] private static int inSingleOffer;
     private static FleaPriceBook book = null!;
+    private static string? appliedPveFingerprint;
+    private static bool refreshingOffers;
+    private static DateTimeOffset nextOfferRefresh;
     private static TemplateTable? installedTemplates;
     private static RagfairServer? ragfairServer;
     private static (double MinUserLevel, bool ByCategory)? originalRagfairGlobals;
@@ -77,6 +80,7 @@ internal static class FleaPrices
     internal static void Install(Harmony harmony, FleaPriceBook? source = null, TemplateTable? templates = null)
     {
         book = source ?? new FleaPriceBook(Path.Combine(AppContext.BaseDirectory, "user", "mods", "LocalGearMail", "flea-prices"), client);
+        appliedPveFingerprint=null;refreshingOffers=false;nextOfferRefresh=default;
         installedTemplates = templates;
         ragfairServer = null;
         Patch(typeof(RagfairServer), nameof(RagfairServer.Update), postfix: nameof(Tick));
@@ -283,6 +287,9 @@ internal static class FleaPrices
             ok = true,
             mode = state.Mode,
             updated = state.Online?.Updated,
+            priceBasis = state.Online?.Basis,
+            priceObserved = state.Online?.Observed,
+            priceOrigin = id is {} originId && state.Manual.ContainsKey(originId) ? "manual" : id is {} onlineId && state.Online?.Prices.ContainsKey(onlineId)==true ? state.Online.Basis : "local",
             refreshing,
             failed,
             price,
@@ -455,6 +462,13 @@ internal static class FleaPrices
         ragfairServer = __instance;
         CustomFleaOffers.Attach((RagfairOfferService)serverOfferService.GetValue(__instance)!, (RagfairOfferGenerator)serverOfferGenerator.GetValue(__instance)!);
         book.Schedule();
+        var state=book.Current;var feed=state.Online;
+        if(!refreshingOffers&&state.Mode==FleaPriceBook.Pve&&feed?.Basis==FleaLiveFeed.Basis&&feed.Fingerprint!=appliedPveFingerprint&&DateTimeOffset.UtcNow>=nextOfferRefresh){
+            refreshingOffers=true;
+            try{RefreshDynamicOffers();appliedPveFingerprint=feed.Fingerprint;}
+            catch(Exception error){nextOfferRefresh=DateTimeOffset.UtcNow.AddSeconds(30);Console.WriteLine("[LocalGearMail] PvE AI offer refresh pending: "+error.Message);}
+            finally{refreshingOffers=false;}
+        }
     }
 
     private static bool Base(MongoId __0, ref double __result)

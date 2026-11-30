@@ -40,7 +40,9 @@ internal static partial class FleaMarketPanel
         [property: JsonPropertyName("stashRoubles")] long? StashRoubles,
         [property: JsonPropertyName("exportedJson")] string? ExportedJson,
         [property: JsonPropertyName("configMessage")] string? ConfigMessage,
-        [property: JsonPropertyName("customOffers")] CustomOffer[]? CustomOffers);
+        [property: JsonPropertyName("customOffers")] CustomOffer[]? CustomOffers,
+        [property: JsonPropertyName("priceBasis")] string? PriceBasis=null,
+        [property: JsonPropertyName("priceOrigin")] string? PriceOrigin=null);
 
     private sealed record PendingRaidBuy(string Id, string TemplateId, string ItemName, int Count, int StackMax,
         int? Added = null, bool Fir = false, long Cost = 0);
@@ -643,7 +645,7 @@ internal static partial class FleaMarketPanel
                 Time.unscaledTime < configMessageUntil ? configMessage :
                 prices is { Refreshing: true } ? "同步中…" :
                 prices is { Failed: true } ? "同步失败" :
-                prices?.Updated?.ToLocalTime().ToString("MM-dd HH:mm") ?? "";
+                prices?.PriceOrigin=="manual"&&selected!=null?"手动设定":prices?.PriceOrigin=="local"&&selected!=null?"本地估值":(prices?.PriceBasis=="latest-low"?"最近低价 · ":prices?.Mode=="pve"?"旧价格表 · ":"")+(prices?.Updated?.ToLocalTime().ToString("MM-dd HH:mm") ?? "");
             Color? statusColor = error.Length > 0 ? new Color(1f, 0.45f, 0.35f) :
                 Time.unscaledTime < configMessageUntil ? InterfaceMenu.Accent : null;
             if (wide)

@@ -18,6 +18,23 @@ internal static class RaidStash {
  static ConfigEntry<bool> enabled=null!;
  static Task<string>? request;static bool loading,ready,stopping;static IntPtr actor;static Stash? stash;
  static string revision="",saved="",sent="";static JsonElement stashRoot;static float next,check;static Action? finishStop;
+ static readonly RaidStashChanges changes=new();static long sentChange;
+ static ItemController? eventOwner;
+ static System.Action<AddItemEventArgs>? added;
+ static System.Action<RemoveItemEventArgs>? removed;
+ static System.Action<RefreshItemEventArgs>? refreshed;
+ static void AttachChanges(ItemController owner){
+  DetachChanges();eventOwner=owner;
+  added=(System.Action<AddItemEventArgs>)(_=>changes.Changed());
+  removed=(System.Action<RemoveItemEventArgs>)(_=>changes.Changed());
+  refreshed=(System.Action<RefreshItemEventArgs>)(_=>changes.Changed());
+  owner.AddItemEvent+=added;owner.RemoveItemEvent+=removed;owner.RefreshItemEvent+=refreshed;
+ }
+ static void DetachChanges(){
+  var owner=eventOwner;eventOwner=null;
+  if(owner!=null){try{if(added!=null)owner.AddItemEvent-=added;if(removed!=null)owner.RemoveItemEvent-=removed;if(refreshed!=null)owner.RefreshItemEvent-=refreshed;}catch(Exception error){Plugin.Self.Log.LogWarning("Raid stash event detach: "+error.Message);}}
+  added=null;removed=null;refreshed=null;
+ }
  internal static Il2CppSystem.Nullable<MongoID> ParentId(string id)=>new(new MongoID(id));
  internal static void DrawToggle(Rect rect){if(InterfaceMenu.Button(rect,"战局仓库 · "+(enabled.Value?"开":"关"),enabled.Value))enabled.Value=!enabled.Value;}
  internal static void Initialize(Plugin plugin){
@@ -36,7 +53,13 @@ internal static class RaidStash {
  static void Closed(){try{RaidItemPoolGuard.RequestImmediateScan();if(ready)Save();}catch(Exception e){Fail(e.Message);}}
  static Task<string> Call(Dictionary<string,object?> payload)=>CharacterDataPanel.Call("/local/gear/data","characterData",payload);
  static string Snapshot(){var flat=Singleton<ItemFactory>.Instance.TreeToFlatItems(new Item[]{stash!});var json=LocalSpt.Shared.RaidStashJson.Normalize(Newtonsoft.Json.JsonConvert.SerializeObject(new Il2CppSystem.Object(flat.Pointer)),out _,out _);foreach(var entry in json){if(entry?["_id"]?.GetValue<string>()!=stash!.Id.ToString())continue;foreach(string key in new[]{"parentId","slotId","location"}){entry.AsObject().Remove(key);if(stashRoot.TryGetProperty(key,out var value))entry[key]=System.Text.Json.Nodes.JsonNode.Parse(value.GetRawText());}}return json.ToJsonString();}
- static void Save(){if(!ready||request!=null||Local?.InventoryController?.HasActiveEvents==true)return;string current=Snapshot();if(current==saved)return;sent=current;request=Call(new(){{"action","saveRaidStash"},{"stashRevision",revision},{"stashItems",JsonSerializer.Deserialize<JsonElement>(current)}});}
+ static void Save()=>SaveIfChanged(true);
+ static void SaveIfChanged(bool force){
+  if(!ready||request!=null||Local?.InventoryController?.HasActiveEvents==true||!force&&!changes.Dirty)return;
+  long captured=changes.Revision;string current=Snapshot();
+  if(current==saved){changes.Acknowledge(captured);return;}
+  sent=current;sentChange=captured;request=Call(new(){{"action","saveRaidStash"},{"stashRevision",revision},{"stashItems",JsonSerializer.Deserialize<JsonElement>(current)}});
+ }
  static bool BeforeStop(LocalGame __instance,string __0,ExitStatus __1,string __2,float __3){
   if(stopping||!ready||__0!=Local?.ProfileId)return true;
   if(!RaidClock.AllowAutomaticEnd(__instance,__0,__1))return false;
@@ -61,7 +84,7 @@ internal static class RaidStash {
   var tree=factory.FlatItemsToTree(flat,false,null);if(tree.DeserializationErrors?.Count>0)throw new InvalidOperationException("仓库物品无法完整读取。");stash=tree.Items[data.GetProperty("stash").GetString()!].TryCast<Stash>()??throw new InvalidOperationException("仓库读取失败。");
   if(stash.Id.ToString()!=data.GetProperty("stash").GetString())throw new InvalidOperationException("仓库编号不一致。");
   RestoreCapacity(stash,Local!.Profile.BonusController??throw new InvalidOperationException("角色仓库加成尚未就绪。"));
-  stash.CurrentAddress=Local!.InventoryController.CreateItemAddress();revision=data.GetProperty("revision").GetString()!;saved=Snapshot();ready=true;
+  stash.CurrentAddress=Local!.InventoryController.CreateItemAddress();revision=data.GetProperty("revision").GetString()!;saved=Snapshot();changes.Reset();AttachChanges(Local!.InventoryController);ready=true;
   FeatureToasts.Show("仓库已就绪，按 Tab 访问");Plugin.Self.Log.LogInfo("Raid stash ready; items="+flat.Length);
  }
  static void Fail(string reason){FeatureToasts.Show("战局仓库："+reason);Plugin.Self.Log.LogWarning("Raid stash: "+reason);}
@@ -70,15 +93,15 @@ internal static class RaidStash {
   if(actor!=local.Pointer){if(request!=null&&!request.IsCompleted)return;Reset();actor=local.Pointer;}
   if(request?.IsCompleted==true){bool wasLoading=loading;request.GetAwaiter().GetResult();using var doc=JsonDocument.Parse(request.Result);request=null;loading=false;var root=doc.RootElement;
    if(root.TryGetProperty("err",out var error)&&error.GetInt32()!=0){Fail(root.TryGetProperty("errmsg",out var message)?message.GetString()??"保存失败":"保存失败");next=Time.unscaledTime+15;return;}
-   var data=CharacterDataPanel.Data(root);if(wasLoading)Load(data);else{revision=data.GetProperty("revision").GetString()!;saved=sent;}
+   var data=CharacterDataPanel.Data(root);if(wasLoading)Load(data);else{revision=data.GetProperty("revision").GetString()!;saved=sent;changes.Acknowledge(sentChange);}
    if(finishStop!=null){Save();if(request==null&&Local?.InventoryController?.HasActiveEvents!=true){var stop=finishStop;finishStop=null;stop();}return;}
   }
   if((!enabled.Value&&!ready)||Time.unscaledTime<next)return;
   if(!ready&&request==null&&local.Side!=EPlayerSide.Savage){loading=true;request=Call(new(){{"action","raidStash"}});next=Time.unscaledTime+15;}
   else if(ready&&finishStop!=null&&request==null){Save();if(request==null&&Local?.InventoryController?.HasActiveEvents!=true){var stop=finishStop;finishStop=null;stop();}}
-   if(ready&&request==null&&Time.unscaledTime>=check&&CommonUI.Instance?.InventoryScreen?.gameObject.activeInHierarchy==true&&CommonUI.Instance.InventoryScreen._lootItem?.Pointer==stash?.Pointer){check=Time.unscaledTime+2;Save();}
+   if(ready&&request==null&&Time.unscaledTime>=check&&CommonUI.Instance?.InventoryScreen?.gameObject.activeInHierarchy==true&&CommonUI.Instance.InventoryScreen._lootItem?.Pointer==stash?.Pointer){check=Time.unscaledTime+2;SaveIfChanged(false);}
  }catch(Exception e){request=null;loading=false;next=Time.unscaledTime+15;Fail(e.Message);}}
- internal static void Reset(){bool wasReady=ready;ready=false;if(wasReady&&stash!=null&&CommonUI.Instance?.InventoryScreen?._lootItem?.Pointer==stash.Pointer)CommonUI.Instance.InventoryScreen.Close();request=null;loading=ready=false;stash=null;actor=IntPtr.Zero;revision=saved=sent="";finishStop=null;next=0;}
+ internal static void Reset(){DetachChanges();changes.Reset();sentChange=0;check=0;bool wasReady=ready;ready=false;if(wasReady&&stash!=null&&CommonUI.Instance?.InventoryScreen?._lootItem?.Pointer==stash.Pointer)CommonUI.Instance.InventoryScreen.Close();request=null;loading=ready=false;stash=null;actor=IntPtr.Zero;revision=saved=sent="";finishStop=null;next=0;}
  internal static bool PrepareForReload(){if(Local?.InventoryController?.HasActiveEvents==true||finishStop!=null||request!=null)return false;if(ready)Save();return request==null;}
  internal static void Shutdown(){
   if(ready&&request==null)Save();

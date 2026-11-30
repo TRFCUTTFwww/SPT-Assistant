@@ -33,14 +33,14 @@ internal static class LaserBeamOcclusion {
  static readonly HashSet<IntPtr> seen=new();
  static Camera.CameraCallback? callback;
  static Material? depth,beam,composite;
- static LineRenderer?[]? lines;static bool[]? visible;
+ static LineRenderer?[]? lines;static Vector3[]? beamStarts,beamEnds;static bool[]? visible;
  static GameWorld? world;static IntPtr worldPointer;
  static float nextScan,nextError;static bool reported;
  static readonly int texture=Shader.PropertyToID("_LocalSptLaserCharacterLayer");
- internal static bool Enable(GameWorld current,LineRenderer?[] sources,bool[] visibility){
+ internal static bool Enable(GameWorld current,LineRenderer?[] sources,Vector3[] starts,Vector3[] ends,bool[] visibility){
   if(!Materials())return false;
   if(worldPointer!=current.Pointer){Disable();worldPointer=current.Pointer;}
-  world=current;lines=sources;visible=visibility;
+  world=current;lines=sources;beamStarts=starts;beamEnds=ends;visible=visibility;
   if(callback==null){callback=DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(BeforeRender));Camera.onPreRender+=callback;}
   var main=OverlayProjection.MainCamera;var optic=CameraManager.Instance?.OpticCameraManager?.Camera;
   var removed=new List<IntPtr>();foreach(var entry in views)if(entry.Key!=main?.Pointer&&entry.Key!=optic?.Pointer)removed.Add(entry.Key);
@@ -82,7 +82,7 @@ internal static class LaserBeamOcclusion {
   var registered=world.RegisteredPlayers;if(registered!=null)for(int i=0;i<registered.Count;i++)Add(registered[i]?.TryCast<Player>());
  }
  static void BeforeRender(Camera camera){
-  if(world==null||lines==null||visible==null||!RaidClock.Active||camera==null)return;
+  if(world==null||lines==null||beamStarts==null||beamEnds==null||visible==null||!RaidClock.Active||camera==null)return;
   var main=OverlayProjection.MainCamera;var local=world.MainPlayer;
   var optic=local?.ProceduralWeaponAnimation?.IsAiming==true?CameraManager.Instance?.OpticCameraManager?.Camera:null;
   if(camera.Pointer!=main?.Pointer&&camera.Pointer!=optic?.Pointer)return;
@@ -102,10 +102,10 @@ internal static class LaserBeamOcclusion {
     for(int part=0;part<surface.Parts;part++)commands.DrawRenderer(renderer,depth!,part,0);
    }
    for(int i=0;i<lines.Length;i++){
-    var line=lines[i];if(line==null||!visible[i/2])continue;
+    var line=lines[i];int eye=i/2;if(line==null||!visible[eye])continue;
     // Build against this exact camera so billboard width and eye-ray geometry
     // remain correct in both the main view and the native optic texture.
-    BuildBeam(view.Beams[i],line,camera);
+    BuildBeam(view.Beams[i],line,beamStarts[eye],beamEnds[eye],camera);
     commands.DrawMesh(view.Beams[i],Matrix4x4.identity,beam!,0,0);
    }
    commands.Blit(target,new RenderTargetIdentifier(BuiltinRenderTextureType.CameraTarget),composite!,0);
@@ -118,18 +118,18 @@ internal static class LaserBeamOcclusion {
  // BakeMesh on a disabled LineRenderer can yield empty or colorless geometry.
  // Own all four vertices and their colors rather than depending on its internal
  // renderer state. Native scene beams remain enabled as a visible fallback.
- static void BuildBeam(Mesh mesh,LineRenderer line,Camera camera){
-  var start=line.GetPosition(0);var end=line.GetPosition(1);var along=end-start;
+ static void BuildBeam(Mesh mesh,LineRenderer line,Vector3 start,Vector3 end,Camera camera){
+  var along=end-start;
   var side=Vector3.Cross(along,(start+end)*.5f-camera.transform.position);
   if(side.sqrMagnitude<.0000001f)side=camera.transform.right;else side.Normalize();
   var a=side*(line.startWidth*.5f);var b=side*(line.endWidth*.5f);
-  mesh.Clear();mesh.SetVertices(new Il2CppStructArray<Vector3>(new[]{start-a,start+a,end+b,end-b}));
-  mesh.SetColors(new Il2CppStructArray<Color>(new[]{line.startColor,line.startColor,line.endColor,line.endColor}));
-  mesh.SetTriangles(new Il2CppStructArray<int>(new[]{0,1,2,0,2,3}),0);mesh.RecalculateBounds();
+  mesh.Clear();Unity6Mesh.Vertices(mesh,new Il2CppStructArray<Vector3>(new[]{start-a,start+a,end+b,end-b}));
+  Unity6Mesh.Colors(mesh,new Il2CppStructArray<Color>(new[]{line.startColor,line.startColor,line.endColor,line.endColor}));
+  Unity6Mesh.Indices(mesh,new Il2CppStructArray<int>(new[]{0,1,2,0,2,3}));mesh.RecalculateBounds();
  }
  internal static void Disable(){
   if(callback!=null){Camera.onPreRender-=callback;callback=null;}
-  foreach(var view in views.Values)view.Dispose();views.Clear();surfaces.Clear();seen.Clear();world=null;lines=null;visible=null;nextScan=0;
+  foreach(var view in views.Values)view.Dispose();views.Clear();surfaces.Clear();seen.Clear();world=null;lines=null;beamStarts=beamEnds=null;visible=null;nextScan=0;
  }
  internal static void Reset(){
   Disable();worldPointer=IntPtr.Zero;reported=false;

@@ -10,7 +10,7 @@ using NativeDateTime=Il2CppSystem.DateTime;
 namespace LocalSpt5Esp;
 
 internal static class RaidSelectionClock {
-#if EFT_48558
+#if EFT_48558 || EFT_48982
  const string AnchorKey="LocalSpt5Esp.RaidSelectionClock.Anchor";
  const string StartKey="LocalSpt5Esp.RaidSelectionClock.Start";
  static MatchMakerSelectionLocationScreen? screen;
@@ -124,9 +124,11 @@ internal static class RaidSelectionClock {
        RectTransformUtility.WorldToScreenPoint(camera,right.position).x)right=second.rectTransform;
    }
    Vector2 edge=RectTransformUtility.WorldToScreenPoint(camera,right.TransformPoint(new Vector3(right.rect.xMax,right.rect.center.y)));
-   float width=Mathf.Clamp(126*canvas.scaleFactor,106,185);
-   float height=Mathf.Clamp(26*canvas.scaleFactor,24,34);
-   float x=edge.x+10,y=Screen.height-edge.y-height*.5f+Mathf.Round(20*canvas.scaleFactor);
+   using var uiScale=UiScale.Begin();edge=UiScale.ToGui(edge);
+   float nativeScale=canvas.scaleFactor/UiScale.Current;
+   float width=Mathf.Clamp(126*nativeScale,106,185);
+   float height=Mathf.Clamp(26*nativeScale,24,34);
+   float x=edge.x+10,y=Screen.height-edge.y-height*.5f+Mathf.Round(20*nativeScale);
    if(x+width>Screen.width-8){x=Mathf.Clamp(edge.x-width,8,Screen.width-width-8);y+=height+5;}
    var button=new Rect(x,Mathf.Clamp(y,8,Screen.height-height-8),width,height);
    bool paused=anchor?.Paused==true;

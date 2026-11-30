@@ -20,7 +20,7 @@ internal static partial class NightVisionAssist {
   if(ToggleKey.Value==p.IgnoreAIKey.Value)ToggleKey.Value=KeyCode.N;
   full=new Channel(false,Enabled);scope=new Channel(true);
   NightVisionLighting.Initialize(p);
-  Nw11Vision.Initialize(p);
+  Nw11Vision.Initialize(p);Unity6NightVision.Initialize(p);
   p.Patches.Patch(AccessTools.Method(typeof(OpticComponentUpdater),"LateUpdate"),postfix:new HarmonyMethod(typeof(NightVisionAssist),nameof(AfterOpticUpdate)));
   p.Patches.Patch(AccessTools.Method(typeof(NativeNightVision),"OnPreCull"),prefix:new HarmonyMethod(typeof(NightVisionAssist),nameof(BeforeNightRender)));
   p.Patches.Patch(AccessTools.Method(typeof(NativeNightVision),nameof(NativeNightVision.StartSwitch)),prefix:new HarmonyMethod(typeof(NightVisionAssist),nameof(NativeSwitch)));
@@ -36,10 +36,10 @@ internal static partial class NightVisionAssist {
  }
  internal static void Tick(Player? player){
   try{
-   NightVisionLighting.Frame();Nw11Vision.Frame();
+   NightVisionLighting.Frame();Nw11Vision.Frame();Unity6NightVision.Tick();
    if(player?.IsYourPlayer!=true||player.HealthController?.IsAlive!=true){Reset();return;}
    var manager=CameraManager.Instance;
-   NativeNightVision? main=manager?.NightVision;
+   NativeNightVision? main=manager?.Camera?.GetComponent<NativeNightVision>();
    if(main==null){var camera=manager?.Camera??Camera.main;main=camera?.GetComponent<NativeNightVision>();}
    Update(ref fullLease,full.Enabled.Value?main:null,full);
    var optics=manager?.OpticCameraManager;
@@ -48,11 +48,11 @@ internal static partial class NightVisionAssist {
    bool active=scope.Enabled.Value&&NightVisionRules.ScopeActive(true,true,player.ProceduralWeaponAnimation?.IsAiming==true,sight!=null,cameraOptic!=null&&cameraOptic.isActiveAndEnabled&&!cameraOptic.orthographic,DirectorStage.FreeActive);
    IntPtr key=active?sight!.Pointer:IntPtr.Zero;
    if(scopeSight!=key){Release(ref scopeLease);scopeSight=key;}
-   var optic=active?(optics?.NightVision??cameraOptic?.GetComponent<NativeNightVision>()):null;
+   var optic=active?cameraOptic?.GetComponent<NativeNightVision>():null;
    if(optic!=null&&main?.Pointer==optic.Pointer)optic=null;
    Update(ref scopeLease,optic,scope);
-   Nw11Vision.Active(fullLease?.Profile?.Clarity==true||scopeLease?.Profile?.Clarity==true);
-   NightVisionLighting.Active((fullLease!=null&&full.BlockLights.Value)||(scopeLease!=null&&scope.BlockLights.Value));
+   Nw11Vision.Active((full.Enabled.Value&&full.Read()?.Clarity==true)||(active&&scope.Read()?.Clarity==true));
+   NightVisionLighting.Active((full.Enabled.Value&&full.BlockLights.Value)||(active&&scope.BlockLights.Value));
   }catch(Exception e){Failed(e);}
  }
  static void Update(ref EffectLease? lease,NativeNightVision? target,Channel channel){
@@ -62,23 +62,28 @@ internal static partial class NightVisionAssist {
  }
  static void Release(ref EffectLease? lease){var old=lease;lease=null;old?.Restore();}
  internal static bool SuppressLights(Camera camera){
+  ProfileFor(camera,out bool enabled);if(!enabled)return false;
   var manager=CameraManager.Instance;
-  return fullLease!=null&&full.BlockLights.Value&&full.Enabled.Value&&manager?.Camera?.Pointer==camera.Pointer
-   ||scopeLease!=null&&scope.BlockLights.Value&&scope.Enabled.Value&&manager?.OpticCameraManager?.Camera?.Pointer==camera.Pointer;
+  return full.BlockLights.Value&&manager?.Camera?.Pointer==camera.Pointer
+   ||scope.BlockLights.Value&&manager?.OpticCameraManager?.Camera?.Pointer==camera.Pointer;
  }
- internal static NightVisionProfile? RenderProfile(Camera? camera){
-  if(camera==null)return null;var manager=CameraManager.Instance;
-  if(fullLease?.Profile?.Clarity==true&&manager?.Camera?.Pointer==camera.Pointer)return fullLease.Profile;
-  if(scopeLease?.Profile?.Clarity==true&&manager?.OpticCameraManager?.Camera?.Pointer==camera.Pointer)return scopeLease.Profile;
+ internal static object LightingDiagnostics(){var manager=CameraManager.Instance;var main=manager?.Camera;var optic=manager?.OpticCameraManager?.Camera;return new{fullEnabled=full.Enabled.Value,fullBlockLights=full.BlockLights.Value,fullLegacyLease=fullLease!=null,scopeEnabled=scope.Enabled.Value,scopeBlockLights=scope.BlockLights.Value,scopeLegacyLease=scopeLease!=null,mainCamera=main?.name,mainSuppressed=main!=null&&SuppressLights(main),opticCamera=optic?.name,opticSuppressed=optic!=null&&SuppressLights(optic)};}
+ internal static NightVisionProfile? ProfileFor(Camera? camera,out bool enabled){
+  enabled=false;if(camera==null||!RaidClock.Active)return null;
+  var manager=CameraManager.Instance;var player=Comfort.Common.Singleton<GameWorld>.Instance?.MainPlayer;
+  if(player?.HealthController?.IsAlive!=true)return null;
+  if(manager?.Camera?.Pointer==camera.Pointer){enabled=full.Enabled.Value;return full.Read();}
+  if(manager?.OpticCameraManager?.Camera?.Pointer==camera.Pointer){enabled=scope.Enabled.Value&&player.ProceduralWeaponAnimation?.IsAiming==true&&manager.OpticCameraManager.CurrentOpticSight!=null&&!DirectorStage.FreeActive;return scope.Read();}
   return null;
  }
+ internal static NightVisionProfile? RenderProfile(Camera? camera){var p=ProfileFor(camera,out bool enabled);return enabled&&p?.Clarity==true?p:null;}
  static void Failed(Exception error){
   notice="夜视设置未能应用："+error.Message;
   try{Reset();}catch(Exception cleanup){Plugin.Self.Log.LogWarning(cleanup);}
   if(Time.unscaledTime>=nextError){nextError=Time.unscaledTime+10;Plugin.Self.Error(error);}
  }
  internal static void Reset(){
-  try{Release(ref fullLease);}finally{try{Release(ref scopeLease);}finally{scopeSight=IntPtr.Zero;NightVisionLighting.Reset();Nw11Vision.Reset();}}
+  try{Release(ref fullLease);}finally{try{Release(ref scopeLease);}finally{scopeSight=IntPtr.Zero;NightVisionLighting.Reset();Unity6NightVision.Reset();Nw11Vision.Reset();}}
  }
  internal static void Shutdown(){try{Reset();}finally{NightVisionLighting.Shutdown();}}
  sealed record View(Color Color,float Intensity,float Noise,float Scale,float Ambient,Texture? Mask,float Size,bool On,bool Enabled);

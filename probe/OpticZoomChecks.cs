@@ -36,7 +36,15 @@ internal static class OpticZoomChecks
             handler.Methods.Single(m => m.Name == "ForceChangeScopeState").Parameters.Count == 0 &&
             handler.Properties.Single(p => p.Name == "_sightComponent").PropertyType.FullName == "EFT.InventoryLogic.SightComponent",
             "native zoom input, state update, endpoint switch and sight ownership signatures match");
-        var updater = native.MainModule.Types.Single(t => t.FullName == "EFT.CameraControl.OpticComponentUpdater");
+#if EFT_48558
+        const string updaterType = "EFT.CameraControl.OpticComponentUpdater";
+#else
+        const string updaterType = "OpticCameraUpdaterRs";
+        var manager = native.MainModule.Types.Single(t => t.FullName == "EFT.CameraControl.OpticCameraManagerRs");
+        Check(manager.Properties.Single(p => p.Name == "_opticUpdater").PropertyType.FullName == updaterType,
+            "RenderStack uses its active optic updater rather than the null legacy Updater getter");
+#endif
+        var updater = native.MainModule.Types.Single(t => t.FullName == updaterType);
         Check(updater.Methods.Single(m => m.Name == "LateUpdate").Parameters.Count == 0 &&
             updater.Methods.Single(m => m.Name == "CopyComponentFromOptic").Parameters.Single().ParameterType.FullName == "EFT.CameraControl.OpticSight" &&
             updater.Properties.Single(p => p.Name == "_scopeZoomHandler").PropertyType.FullName == "ScopeZoomHandler",

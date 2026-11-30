@@ -22,7 +22,7 @@ internal static partial class WorldEditor {
   if(actors.Length+items.Length+(selectionKind==SelectionKind.Corpses?selectedCorpses.Count:0)+(selectionKind==SelectionKind.Airdrops?selectedAirdrops.Count:0)+(selectionKind==SelectionKind.Containers?selectedContainers.Count:0)+(selectionKind==SelectionKind.Mines?selectedMines.Count:0)==0)throw new ArgumentException("请先选择对象。");
   moveActors.Clear();moveItems.Clear();moveCorpses.Clear();moveAirdrops.Clear();moveContainers.Clear();moveMines.Clear();
   foreach(var target in actors)moveActors.Add(new(new(Current(),target),target,target.Position,AiFreePlacement.PriorPaused(target),AiFreePlacement.Pinned(target)));
-  foreach(var entry in items){var target=entry.Item;var body=target.RigidBody;moveItems.Add(new(entry.Reference,target.transform.position,target.transform.rotation,body,body?.isKinematic??true,body?.useGravity??false,body?.velocity??Vector3.zero,body?.angularVelocity??Vector3.zero));}
+  foreach(var entry in items){var target=entry.Item;var body=target.RigidBody;bool kinematic=body?.isKinematic??true;moveItems.Add(new(entry.Reference,target.transform.position,target.transform.rotation,body,kinematic,!kinematic,body?.velocity??Vector3.zero,body?.angularVelocity??Vector3.zero));}
   if(selectionKind==SelectionKind.Corpses)foreach(var reference in selectedCorpses)moveCorpses.Add(CaptureCorpseMove(reference));
   if(selectionKind==SelectionKind.Airdrops)foreach(var reference in selectedAirdrops)moveAirdrops.Add(CaptureAirdropMove(reference));
   if(selectionKind==SelectionKind.Containers)foreach(var reference in selectedContainers){var target=reference.Resolve();var root=ContainerScene.Root(target);moveContainers.Add(new(reference,root.position,root.rotation));}
@@ -74,7 +74,7 @@ internal static partial class WorldEditor {
  static void Delete(){
   var undo=CaptureDeleteUndo();
   if(selectionKind==SelectionKind.Ai)AiActorControl.Delete(SelectedActors());
-  else if(selectionKind==SelectionKind.Corpses){var bodies=selectedCorpses.Select(r=>r.Resolve()).ToArray();foreach(var body in bodies)Current().DestroyLoot(body.Cast<IKillable>());selectedCorpses.Clear();CorpseDisplay.Reset();RaidLoot.Invalidate();}
+  else if(selectionKind==SelectionKind.Corpses){var bodies=selectedCorpses.Select(r=>r.Resolve()).ToArray();foreach(var body in bodies)CorpseRemoval.Remove(Current(),body);selectedCorpses.Clear();CorpseDisplay.Reset();RaidLoot.Invalidate();}
   else if(selectionKind==SelectionKind.Airdrops){var current=Current();var drops=selectedAirdrops.Select(r=>r.Resolve()).ToArray();foreach(var drop in drops)AirdropControl.EditorRemove(current,drop);}
   else if(selectionKind==SelectionKind.Containers){foreach(var reference in selectedContainers.ToArray())ContainerScene.Remove(Current(),reference.Resolve());}
   else if(selectionKind==SelectionKind.Mines){RequireMineEditing();foreach(var reference in selectedMines)DeleteMine(reference);}

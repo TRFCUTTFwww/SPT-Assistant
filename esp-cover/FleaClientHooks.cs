@@ -319,8 +319,9 @@ internal static class FleaClientHooks
             rt.GetWorldCorners(corners);
             var canvas = rt.GetComponentInParent<Canvas>();
             Camera? uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            Vector2 minScreen = RectTransformUtility.WorldToScreenPoint(uiCam, corners[0]);
-            Vector2 maxScreen = RectTransformUtility.WorldToScreenPoint(uiCam, corners[2]);
+            using var uiScale = UiScale.Begin();
+            Vector2 minScreen = UiScale.ToGui(RectTransformUtility.WorldToScreenPoint(uiCam, corners[0]));
+            Vector2 maxScreen = UiScale.ToGui(RectTransformUtility.WorldToScreenPoint(uiCam, corners[2]));
 
             float barWidth = Math.Clamp(maxScreen.x - minScreen.x - 16f, 360f, 760f);
             float barX = Math.Clamp(minScreen.x + 8f, 8f, Math.Max(8f, Screen.width - barWidth - 8f));
@@ -369,8 +370,8 @@ internal static class FleaClientHooks
                 }
             }
 
-            int prevDepth = GUI.depth;
-            GUI.depth = -600;
+            int prevDepth = LocalSpt5Esp.UnityCompat.GetGuiDepth();
+            LocalSpt5Esp.UnityCompat.SetGuiDepth(-600);
             try
             {
                 InterfaceMenu.Panel(bar, 0.95f);
@@ -381,7 +382,7 @@ internal static class FleaClientHooks
             }
             finally
             {
-                GUI.depth = prevDepth;
+                LocalSpt5Esp.UnityCompat.SetGuiDepth(prevDepth);
             }
         }
         catch (Exception error)

@@ -19,7 +19,7 @@ internal static partial class RaidChat {
  static void Keys(){
   var e=Event.current;if(e.type!=EventType.KeyDown)return;
   if(Time.frameCount==openedFrame){e.Use();return;}
-  if(GUI.GetNameOfFocusedControl()!="AssistantChatInput"||!string.IsNullOrEmpty(Input.compositionString))return;
+  if(UnityCompat.GetNameOfFocusedControl()!="AssistantChatInput"||!string.IsNullOrEmpty(Input.compositionString))return;
   int position=Editor().cursorIndex;completion.Refresh(input,position,Complete);
   if(e.keyCode is KeyCode.Return or KeyCode.KeypadEnter){if(completion.Pending)AcceptSuggestion();else Submit();e.Use();return;}
   if(e.keyCode==KeyCode.Escape){SetOpen(false);e.Use();return;}
@@ -44,9 +44,9 @@ internal static partial class RaidChat {
  static void Label(Rect rect,string value,GUIStyle font,Color color){font.normal.textColor=color;GUI.Label(rect,value,font);}
  internal static void Draw(){
   if(InterfaceMenu.Open||WorldEditor.ModalOpen)return;
-  int oldDepth=GUI.depth;using var opacity=InterfaceMenu.BeginWindow("chat");
-  try{GUI.depth=-9000;Styles();var bounds=InterfaceMenu.Place("chat",DefaultBounds());if(Open)DrawOpen(bounds);else DrawRecent(bounds);}
-  finally{GUI.depth=oldDepth;}
+  int oldDepth=LocalSpt5Esp.UnityCompat.GetGuiDepth();using var opacity=InterfaceMenu.BeginWindow("chat");
+  try{LocalSpt5Esp.UnityCompat.SetGuiDepth(-9000);Styles();var bounds=InterfaceMenu.Place("chat",DefaultBounds());if(Open)DrawOpen(bounds);else DrawRecent(bounds);}
+  finally{LocalSpt5Esp.UnityCompat.SetGuiDepth(oldDepth);}
  }
  static void DrawOpen(Rect bounds){
   KeepCursor();if(ChatItemEditor.Active){var modal=new Rect(Math.Max(8,(Screen.width-920)/2),Math.Max(8,(Screen.height-740)/2),Math.Min(920,Screen.width-16),Math.Min(740,Screen.height-16));ChatItemEditor.Draw(modal);return;}Keys();if(!Open)return;
@@ -63,13 +63,13 @@ internal static partial class RaidChat {
   Label(new Rect(inputBox.x+10,inputBox.y+7,22,26),">",titleStyle!,accent);
   var inputRect=new Rect(inputBox.x+34,inputBox.y+4,inputBox.width-94,31);
   Badge(new Rect(inputBox.xMax-51,inputBox.y+9,40,21),"↵",accent);
-  if(caret>=0&&GUI.GetNameOfFocusedControl()=="AssistantChatInput")ApplyCaret(Editor());
-  GUI.SetNextControlName("AssistantChatInput");input=GUI.TextField(inputRect,input,ChatCommandOptions.MaximumInput,field);
-  if(focus){GUI.FocusControl("AssistantChatInput");var editor=Editor();editor.OnFocus();if(caret<0)caret=input.Length;ApplyCaret(editor);focus=false;}
-  else if(caret>=0&&GUI.GetNameOfFocusedControl()=="AssistantChatInput")ApplyCaret(Editor());
+  if(caret>=0&&UnityCompat.GetNameOfFocusedControl()=="AssistantChatInput")ApplyCaret(Editor());
+  UnityCompat.SetNextControlName("AssistantChatInput");input=UnityCompat.TextField(inputRect,input,ChatCommandOptions.MaximumInput,field);
+  if(focus){UnityCompat.FocusControl("AssistantChatInput");var editor=Editor();editor.OnFocus();if(caret<0)caret=input.Length;ApplyCaret(editor);focus=false;}
+  else if(caret>=0&&UnityCompat.GetNameOfFocusedControl()=="AssistantChatInput")ApplyCaret(Editor());
   caret=-1;
   if(input.Length==0&&string.IsNullOrEmpty(Input.compositionString))Label(new Rect(inputRect.x,inputRect.y+5,inputRect.width,22),Text("输入消息，或输入 / 搜索命令…","Type a message, or / to find a command…"),hintStyle!,muted);
-  int position=GUI.GetNameOfFocusedControl()=="AssistantChatInput"?Math.Clamp(Editor().cursorIndex,0,input.Length):input.Length;
+  int position=UnityCompat.GetNameOfFocusedControl()=="AssistantChatInput"?Math.Clamp(Editor().cursorIndex,0,input.Length):input.Length;
   completion.Refresh(input,position,Complete);
   string prefix=input[..position];if(prefix!=hintPrefix){hintPrefix=prefix;hint=ChatCommandHints.For(input,position);}
   var body=new Rect(bounds.x+12,bounds.y+48,bounds.width-24,Math.Max(1,inputBox.y-bounds.y-56));

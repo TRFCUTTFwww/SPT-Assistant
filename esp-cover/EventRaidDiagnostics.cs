@@ -38,6 +38,9 @@ internal static class EventRaidDiagnostics {
   else if(action=="btr-delivery-state")Write("btr-delivery-state",BtrInstantTransfer.Diagnostics());
   else if(action=="nw11-state")Write("nw11-state",Nw11Vision.Diagnostics());
   else if(action=="nw11-check")Write("nw11-check",Nw11Vision.Check());
+  else if(action=="night-vision-lighting-state")Write(action,NightVisionLighting.Diagnostics());
+  else if(action=="graphics-state")Write(action,GraphicsRepair.Diagnostics());
+  else if(action=="graphics-max"){task=GraphicsRepair.MaximumQuality();Write("graphics-max-requested",GraphicsRepair.Diagnostics());}
   else if(action=="light-switch-state")Write("light-switch-state",WeaponLifecycleGuard.LightDiagnostics());
   else if(action=="hands-state")Write("hands-state",WeaponLifecycleGuard.Diagnostics());
   else if(action=="recoil-state")Write("recoil-state",RecoilAssist.Diagnostics());
@@ -121,7 +124,7 @@ internal static class EventRaidDiagnostics {
   else if(action=="load-state"){
    var assembly=Array.Find(AppDomain.CurrentDomain.GetAssemblies(),a=>a.GetName().Name=="Local.HalloweenEventPort.Client")!;var matching=(Il2CppSystem.Threading.Tasks.Task?)assembly.GetType("HalloweenEventPort.RaidLauncher",true)!.GetField("matching",BindingFlags.Static|BindingFlags.NonPublic)!.GetValue(null);
    var grid=Koenigz.PerfectCulling.EFT.PerfectCullingAdaptiveGrid.Instance;var sampler=Koenigz.PerfectCulling.EFT.PerfectCullingCrossSceneSampler.Instance;
-   Write("load-state",new{matching=matching?.Status.ToString(),error=matching?.Exception?.ToString(),grid=grid!=null,hash=grid?.GridHash,packed=grid?.PackedData!=null,valid=grid?.PackedData?.IsValid,cells=grid?.PackedData?.NumCells,mapping=grid?.RuntimeGroupMapping?.Count,bvh=grid?.RuntimeBVH!=null,sampler=sampler!=null,visibility=sampler?.IsUpdatingVisibility,adaptiveTask=sampler?._adaptiveGridUpdateTask?.Status.ToString(),adaptiveError=sampler?._adaptiveGridUpdateTask?.Exception?.ToString(),pendingSceneLoads=assembly.GetType("HalloweenEventPort.RaidSceneBridge",true)!.GetField("pending",BindingFlags.Static|BindingFlags.NonPublic)!.GetValue(null) is System.Collections.IList pending?pending.Count:-1});
+   Write("load-state",new{matching=matching?.Status.ToString(),error=matching?.Exception?.ToString(),grid=grid!=null,hash=grid?.GridHash,packed=grid?.PackedData!=null,valid=grid?.PackedData?.IsValid,cells=grid?.PackedData?.NumCells,mapping=grid?.RuntimeGroupMapping?.Count,bvh=grid?.RuntimeBVH!=null,sampler=sampler!=null,visibility=sampler?.IsUpdatingVisibility,adaptiveTask="not exposed in 48982",adaptiveError="not exposed in 48982",pendingSceneLoads=assembly.GetType("HalloweenEventPort.RaidSceneBridge",true)!.GetField("pending",BindingFlags.Static|BindingFlags.NonPublic)!.GetValue(null) is System.Collections.IList pending?pending.Count:-1});
   }
   else if(action=="install-completion-fix"){var fix=Assembly.Load(File.ReadAllBytes(Path.Combine(Home,"Local.HalloweenEventPort.LiveFix.dll")));fix.GetType("HalloweenEventPort.LiveFix.CompletionFix",true)!.GetMethod("Install")!.Invoke(null,new object[]{Home});Write("completion-fix-installed",null);}
   else if(action=="install-wait-probe"){var fix=Assembly.Load(File.ReadAllBytes(Path.Combine(Home,"Local.HalloweenEventPort.WaitProbe.dll")));fix.GetType("HalloweenEventPort.WaitProbe.Probe",true)!.GetMethod("Install")!.Invoke(null,new object[]{Home});Write("wait-probe-installed",null);}

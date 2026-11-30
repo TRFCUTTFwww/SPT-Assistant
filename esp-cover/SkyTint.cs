@@ -81,7 +81,7 @@ internal static class SkyTint
         var renderer = atmosphere;
         atmosphere = null;
         if (renderer)
-            renderer!.SetPropertyBlock(originalBlock!.isEmpty ? null : originalBlock);
+            renderer!.SetPropertyBlock(originalBlock);
     }
 
     private static bool TryHex(string value, out Color color)
