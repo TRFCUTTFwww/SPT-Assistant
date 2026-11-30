@@ -4,7 +4,7 @@
 
 An extensible in-game control panel, world editor, and client/server toolkit for **SPT (Single Player Tarkov)**, built with C#, Unity IMGUI/Harmony, and .NET 10. Manage your character, raids, AI, items, quests, story, and server rules from one unified interface.
 
-**Version:** `2.4` · **Target:** `SPT 5.0 BE / EFT 1.3.0.1.48558` (Windows x64, Unity IL2CPP / .NET 10)
+**Version:** `2.4.1` · **Target:** `SPT 5.0 BE / EFT 1.3.5.1.48982` (Windows x64, Unity IL2CPP / .NET 10)
 
 
 ---
