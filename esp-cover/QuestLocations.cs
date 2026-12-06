@@ -25,6 +25,7 @@ internal static class QuestLocations {
  static string filter="",status="",rangeDraft="",labelsDraft="",settingsError="";
  static Vector2 scroll;
  static int spatial,matched;
+ internal static int UnfinishedCount=>rows.Count;
  internal static void Initialize(){
   enabled=FeatureConfig.Bind("60. 任务定位","Quest location markers","显示任务地点",true,"显示已接且未完成任务在当前地图的地点、目标和距离。");
   range=FeatureConfig.Bind("60. 任务定位","Quest location distance","任务地点显示距离",2000f,"米",new AcceptableValueRange<float>(10,5000));
@@ -36,7 +37,7 @@ internal static class QuestLocations {
  internal static void Tick(GameWorld? current,Player? player){
   if(!RaidClock.Active||current==null||player==null){if(world!=IntPtr.Zero)Reset();return;}
   if(world!=current.Pointer){Reset();world=current.Pointer;}
-  if(!enabled.Value&&!Page&&!GroundNavigation.WantsQuestData)return;
+  if(!enabled.Value&&!Page&&!GroundNavigation.WantsQuestData&&!ExfilDepartureAlert.WantsQuestData)return;
   try{
    if(scanner==null&&Time.unscaledTime>=nextIndex){
     // Scene trigger IDs are static within the raid; include inactive triggers

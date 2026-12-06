@@ -161,6 +161,10 @@ internal static partial class AmmoTuning
 
     static AmmoRule Rule(string id) => rules.GetValueOrDefault(id) ?? missing with { Id = id };
 
+    internal static AmmoPreview Preview(string id, float damage, float penetration, float ricochet, AmmoAudience? target = null) =>
+        rules.TryGetValue(id, out var rule) ? AmmoTuningRules.Preview(rule, target, globalEnabled, damage, penetration, ricochet)
+            : new(damage, penetration, ricochet, false);
+
     static void Store(string id, AmmoAudience scope, AmmoValues? values)
     {
         Writable();

@@ -17,8 +17,8 @@ namespace LocalSpt5Esp;
 
 internal static partial class MemoryEditor
 {
-    const int MatchLimit = 100_000;
-    const int EntryLimit = 128;
+    const int MatchLimit = int.MaxValue;
+    const int EntryLimit = int.MaxValue;
     const int PageSize = 50;
     const int BlockSize = 256 * 1024;
     const long SnapshotBudgetBytes = 256L * 1024 * 1024;
@@ -30,7 +30,7 @@ internal static partial class MemoryEditor
     const int DefaultFollowingContextRows = 64;
     const int HexWindowSize = 256;
     const int DefaultNavigationHistoryLimit = 128;
-    const int MaxNavigationHistoryLimit = 4096;
+    const int MaxNavigationHistoryLimit = int.MaxValue;
 
     internal enum ScanDataKind { Byte, Int16, Int32, Int64, Float, Double, Aob, String }
     internal enum ScanScope { EditablePrivate, AllWritable, AllReadable }
@@ -307,7 +307,6 @@ internal static partial class MemoryEditor
 
     static void Record(Entry entry, ulong before, ulong after, string source)
     {
-        if (history.Count == HistoryLimit) history.Dequeue();
         history.Enqueue(new(DateTime.Now, entry.Address, entry.Type, before, after, source));
     }
 
@@ -1366,7 +1365,7 @@ internal static partial class MemoryEditor
         if (hexOrigin == 0) { structRows = []; return; }
         if (!int.TryParse(structSizeInput.Trim().TrimStart('0', 'x', 'X'), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int size))
             size = 0x200;
-        size = Math.Clamp(size, 16, 4096);
+        size = Math.Max(size, 16);
         var prev = resetBaseline ? null : structBaselineBytes;
         structRows = MemoryPointerScanner.ReadStruct(hexOrigin, size, structStride, prev, out var curBytes);
         if (resetBaseline || structBaselineBytes == null || structBaselineBytes.Length != curBytes.Length)

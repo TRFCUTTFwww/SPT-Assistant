@@ -53,6 +53,11 @@ internal sealed record AmmoValues(bool Enabled = true, AmmoNumber? Damage = null
     internal bool HasValues => Damage.HasValue || Penetration.HasValue || Ricochet.HasValue;
 }
 
+internal readonly record struct AmmoPreview(float Damage, float Penetration, float Ricochet, bool Modified)
+{
+    internal string CompactStats => FormattableString.Invariant($"伤 {Damage:G9} / 穿 {Penetration:G9} / 跳弹 {(double)Ricochet * 100:G6}%") + (Modified ? " !" : "");
+}
+
 internal sealed record AmmoRule(string Id, AmmoValues? Global = null, AmmoValues? Player = null, AmmoValues? Ai = null)
 {
     internal AmmoValues? For(AmmoAudience scope) => scope switch
@@ -96,6 +101,14 @@ internal static class AmmoTuningRules
         return new(Damage: specific?.Damage ?? global?.Damage,
             Penetration: specific?.Penetration ?? global?.Penetration,
             Ricochet: specific?.Ricochet ?? global?.Ricochet);
+    }
+
+    internal static AmmoPreview Preview(AmmoRule rule, AmmoAudience? target, bool globalEnabled,
+        float damage, float penetration, float ricochet)
+    {
+        var values = Resolve(rule, target, globalEnabled);
+        return new(values.Damage?.Native ?? damage, values.Penetration?.Native ?? penetration,
+            values.Ricochet?.Native ?? ricochet, values.HasValues);
     }
 
     // Preserve native travel/fragment attenuation when replacing a full-strength impact value.

@@ -10,7 +10,7 @@ namespace LocalGearMail;
 public sealed record ServerJsonCommand(string Action, string Id = "", string Token = "", string Path = "$", int Offset = 0, string Query = "", string? Value = null, bool Delete = false, string? ChildKey = null, bool Append = false);
 public sealed class ServerJsonStore(string root, Func<string, string, string?>? modelDoc = null) : IDisposable
 {
-    public const int PageSize = 60, InlineLimit = 250000, MaxSearchHits = 2000;
+    public const int PageSize = 60, InlineLimit = int.MaxValue, MaxSearchHits = int.MaxValue;
     static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, MaxDepth = 1024 };
     readonly object gate = new();
     readonly Dictionary<string, Snapshot> snapshots = new(StringComparer.Ordinal);
@@ -175,7 +175,7 @@ public sealed class ServerJsonStore(string root, Func<string, string, string?>? 
             if (!File.Exists(candidate)) continue;
             var info = new FileInfo(candidate);
             list.Add(new { backupId = System.IO.Path.GetFileName(dir), time = info.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss"), bytes = info.Length });
-            if (list.Count >= 40) break;
+
         }
         return new { ok = true, backups = list };
     }

@@ -1,10 +1,12 @@
 # 当前主仓库
 
-主 MOD 的活动仓库为 local-spt5-assistant-next；本机源码位于 `D:/SPT-Projects/_spt5_assistant_next`。旧 local-spt5-assistant 为只读归档，新仓库以当前源码建立独立初始提交，后续提交只记录新仓库的发展，不包含旧仓库 Git 历史。继续维护时不得重新导入旧 Git 历史或 history 源码快照。
+48982 用户要求：不要新增人为功能上限。物品清单、搜索结果、批量操作总量、队列长度和可编辑数值不得另设硬编码上限或静默截断；大批次用滚动、分页或分帧处理完整请求。保留数据类型、有效结构、真实游戏容量和硬件接口要求。
+
+主 MOD 的活动仓库为 local-spt5-assistant-next；本机源码位于 `D:/SPT_Install_48982/source`。旧 local-spt5-assistant 为只读归档，新仓库以当前源码建立独立初始提交，后续提交只记录新仓库的发展，不包含旧仓库 Git 历史。继续维护时不得重新导入旧 Git 历史或 history 源码快照。
 
 # AI 提交与协作
 
-当前本机的共享说明位于仓库上一级：`../README-AI-LOCAL.md`。用户明确要求将 token 和提交方法共享给本机后续 AI，请先读取该说明，再执行需要认证的 Git 操作。
+当前本机的共享说明位于仓库上一级：`D:/SPT-Projects/README-AI-LOCAL.md`。用户明确要求将 token 和提交方法共享给本机后续 AI，请先读取该说明，再执行需要认证的 Git 操作。
 
 - 用户已授权本项目的常规提交和推送：完成当前任务并通过适当验证后，可自行提交并推送 `origin main`，无需重复确认。
 - 修改前查看 `git status`，保留其他协作者的未提交改动；提交实际完成的工作，提交说明写清行为变化和验证范围。
@@ -16,7 +18,7 @@
 
 # 反编译与逆向工具库
 
-需要查看 EFT 48558 客户端原生逻辑（`GameAssembly.dll` + `global-metadata.dat`）或 SPT 5.0 BE 服务端 CIL（`SPTarkov.Server.Core.dll`）时，请直接使用并维护独立工具仓库 `local-spt5-re-toolkit`（本机路径：`../_spt5_re_toolkit`，入口脚本：`../_spt5_re_toolkit/re.ps1`，详细说明见 `../_spt5_re_toolkit/README.md` 与 `docs/`），避免每次在临时目录重复搭建 `Cpp2IL` / `Mono.Cecil` / `Iced` 工程。
+需要查看 EFT 48558 客户端原生逻辑（`GameAssembly.dll` + `global-metadata.dat`）或 SPT 5.0 BE 服务端 CIL（`SPTarkov.Server.Core.dll`）时，请直接使用并维护独立工具仓库 `local-spt5-re-toolkit`（本机路径：`D:/SPT-Projects/_spt5_re_toolkit`，入口脚本：`D:/SPT-Projects/_spt5_re_toolkit/re.ps1`，详细说明见 `D:/SPT-Projects/_spt5_re_toolkit/README.md` 与 `docs/`），避免每次在临时目录重复搭建 `Cpp2IL` / `Mono.Cecil` / `Iced` 工程。
 
 # GitHub 发布
 

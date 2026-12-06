@@ -23,7 +23,8 @@ internal static class CnConfig {
   ["Items"]=("物品透视","显示地面物品、容器和尸体内物品，Ctrl+F7 切换。"),
   ["Containers"]=("显示容器","显示可搜索的容器；看向标记时在固定面板查看详情。"),
   ["People range"]=("人物显示范围（米）","存活人物标记的最大显示距离，尸体范围可在尸体显示分组单独设置。"),
-  ["Loot range"]=("物品与容器范围（米）","地面物品及容器标记的最大距离，不限制尸体定位距离。"),
+  ["Loot range"]=("物品显示范围（米）","地面物品标记的最大距离。"),
+  ["Container range"]=("容器显示范围（米）","容器标记及活动柜子提示的最大距离，独立于地面物品显示范围。"),
   ["Maximum loot labels"]=("最多物品标签","超过数量时优先显示近处物品。"),
   ["Font size"]=("字体大小","调整本组文字显示大小。"),
   ["People toggle"]=("人物／尸体显示按键","切换人物及尸体标记，默认 Ctrl+F6。"),
@@ -90,6 +91,35 @@ internal static class CnConfig {
   ["Ignore exit requirements"]=("无视撤离条件","跳过已经开启的普通撤离点的个人条件；电梯、列车、拉闸和暗号撤离保留原本启动流程。"),
   ["Ignore requirements toggle key"]=("无视条件切换键","默认 Ctrl+I。")
  };
+ static readonly Dictionary<string,string> enabledNames=new(){
+  ["2. God mode"]="玩家无敌（不保护 AI）",
+  ["4. AI ignore"]="敌人忽略（AI 不攻击你）",
+  ["7. Character colors"]="人物阵营轮廓上色",
+  ["9. Infinite launcher"]="无限火箭筒连发",
+  ["11. Hit display"]="命中与击杀伤害提示",
+  ["12. Corpse ESP"]="尸体定位显示",
+  ["13. Raid population"]="局内存活人数统计",
+  ["14. Exfiltration"]="撤离点标记与状态窗",
+  ["15. Transit points"]="地图过图点标记",
+  ["16. Night vision"]="全屏夜视增强",
+  ["17. Force doors"]="免钥匙破门与强制开门",
+  ["18. BTR"]="撤离窗显示 BTR 动态",
+  ["19. Vitals"]="自身血量与水能常驻窗",
+  ["20. Movement"]="体力与移动增强",
+  ["21. Magazine"]="弹夹子弹信息窗",
+  ["22. Armor analysis"]="准星弹道与护甲分析",
+  ["23. Aggro tracking"]="AI 仇恨与锁定追踪"
+ };
+ static readonly Dictionary<(string Section,string Key),string> sectionNames=new(){
+  [("1. ESP","Font size")]="透视标签字号",
+  [("8. Aim assist","Maximum distance")]="自瞄最大距离（米）",
+  [("10. Recoil assist","Toggle key")]="无后座切换按键",
+  [("11. Hit display","Duration")]="命中提示持续时间（秒）",
+  [("11. Hit display","Maximum lines")]="命中提示最多条数",
+  [("11. Hit display","Font size")]="命中提示字号",
+  [("12. Corpse ESP","Maximum distance")]="尸体显示范围（米）",
+  [("15. Transit points","Maximum distance")]="过图点显示范围（米）"
+ };
  static readonly Dictionary<string,string> enabledHelp=new(){
   ["2. God mode"]="阻止本地玩家受到伤害或死亡，不阻止战局计时结束。",
   ["4. AI ignore"]="敌人忽略本地玩家，清理敌对识别、视觉跟踪和已有敌人记忆。",
@@ -99,6 +129,9 @@ internal static class CnConfig {
   ["12. Corpse ESP"]="显示尸体标记，跟随人物显示 Ctrl+F6 开关，独立于地面物品显示范围。",
   ["13. Raid population"]="在顶部显示已生成角色的当前存活人数，不含自己、尸体及尚未刷新的增援；约每半秒更新。",
   ["14. Exfiltration"]="撤离点标记可选关闭、最近或全部；信息窗口可关闭、按住 + 显示或常开，并显示列车和 BTR 信息。",
+  ["15. Transit points"]="显示当前地图可用的地图转移过图点、目的地名称与直线距离。",
+  ["16. Night vision"]="开启全屏夜视增强效果，默认快捷键 Ctrl+N。",
+  ["17. Force doors"]="允许无需钥匙直接解锁或强行破开原本不可破门体。",
   ["18. BTR"]="在撤离／转移信息窗口显示 BTR 当前站、剩余停留时间和下一站。",
   ["19. Vitals"]="战局中常驻显示自己的总血量、水分和能量；约每 0.2 秒更新，低数值变色提醒。",
   ["20. Movement"]="分别控制腿部与手臂无限体力，并可调节本地玩家的移动速度。",
@@ -109,15 +142,16 @@ internal static class CnConfig {
  internal static ConfigEntry<T> Bind<T>(ConfigFile file,string section,string key,T value,string description="")=>Bind(file,section,key,value,new ConfigDescription(description));
  internal static ConfigEntry<T> Bind<T>(ConfigFile file,string section,string key,T value,ConfigDescription description){
   if(!common.TryGetValue(key,out var text))throw new InvalidOperationException("缺少菜单翻译："+section+" / "+key);
-  var attributes=new ConfigurationManagerAttributes{DispName=text.Name,Category=categories[section],Description=""};
-  if(section=="2. God mode"&&key=="Enabled")attributes.DispName="玩家无敌（不保护 AI）";
+  string dispName=key=="Enabled"&&enabledNames.TryGetValue(section,out var enabledName)?enabledName:sectionNames.TryGetValue((section,key),out var overrideName)?overrideName:text.Name;
+  string help=key=="Enabled"&&enabledHelp.TryGetValue(section,out var specificHelp)?specificHelp:text.Help;
+  var attributes=new ConfigurationManagerAttributes{DispName=dispName,Category=categories[section],Description=help};
   if(section=="8. Aim assist"&&key=="Mode")attributes.CustomDrawer=DrawAimMode;
   else if(section=="8. Aim assist"&&key=="Target body part")attributes.CustomDrawer=DrawAimTargetPart;
   else if(section=="14. Exfiltration"&&key=="Panel mode")attributes.CustomDrawer=DrawExfilPanelMode;
   else if(section=="21. Magazine"&&key=="Magazine panel mode")attributes.CustomDrawer=DrawExfilPanelMode;
   else if(section=="14. Exfiltration"&&key=="Exit marker mode")attributes.CustomDrawer=DrawExfilMarkerMode;
   else if(typeof(T)==typeof(bool))attributes.CustomDrawer=DrawBoolean;
-  return file.Bind(section,key,value,ConfigLimits.Describe(section,key,value,new ConfigDescription(text.Help,description.AcceptableValues,attributes)));
+  return file.Bind(section,key,value,ConfigLimits.Describe(section,key,value,new ConfigDescription(help,description.AcceptableValues,attributes)));
  }
  static void DrawAimMode(ConfigEntryBase entry){
   int current=(int)(AimMode)entry.BoxedValue;

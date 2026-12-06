@@ -11,6 +11,10 @@ namespace LocalSpt5Esp;
 internal static class WindowsDialogs {
  internal static Task<string?> PickFolder(string title,string initialDirectory=""){
   if(!OperatingSystem.IsWindows())return Task.FromResult<string?>(null);
+  return PickFolderWindows(title,initialDirectory);
+ }
+ [SupportedOSPlatform("windows")]
+ static Task<string?> PickFolderWindows(string title,string initialDirectory){
   IntPtr owner=GetActiveWindow();
   return RunSta(()=>PickFolderCore(owner,title,initialDirectory));
  }

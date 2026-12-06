@@ -35,7 +35,7 @@ internal static class EventCabinetDisplay {
   markers.Clear();
   foreach(var cabinet in cabinets)try{
    var animator=cabinet.Animator;if(animator==null||!animator.gameObject.activeInHierarchy)continue;
-   var position=animator.transform.position+Vector3.up*.7f;float distance=Vector3.Distance(position,local.Position);if(distance>Plugin.Self.LootRange.Value)continue;
+   var position=animator.transform.position+Vector3.up*.7f;float distance=Vector3.Distance(position,local.Position);if(distance>Plugin.Self.ContainerRange.Value)continue;
    // Verified against the copied controller graph: 01 Wallet, 02 Fuck, 03 Grenade.
    bool Flag(string name)=>cabinet.Parameters.Contains(name)&&animator.GetBool(name);
    bool wallet=Flag("IsOpen_01"),hand=Flag("IsOpen_02"),grenade=Flag("IsOpen_03");

@@ -51,6 +51,7 @@ internal static class FleaClientHooks
         PatchExact(h, typeof(RagFair), nameof(RagFair.IsItemOrChildLockedByLevelRecursive),
             [typeof(Item), typeof(int), typeof(Handbook), typeof(int).MakeByRefType()], prefix: nameof(UnlockByItemFull));
         Patch(h, typeof(RagfairNewOfferContext), nameof(RagfairNewOfferContext.IsLockedByLevel), prefix: nameof(UnlockNewOfferItem));
+        Patch(h, typeof(NodeBaseView), nameof(NodeBaseView.Show), postfix: nameof(AfterNodeShow));
 
         // #3 Native AddOfferWindow auto-fill & selection tracking
         Patch(h, typeof(AddOfferWindow), nameof(AddOfferWindow.ItemChangedHandler), prefix: nameof(OnSelectedItemChanging));
@@ -206,6 +207,15 @@ internal static class FleaClientHooks
         return false;
     }
 
+    private static void AfterNodeShow(NodeBaseView __instance)
+    {
+        if (!IgnoreLevelLocks || __instance == null || __instance.IsForbidden)
+            return;
+        __instance._canBeSelected = true;
+        if (__instance._unlockByLevel != null)
+            __instance._unlockByLevel.gameObject.SetActive(false);
+    }
+
     private static void OnSelectedItemChanging(AddOfferWindow __instance, Item __0)
     {
         if (__instance == null)
@@ -269,10 +279,8 @@ internal static class FleaClientHooks
             if (!double.IsFinite(raw) || raw <= 0)
                 return;
 
-            int pct = Math.Clamp(AutoPricePercent <= 0 ? 100 : AutoPricePercent, 10, 500);
-            long suggested = Math.Max(1L, (long)Math.Round(raw * (pct / 100.0), MidpointRounding.AwayFromZero));
-            if (suggested > int.MaxValue)
-                suggested = int.MaxValue;
+            int pct = AutoPricePercent <= 0 ? 100 : AutoPricePercent;
+            int suggested = (int)Math.Clamp(Math.Round(raw * (pct / 100.0), MidpointRounding.AwayFromZero), 1, int.MaxValue);
 
             autoPricedWindow = window.Pointer;
             autoPricedItemId = itemId;
@@ -286,7 +294,7 @@ internal static class FleaClientHooks
 
     internal static void Draw()
     {
-        if (!ShowTraderCompare || InterfaceMenu.Open || ItemInventoryEditor.Open)
+        if (!ShowTraderCompare || InterfaceMenu.Open || ItemInventoryEditor.Open || ItemPickupRuleModal.Open)
             return;
 
         var window = ItemUiContext.Instance?._addOfferWindow;

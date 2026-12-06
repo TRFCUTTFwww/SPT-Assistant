@@ -30,7 +30,7 @@ internal static class EventLoadCode {
    var targets=new HashSet<long>(JsonSerializer.Deserialize<long[]>(File.ReadAllText(Path.Combine(home,"native-load-call-targets.json")))!);var result=new Dictionary<long,List<string>>();int scanned=0;
    var images=(IntPtr[])typeof(IL2CPP).GetMethod("GetIl2CppImages",BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static)!.Invoke(null,null)!;
    foreach(var image in images){
-    string imageName=IL2CPP.il2cpp_image_get_name_(image);if(imageName!="Assembly-CSharp.dll"&&imageName!="CommonExtensions.dll"&&imageName!="Comfort.Unity.dll"&&imageName!="UnityEngine.CoreModule.dll")continue;
+    string? imageName=IL2CPP.il2cpp_image_get_name_(image);if(imageName!="Assembly-CSharp.dll"&&imageName!="CommonExtensions.dll"&&imageName!="Comfort.Unity.dll"&&imageName!="UnityEngine.CoreModule.dll")continue;
     uint count=IL2CPP.il2cpp_image_get_class_count(image);for(uint index=0;index<count;index++){
      var type=IL2CPP.il2cpp_image_get_class(image,index);IntPtr iterator=IntPtr.Zero;IntPtr method;
      while((method=IL2CPP.il2cpp_class_get_methods(type,ref iterator))!=IntPtr.Zero){scanned++;long address=Marshal.ReadIntPtr(method).ToInt64();if(!targets.Contains(address))continue;

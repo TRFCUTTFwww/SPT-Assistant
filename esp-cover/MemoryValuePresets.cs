@@ -50,7 +50,7 @@ internal sealed record MemoryValuePreset(string GameVersion, string Module, ulon
 
 internal static class MemoryValuePresets
 {
-    internal const int Limit = 128;
+    internal const int Limit = int.MaxValue;
 
     internal static List<MemoryValuePreset> Load(string path)
     {

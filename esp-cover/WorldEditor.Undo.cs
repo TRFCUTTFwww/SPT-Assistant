@@ -7,16 +7,15 @@ using UnityEngine;
 namespace LocalSpt5Esp;
 internal static partial class WorldEditor {
  sealed record UndoEntry(string Label,Action Apply);
- const int UndoLimit=20;
  static readonly List<UndoEntry> undoStack=new();
  internal static bool CanUndo=>undoStack.Count>0;
  internal static string UndoLabel=>undoStack.Count>0?undoStack[^1].Label:"";
  internal static void ResetUndo()=>undoStack.Clear();
- static void PushUndo(string label,Action apply){if(undoStack.Count>=UndoLimit)undoStack.RemoveAt(0);undoStack.Add(new(label,apply));}
+ static void PushUndo(string label,Action apply)=>undoStack.Add(new(label,apply));
  internal static void Undo(){
   if(undoStack.Count==0)throw new ArgumentException("没有可撤销的操作。");
-  var step=undoStack[^1];undoStack.RemoveAt(undoStack.Count-1);
-  step.Apply();notice=I18n.Text("已撤销：")+I18n.Text(step.Label);FeatureToasts.Show(notice);
+  var step=undoStack[^1];step.Apply();undoStack.RemoveAt(undoStack.Count-1);
+  notice=I18n.Text("已撤销：")+I18n.Text(step.Label);FeatureToasts.Show(notice);
  }
  static Action? CaptureMoveUndo(){
   if(moveActors.Count+moveItems.Count+moveCorpses.Count+moveAirdrops.Count+moveContainers.Count+moveMines.Count==0)return null;

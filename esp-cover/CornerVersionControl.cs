@@ -44,10 +44,10 @@ internal static partial class CornerVersionControl {
   if(!Enum.IsDefined(intervalUnit.Value))intervalUnit.Value=CornerScriptTimeUnit.Seconds;
   scriptDraft=script.Value;expressionDraft=displayExpression.Value;intervalDraft=CornerScriptInterval.Format(IntervalSeconds,intervalUnit.Value);
   enabled=FeatureConfig.Bind("24. Interface","Custom corner version","自定义左下角版本",false,"修改游戏左下角显示文字。");
-  text=FeatureConfig.Bind("24. Interface","Corner version text","左下角版本文字","", "最多 160 个字符；留空或关闭开关时恢复原始显示。");draft=text.Value;
+  text=FeatureConfig.Bind("24. Interface","Corner version text","左下角版本文字","", "留空或关闭开关时恢复原始显示。");draft=text.Value;
   plugin.Patches.Patch(AccessTools.Method(typeof(PreloaderUI),nameof(PreloaderUI.RefreshCornerLabel)),postfix:new HarmonyMethod(typeof(CornerVersionControl),nameof(Refreshed)));
  }
- static string Clean(string value){string result=new(value.Where(c=>!char.IsControl(c)).ToArray());if(result.Length>160)result=result[..(char.IsHighSurrogate(result[159])?159:160)];return result.Trim();}
+ static string Clean(string value){string result=new(value.Where(c=>!char.IsControl(c)).ToArray());return result.Trim();}
  static void Refreshed(PreloaderUI __instance){if(restoring)return;preloader=__instance;var current=__instance._alphaVersionLabel;if(current==null)return;if(label?.Pointer!=current.Pointer){Restore();label=current;written="";}original=current.FormattedText;Apply();}
  static void Apply(){
   if(restoring||preloader==null)return;var current=preloader._alphaVersionLabel;if(current==null)return;
@@ -137,7 +137,7 @@ internal static partial class CornerVersionControl {
   draft=InterfaceMenu.Field(new(r.x,r.y+78,Math.Max(100,r.width-204),32),draft);
   if(InterfaceMenu.Button(new(r.xMax-194,r.y+78,86,32),"应用")){text.Value=Clean(draft);draft=text.Value;enabled.Value=text.Value.Length>0;dynamic.Value=false;CancelScript();dynamicText="";Apply();}
   if(InterfaceMenu.Button(new(r.xMax-98,r.y+78,98,32),"恢复原始")){enabled.Value=false;text.Value=draft="";CancelScript();dynamicText="";Apply();}
-  if(InterfaceMenu.Button(new(r.x,r.y+120,r.width,32),"JavaScript · "+(dynamic.Value&&enabled.Value?"运行中":"打开编辑器")))InterfaceMenu.Navigate("设置与热键","JavaScript");
+  if(InterfaceMenu.Button(new(r.x,r.y+120,r.width,32),"JavaScript · "+(dynamic.Value&&enabled.Value?"运行中":"打开编辑器")))InterfaceMenu.Navigate(MenuSections.Personalization,"JavaScript");
  }
  internal static void DrawScript(Rect content){
   LoadPresets();PollFileDialog();PollTest();
@@ -174,7 +174,7 @@ internal static partial class CornerVersionControl {
   try{
    string? path=done.GetAwaiter().GetResult();if(string.IsNullOrWhiteSpace(path))return;
    if(mode=="import"){
-    string source=System.IO.File.ReadAllText(path);if(source.Length>16384)throw new ArgumentException("脚本最多 16384 个字符。");
+    string source=System.IO.File.ReadAllText(path);
     SetDraft(source,"");if(string.IsNullOrWhiteSpace(presetName))presetName=System.IO.Path.GetFileNameWithoutExtension(path);
     scriptStatus="已导入脚本："+System.IO.Path.GetFileName(path);FeatureToasts.Show(scriptStatus);
    }else if(mode=="export"){

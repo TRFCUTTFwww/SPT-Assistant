@@ -68,6 +68,13 @@ internal static class FeedChecks
         Tick(scan: false);
         Check(held.Weapon.CompatibleAmmo && Counters.InventoryEnumerations == 0 && Counters.RootSearches == 0,
             "held-weapon feeding cache refreshes between scans without enumerating inventory");
+        held.Weapon.CompatibleAmmo = false;
+        Tick(scan: false);
+        Check(!held.Weapon.CompatibleAmmo, "unchanged held weapons skip redundant feeding-cache work before the next poll");
+        Time.unscaledTime += .11f;
+        Tick(scan: false);
+        Check(held.Weapon.CompatibleAmmo && Counters.InventoryEnumerations == 0,
+            "stale feeding caches are refreshed by the short poll without a full inventory scan");
 
         chamberOption.Value = false;
         Tick(scan: false);

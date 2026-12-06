@@ -6,6 +6,13 @@ namespace LocalSpt5Esp;
 
 internal static class ScopeStickerRules
 {
+    internal static void WhitenRgb(Span<byte> rgba)
+    {
+        if (rgba.Length % 4 != 0) throw new ArgumentException("Expected complete RGBA pixels", nameof(rgba));
+        for (int i = 0; i < rgba.Length; i += 4)
+            rgba[i] = rgba[i + 1] = rgba[i + 2] = 255;
+    }
+
     internal readonly record struct Layout(float X, float Y, float Width, float Height);
     internal readonly record struct Rgb(byte R, byte G, byte B)
     {
@@ -16,12 +23,12 @@ internal static class ScopeStickerRules
     internal static AnimatedTint EvaluateDynamicColor(ScopeStickerProfile value, float now)
     {
         if (!float.IsFinite(now)) now = 0;
-        float speed = float.IsFinite(value.ColorSpeed) && value.ColorSpeed > 0 ? Math.Clamp(value.ColorSpeed, .01f, 50f) : 1f;
+        float speed = float.IsFinite(value.ColorSpeed) && value.ColorSpeed > 0 ? value.ColorSpeed : 1f;
         switch (value.ColorMode)
         {
             case 1:
             {
-                float h = ((now * speed) % 1f + 1f) % 1f * 6f;
+                float h = (float)(((now * (double)speed) % 1d + 1d) % 1d * 6d);
                 int sector = (int)MathF.Floor(h) % 6;
                 float f = h - MathF.Floor(h);
                 byte q = (byte)Math.Clamp(MathF.Round((1f - f) * 255f), 0, 255);
@@ -40,14 +47,14 @@ internal static class ScopeStickerRules
             {
                 if (!TryHex(value.ColorPrimary, out var a)) a = new(0, 240, 255);
                 if (!TryHex(value.ColorSecondary, out var b)) b = new(255, 56, 184);
-                float mix = .5f - .5f * MathF.Cos(now * speed * MathF.PI * 2f);
+                float mix = .5f - .5f * (float)Math.Cos(now * (double)speed * Math.PI * 2d);
                 byte Lerp(byte x, byte y) => (byte)Math.Clamp(MathF.Round(x + (y - x) * mix), 0, 255);
                 return new(Lerp(a.R, b.R), Lerp(a.G, b.G), Lerp(a.B, b.B), 1f);
             }
             case 3:
             {
                 if (!TryHex(value.ColorPrimary, out var c)) c = new(0, 240, 255);
-                float pulse = .22f + .78f * (.5f - .5f * MathF.Cos(now * speed * MathF.PI * 2f));
+                float pulse = .22f + .78f * (.5f - .5f * (float)Math.Cos(now * (double)speed * Math.PI * 2d));
                 return new(c.R, c.G, c.B, pulse);
             }
             case 4:
@@ -87,12 +94,12 @@ internal static class ScopeStickerRules
     {
         layout = default;
         if (imageWidth <= 0 || imageHeight <= 0 || targetWidth <= 0 || targetHeight <= 0 ||
-            !float.IsFinite(widthPercent) || !float.IsFinite(xPercent) || !float.IsFinite(yPercent) || !float.IsFinite(rotation)) return false;
-        float width = Math.Clamp(widthPercent, 1, 150) / 100;
+            !float.IsFinite(widthPercent) || widthPercent <= 0 || !float.IsFinite(xPercent) || !float.IsFinite(yPercent) || !float.IsFinite(rotation)) return false;
+        float width = widthPercent / 100;
         // Coordinates belong to the optic texture, whose aspect can differ
         // from both the artwork and the output monitor.
         float height = width * imageHeight / imageWidth * targetWidth / targetHeight;
-        float x = Math.Clamp(xPercent, -150, 150) / 100, y = Math.Clamp(yPercent, -150, 150) / 100;
+        float x = xPercent / 100, y = yPercent / 100;
         layout = new(x, y, width, height);
         float left = float.MaxValue, right = float.MinValue, bottom = float.MaxValue, top = float.MinValue;
         for (int i = 0; i < 4; i++)
@@ -107,7 +114,7 @@ internal static class ScopeStickerRules
     internal static ScopeStickerProfile Scale(ScopeStickerProfile value, float factor, float anchorX, float anchorY)
     {
         if (!float.IsFinite(factor) || factor <= 0 || !float.IsFinite(anchorX) || !float.IsFinite(anchorY)) return value;
-        float width = Math.Clamp(value.Width * factor, 1, 150), ratio = width / value.Width;
+        float width = value.Width * factor, ratio = width / value.Width;
         return (value with { Width = width, X = anchorX + (value.X - anchorX) * ratio,
             Y = anchorY + (value.Y - anchorY) * ratio }).Normalized();
     }

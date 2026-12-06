@@ -9,6 +9,7 @@ internal static partial class ScopeSticker
     private static Material? grayscale, curves, contrastDraw;
     private static RenderTexture? grayTarget, contrastTarget;
     private static bool contrastUnavailable, contrastReported;
+    private static float contrastLastUsed;
     private static string flashKey = "", flashImage = "";
     private static float flashStarted = float.NegativeInfinity;
 
@@ -40,7 +41,9 @@ internal static partial class ScopeSticker
         try
         {
             var pixels = mask.GetPixels32();
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, pixels[i].a);
+            // Use the contiguous array once, avoiding a native length/read/write
+            // transition for every pixel in a large imported image.
+            ScopeStickerRules.WhitenRgb(System.Runtime.InteropServices.MemoryMarshal.AsBytes(pixels.AsSpan()));
             mask.SetPixels32(pixels); mask.Apply(false, true);
             mask.name = "SPT Assistant sticker alpha mask";
             whiteMask = mask; return mask;
@@ -101,7 +104,9 @@ internal static partial class ScopeSticker
             curves.SetTexture("_CameraDepthTexture", Texture2D.whiteTexture);
         }
         contrastDraw.mainTexture = WhiteMask();
-        if (contrastTarget == null || contrastTarget.width != target.pixelWidth || contrastTarget.height != target.pixelHeight)
+        contrastLastUsed = Time.unscaledTime;
+        if (contrastTarget == null || grayTarget == null || !contrastTarget.IsCreated() || !grayTarget.IsCreated() ||
+            contrastTarget.width != target.pixelWidth || contrastTarget.height != target.pixelHeight)
         {
             ReleaseContrastTargets();
             grayTarget = NewTarget(target.pixelWidth, target.pixelHeight, "SPT Assistant optic luminance");

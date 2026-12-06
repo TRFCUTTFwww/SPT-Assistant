@@ -77,11 +77,12 @@ internal static class ArmorCare {
  }
 
 #endif
- internal static void Tick(){int state=(merchant.Value?1:0)|(nesting.Value?2:0);if(Time.unscaledTime<nextSync||synced==state)return;nextSync=Time.unscaledTime+3;try{var settings=NextRaidLoot.Read();if(settings.TraderRepairNoLoss!=merchant.Value||settings.AllowContainerNesting!=nesting.Value){settings.TraderRepairNoLoss=merchant.Value;settings.AllowContainerNesting=nesting.Value;NextRaidLoot.Save(settings);}synced=state;}catch(Exception error){Warn(error);}}
+ internal static void Tick(){GearReadiness.Tick();int state=(merchant.Value?1:0)|(nesting.Value?2:0);if(Time.unscaledTime<nextSync||synced==state)return;nextSync=Time.unscaledTime+3;try{var settings=NextRaidLoot.Read();if(settings.TraderRepairNoLoss!=merchant.Value||settings.AllowContainerNesting!=nesting.Value){settings.TraderRepairNoLoss=merchant.Value;settings.AllowContainerNesting=nesting.Value;NextRaidLoot.Save(settings);}synced=state;}catch(Exception error){Warn(error);}}
  static void Warn(Exception error){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+10;Plugin.Self.Error(error);}
- internal static void Draw(Rect rect){scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,1006));DrawBody(new Rect(4,4,rect.width-32,990));GUI.EndScrollView();}
+ internal static void Draw(Rect rect){scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,1404));DrawBody(new Rect(4,4,rect.width-32,1388));GUI.EndScrollView();}
  static void DrawBody(Rect rect){float y=rect.y;InterfaceMenu.Label(new(rect.x,y,rect.width,32),"修理、耐久与箱子",InterfaceMenu.Accent,20);y+=46;
-  foreach(var entry in new ConfigEntryBase[]{noWear,merchant,nesting,keys,UniversalKeys.Keys,UniversalKeys.Cards,InfiniteInjectors.Enabled,InstantContainerSearch.Enabled}){InterfaceMenu.DrawEntry(entry,new(rect.x,y,rect.width,84));y+=98;}
+  foreach(var entry in new ConfigEntryBase[]{noWear,merchant,nesting,keys,UniversalKeys.Keys,UniversalKeys.Cards,InfiniteInjectors.Enabled,InfiniteInjectors.FoodEnabled,InstantContainerSearch.Enabled}){InterfaceMenu.DrawEntry(entry,new(rect.x,y,rect.width,84));y+=98;}
+  GearReadiness.DrawSettings(new(rect.x,y,rect.width,294));y+=294;
   bool ready=false;try{using var data=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(NextRaidLoot.Home,"server-status.json")));ready=data.RootElement.GetProperty("version").GetString()=="1.5.0";}catch{}
   InterfaceMenu.Paragraph(new(rect.x,y,rect.width,110),(ready?"商人修复服务端已加载。":"商人修复需要服务端模块 1.5.0；更新后重启服务端生效。")+(keyHook?"":"\n当前客户端没有可用的钥匙消耗接口，此版本无法启用钥匙保护。"),null,13);
  }

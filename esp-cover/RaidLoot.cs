@@ -58,8 +58,8 @@ internal static class RaidLoot {
   if(worldPointer!=world.Pointer){Reset();worldPointer=world.Pointer;}
   // The full map inventory is needed by its pages and active trackers only.
   // Keep navigation/selected-target refreshes running after the menu closes.
-  if(!InterfaceMenu.LootDataPage&&selected.Length==0&&!TrackNeeds&&!trackFilter&&trackedTemplates.Count==0)return;
-  if(scanner==null&&Time.unscaledTime>=nextScan){pending.Clear();if(Time.unscaledTime>=nextContainerScan){containers=Object.FindObjectsByType<LootableContainer>(FindObjectsSortMode.None).ToArray();nextContainerScan=Time.unscaledTime+20;}scanner=Scan(world).GetEnumerator();}
+  if(!InterfaceMenu.LootDataPage&&selected.Length==0&&!TrackNeeds&&!trackFilter&&trackedTemplates.Count==0&&!ExfilDepartureAlert.WantsLootData)return;
+  if(scanner==null&&Time.unscaledTime>=nextScan){pending.Clear();if(Time.unscaledTime>=nextContainerScan){containers=ContainerScene.All(world).Where(c=>c.gameObject.activeInHierarchy).ToArray();nextContainerScan=Time.unscaledTime+20;}scanner=Scan(world).GetEnumerator();}
   if(scanner!=null){int budget=120;long deadline=Stopwatch.GetTimestamp()+Stopwatch.Frequency/500;
    while(budget-->0){
     if(scanner.MoveNext()){pending.Add(scanner.Current);if(Stopwatch.GetTimestamp()>=deadline)break;continue;}
@@ -102,7 +102,7 @@ internal static class RaidLoot {
   InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-67,rect.width,64),(scanner!=null?"扫描中 · ":"匹配 "+rows.Count+" · ")+"物品被拿走后自动移除；容器内物品定位到所在箱体，尸体内物品定位到尸体。\n"+status,null,12);
  }
  internal static void DrawMarkers(Camera? camera,Player? player){if(camera==null||player==null||!enabled.Value||!RaidClock.Active)return;try{
-  var visible=entries.Where(e=>e.Key==selected||(TrackNeeds&&TaskNeeds.Needed(e.Template))||(trackFilter&&Matches(e))||trackedTemplates.Any(t=>ItemCatalog.IsChildOf(e.Template,t))).OrderBy(e=>Vector3.Distance(e.Position,player.Position)).Take(24);
+  var visible=entries.Where(e=>e.Key==selected||(TrackNeeds&&TaskNeeds.Needed(e.Template))||(trackFilter&&Matches(e))||trackedTemplates.Any(t=>ItemCatalog.IsChildOf(e.Template,t))).OrderBy(e=>Vector3.Distance(e.Position,player.Position));
   bool first=true;
   foreach(var entry in visible){
    if(entry.Anchor==null)continue;

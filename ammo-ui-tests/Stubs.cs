@@ -31,10 +31,28 @@ namespace EFT
         internal List<Player> AllAlivePlayersList = new();
         internal Dictionary<UnityEngine.Collider, Player> PlayersColliders = new();
     }
-    internal sealed class Player : NativeObject { internal int RaidId; internal bool IsAI; internal string ProfileId = ""; }
+    internal sealed class Player : NativeObject {
+        internal int RaidId; internal bool IsAI, IsYourPlayer; internal string ProfileId = "";
+        internal Health HealthController = new();
+        internal EFT.InventoryLogic.InventoryController InventoryController = new();
+        internal sealed class Health { internal bool IsAlive = true; }
+        internal sealed class PlayerInventoryController {
+            internal sealed class LoadMagazineProcess {
+                internal EFT.InventoryLogic.InventoryController? _inventoryController;
+                internal float _loadOneAmmoSpeed = 2, _cooldown = 7;
+                internal void Start() { }
+            }
+            internal sealed class UnloadMagazineProcess {
+                internal EFT.InventoryLogic.InventoryController? _inventoryController;
+                internal float _loadOneAmmoSpeed = 3, _cooldown = 8;
+                internal void Start() { }
+            }
+        }
+    }
 }
 namespace EFT.InventoryLogic
 {
+    internal class InventoryController : NativeObject { }
     internal class Item
     {
         internal string StringTemplateId = "";
@@ -74,12 +92,15 @@ namespace HarmonyLib
     {
         internal static MethodInfo? DeclaredMethod(Type type, string name, Type[] signature) => type.GetMethod(name,
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, signature);
+        internal static MethodInfo? DeclaredMethod(Type type, string name) => type.GetMethod(name,
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
         internal static MethodInfo Method(Type type, string name) => type.GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
     }
     internal sealed class Harmony
     {
         static readonly Dictionary<string, MethodInfo> hooks = new();
-        internal void Patch(MethodInfo method, HarmonyMethod? postfix = null, HarmonyMethod? prefix = null) => hooks[method.Name] = (postfix ?? prefix)!.Method;
+        internal void Patch(MethodInfo method, HarmonyMethod? postfix = null, HarmonyMethod? prefix = null) { hooks[method.Name] = (postfix ?? prefix)!.Method; hooks[method.DeclaringType!.FullName + "." + method.Name] = (postfix ?? prefix)!.Method; }
+        internal static void Starting(object process) => hooks[process.GetType().FullName + ".Start"].Invoke(null, [process]);
         internal static void Created(EFT.Ballistics.Shot shot) => hooks["CreateShot"].Invoke(null, [shot]);
         internal static void Collision(EFT.Ballistics.Shot shot) => hooks["HandleCollision"].Invoke(null, [shot]);
         internal static void Returning(EFT.Ballistics.Shot shot) => hooks["PrepareToPool"].Invoke(null, [shot]);
@@ -87,6 +108,9 @@ namespace HarmonyLib
 }
 namespace LocalSpt5Esp
 {
+    internal static class FeatureConfig {
+        internal static BepInEx.Configuration.ConfigEntry<T> Bind<T>(string section,string key,string label,T value,string description) => new(value);
+    }
     internal static class FikaTeams { internal static bool IsAi(EFT.Player actor) => actor.IsAI; }
     internal sealed class Log { internal List<string> Warnings = new(); internal void LogWarning(string message) => Warnings.Add(message); }
     internal sealed class Plugin
@@ -109,4 +133,7 @@ namespace LocalSpt5Esp
         internal static bool GlobalTestValue => globalEnabled;
         internal static string ProfileTestValue => activeProfile;
     }
+}
+namespace BepInEx.Configuration {
+    internal sealed class ConfigEntry<T>(T value) { internal T Value = value; }
 }

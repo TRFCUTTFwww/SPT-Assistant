@@ -81,7 +81,7 @@ internal static class HomeDashboard {
    float detailWidth=detailColumns==2?(width-12)/2:width;
    Stats(new Rect(0,y,detailWidth,226),s);Quests(new Rect(detailColumns==2?detailWidth+12:0,y+(detailColumns==2?0:238),detailWidth,226),s);
    y+=detailHeight+16;Heading(4,y,width-8,"常用入口");y+=32;
-   string[] titles={"任务地点定位","添加物品","角色数据","时间与环境","界面布局","服务端设置"};string[] sections={"传送与导航","物品与装备","数据","战局与物资","镜头与画面","服务端"};string[] pages={"任务定位","添加物品","技能","时间与环境","界面布局","配置参数"};
+   string[] titles={"任务地点定位","添加物品","角色数据","时间与环境","界面布局","服务端设置"};string[] sections={"传送与导航","物品与装备","数据","战局与物资","设置与热键","服务端"};string[] pages={"任务定位","添加物品","技能","时间与环境","主题与布局","配置参数"};
    float linkWidth=(width-12*(linkColumns-1))/linkColumns;
    for(int i=0;i<titles.Length;i++)if(InterfaceMenu.Button(new Rect(i%linkColumns*(linkWidth+12),y+i/linkColumns*60,linkWidth,48),titles[i]))InterfaceMenu.Navigate(sections[i],pages[i]);
    y+=linksHeight;if(scan!=null||s==null)InterfaceMenu.Paragraph(new Rect(4,y,width-8,32),scan!=null?"正在刷新存档概览…":"存档尚未就绪，可稍后点击刷新。",Muted,11);

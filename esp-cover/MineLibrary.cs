@@ -3,6 +3,7 @@ using System.IO;
 using UnityEngine;
 namespace LocalSpt5Esp;
 internal static class MineLibrary {
+ static bool notifyReady;
  static AssetBundle? bundle;static AssetBundleCreateRequest? loading;static AssetBundleRequest? prefab;static MineDirectional? model;
  internal const string PlacedName="Assistant placed claymore";
  const string VisualName="Assistant claymore visual";
@@ -63,11 +64,23 @@ internal static class MineLibrary {
  internal static bool Busy=>loading!=null||prefab!=null;
  internal static MineDirectional? Model=>model;
  internal static string Status {get;private set;}="";
- internal static void Request(){if(Busy||model!=null)return;string path=Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","mine-library","claymore.bundle");if(!File.Exists(path))throw new ArgumentException("本机尚未构建阔剑模型库。");loading=AssetBundle.LoadFromFileAsync(path);Status="正在加载阔剑模型，请稍后再次放置。";}
+ static AssetBundle? FindLoadedBundle(){
+  try{
+   var existing=Resources.FindObjectsOfTypeAll<AssetBundle>();
+   if(existing!=null)foreach(var candidate in existing){
+    var names=candidate?.GetAllAssetNames();
+    if(names!=null&&names.Any(n=>n!=null&&n.EndsWith("claymore.prefab",StringComparison.OrdinalIgnoreCase)))return candidate;
+   }
+  }catch{}
+  return null;
+ }
+ internal static void Request(bool notify=true){notifyReady|=notify;if(Busy||model!=null)return;string path=Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","mine-library","claymore.bundle");if(!File.Exists(path))throw new ArgumentException("本机尚未构建阔剑模型库。");var existing=FindLoadedBundle();if(existing!=null){bundle=existing;prefab=existing.LoadAssetAsync("claymore.prefab",Il2CppInterop.Runtime.Il2CppType.Of<GameObject>());Status="正在加载阔剑模型，请稍后再次放置。";return;}loading=AssetBundle.LoadFromFileAsync(path);Status="正在加载阔剑模型，请稍后再次放置。";}
  internal static void Tick(){try{
   if(loading!=null){if(!loading.isDone)return;bundle=loading.assetBundle;loading=null;if(bundle==null)throw new IOException("阔剑模型包加载失败。");prefab=bundle.LoadAssetAsync("claymore.prefab",Il2CppInterop.Runtime.Il2CppType.Of<GameObject>());}
-  if(prefab!=null){if(!prefab.isDone)return;var result=prefab.asset?.TryCast<GameObject>();prefab=null;model=result?.GetComponent<MineDirectional>();if(model?._mineData==null||result!.GetComponentsInChildren<Collider>(true).Length==0)throw new IOException("阔剑模型缺少原生参数或触发器。");visibleMesh=ReadMesh(result);scannedWorld=IntPtr.Zero;Status="阔剑模型已就绪。";FeatureToasts.Show(Status);}
+  if(prefab!=null){if(!prefab.isDone)return;var result=prefab.asset?.TryCast<GameObject>();prefab=null;model=result?.GetComponent<MineDirectional>();if(model?._mineData==null||result!.GetComponentsInChildren<Collider>(true).Length==0)throw new IOException("阔剑模型缺少原生参数或触发器。");visibleMesh=ReadMesh(result);scannedWorld=IntPtr.Zero;Status="阔剑模型已就绪。";if(notifyReady)FeatureToasts.Show(Status);notifyReady=false;}
   RepairPlaced();
  }catch(Exception e){visibleMesh=null;loading=null;prefab=null;model=null;Status=e.GetBaseException().Message;if(bundle!=null)bundle.Unload(false);bundle=null;Plugin.Self.Log.LogWarning(Status);}}
- internal static void Reset(){if(Busy)throw new InvalidOperationException("阔剑模型仍在加载。");scannedWorld=IntPtr.Zero;visibleMesh=null;fallback=null;model=null;if(bundle!=null)bundle.Unload(false);bundle=null;}
+ internal static void Reset(){if(Busy)throw new InvalidOperationException("阔剑模型仍在加载。");UnloadTracked();}
+ internal static void Shutdown(){try{if(loading?.isDone==true)loading.assetBundle?.Unload(false);}catch{}loading=null;prefab=null;UnloadTracked();}
+ static void UnloadTracked(){scannedWorld=IntPtr.Zero;visibleMesh=null;if(fallback!=null)UnityEngine.Object.Destroy(fallback);fallback=null;model=null;if(bundle!=null)try{bundle.Unload(false);}catch{}bundle=null;}
 }

@@ -48,7 +48,7 @@ internal static partial class RaidEnd {
   if(InterfaceMenu.Button(new Rect(x+300,rect.y+53,150,32),ManualEnding?"正在结束…":"结束本局")&&!ManualEnding){dropdown=false;Arm();}
   float y=rect.y+99;
   if(dropdown){int index=0;foreach(var option in Enum.GetValues<RaidEndMode>()){if(InterfaceMenu.Button(new Rect(x+88,y+index++*34,196,31),RaidEndRules.Name(option),mode==option)){mode=option;dropdown=false;request=null;notice="";}}}
-  else if(request!=null){InterfaceMenu.Paragraph(new Rect(x,y,w,42),"确认以「"+RaidEndRules.Name(request.Mode)+"」结束本局？"+RaidEndRules.Consequence(request.Mode),new Color(1,.8f,.4f),13);if(InterfaceMenu.Button(new Rect(x,y+54,196,33),"确认结束 · "+RaidEndRules.Name(request.Mode)))Confirm();if(InterfaceMenu.Button(new Rect(x+208,y+54,108,33),"取消"))request=null;}
+  else if(request!=null){string reminder=ExfilDepartureAlert.ActiveSummary;string prompt="确认以「"+RaidEndRules.Name(request.Mode)+"」结束本局？"+RaidEndRules.Consequence(request.Mode)+(reminder.Length>0?"\n⚠ "+reminder:"");InterfaceMenu.Paragraph(new Rect(x,y,w,reminder.Length>0?56:42),prompt,new Color(1,.8f,.4f),12);if(InterfaceMenu.Button(new Rect(x,y+(reminder.Length>0?60:54),196,33),"确认结束 · "+RaidEndRules.Name(request.Mode)))Confirm();if(InterfaceMenu.Button(new Rect(x+208,y+(reminder.Length>0?60:54),108,33),"取消"))request=null;}
   else InterfaceMenu.Paragraph(new Rect(x,y,w,56),notice.Length>0?notice:RaidEndRules.Consequence(mode),null,13);
  }
 }

@@ -51,6 +51,7 @@ public class CharacterDataRequest:IRequestData {
  [JsonPropertyName("expectedCoins")] public long ExpectedCoins{get;set;}
  [JsonPropertyName("currency")] public string Currency{get;set;}="";
  [JsonPropertyName("count")] public int Count{get;set;}
+ [JsonPropertyName("target")] public long Target{get;set;}
  [JsonPropertyName("sellInOnePiece")] public bool SellInOnePiece{get;set;}
  [JsonPropertyName("deleteNode")] public bool DeleteNode{get;set;}
  [JsonPropertyName("childKey")] public string ChildKey{get;set;}="";
@@ -86,16 +87,18 @@ public class CharacterDataService {
    var key=File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory,"user","mods","LocalGearMail","api-key.txt")).Trim();
    if(!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(key),Encoding.UTF8.GetBytes(request.ApiKey??"")))throw new ArgumentException("认证失败。");
    var profile=saves.GetProfile(session)??throw new ArgumentException("当前角色不存在。");var pmc=profile.CharacterData?.PmcData??throw new ArgumentException("当前角色尚未创建。");
+   if(request.Action is "raidExperienceStatus" or "raidExperienceSave")return await RaidExperienceService.Handle(request,session,profile,http,ct);
+   if(request.Action is "warehouseGoals" or "warehouseGoalSave")return http.GetBody(WarehouseGoalsService.Handle(request,profile,json,templates));
    if(request.Action=="btrInstantDeliver")return await BtrInstantDelivery.Handle(request,session,profile,saves,json,http,templates,mail??throw new ArgumentException("邮件服务尚未就绪。"));
    if(request.Action=="emergencyBackup")return EmergencyBackupService.Handle(request,session,profile,json,http,templates);
-   if(request.Action is "raidHistoryList" or "raidHistoryDetail" or "raidHistoryExport")return RaidHistoryService.Handle(request,session,http);
+   if(request.Action is "raidHistoryList" or "raidHistoryDetail" or "raidHistoryExport"||RaidHistoryService.IsManagement(request.Action))return RaidHistoryService.Handle(request,session,http);
    if(request.Action is "raidStash" or "saveRaidStash")return await RaidStashService.Handle(request,session,profile,saves,json,http,ct);
    if(request.Action is "onlineOfferQuote" or "onlineAddOffer")return await OnlineTradingService.Handle(request,session,profile,saves,json,http,templates,ct);
    if(request.Action=="fleaRaidBuy"){
     try{return await FleaPrices.HandleRaidBuy(request,profile,()=>saves.SaveProfileAsync(session),http,templates);}
     catch(ArgumentException error){return http.GetBody(new{ok=false,rejected=true},(BackendErrorCodes)228,error.Message);}
    }
-   if(request.Action is "miscStatus" or "miscSave")return await MiscService.Handle(request,session,http,ct);
+   if(request.Action is "miscStatus" or "miscSave" or "miscRestoreDebugRaid")return await MiscService.Handle(request,session,http,ct);
    if(request.Action.StartsWith("flea",StringComparison.Ordinal)&&request.Action!="fleaRating")return FleaPrices.Handle(request,templates,http,pmc);
    if(request.Action is "status" or "healthStatus")return Status(profile);
    if(request.Action=="serverStatus")return ServerSettingsService.Handle(request,http,pmc);

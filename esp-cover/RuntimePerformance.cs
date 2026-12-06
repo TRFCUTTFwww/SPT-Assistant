@@ -3,8 +3,8 @@ using System.Diagnostics;
 using UnityEngine;
 namespace LocalSpt5Esp;
 internal static class RuntimePerformance {
- static long frameStarted,frameUpdate,frameLate,frameGui,frameRender;
- internal static void Frame(){long now=Stopwatch.GetTimestamp();if(frameStarted!=0){double scale=1000d/Stopwatch.Frequency;PerformanceDiagnostics.Frame((now-frameStarted)*scale,frameUpdate*scale,frameLate*scale,frameGui*scale,frameRender*scale);PerformanceHud.Frame(Time.frameCount,(now-frameStarted)*scale,new(0,frameUpdate*scale,frameLate*scale,frameGui*scale,frameRender*scale));}frameStarted=now;frameUpdate=frameLate=frameGui=frameRender=0;}
+ static long frameStarted,frameUpdate,frameLate,frameGui,frameRender;static int frameNumber;
+ internal static void Frame(){long now=Stopwatch.GetTimestamp();if(frameStarted!=0){double scale=1000d/Stopwatch.Frequency;PerformanceDiagnostics.Frame(frameNumber,(now-frameStarted)*scale,frameUpdate*scale,frameLate*scale,frameGui*scale,frameRender*scale);PerformanceHud.Frame(Time.frameCount,(now-frameStarted)*scale,new(0,frameUpdate*scale,frameLate*scale,frameGui*scale,frameRender*scale));}frameStarted=now;frameNumber=Time.frameCount;frameUpdate=frameLate=frameGui=frameRender=0;}
  static long updateTicks,lateTicks,guiTicks,combatTicks;static int frames,combatEdges;static double peakMs,combatPeakMs;static float nextReport;static bool tracing,captured;static float traceUntil;static StackTraceLogType previous;static string? warning;
  internal static long Start()=>Stopwatch.GetTimestamp();
  internal static void UpdateDone(long started){long elapsed=Stopwatch.GetTimestamp()-started;updateTicks+=elapsed;frameUpdate+=elapsed;}

@@ -89,7 +89,7 @@ public class GearMailService(
    var supplied=Encoding.UTF8.GetBytes(request.ApiKey??"");
    if(!CryptographicOperations.FixedTimeEquals(expected,supplied))throw new ArgumentException("Invalid API key");
    if(!IdPattern.IsMatch(request.DeliveryId??""))throw new ArgumentException("Invalid deliveryId");
-   if(request.Message is null||request.Message.Length>1000)throw new ArgumentException("Message must be at most 1000 characters");
+   if(request.Message is null)throw new ArgumentException("Message is required");
    var profile=saves.GetProfile(session);
    if(profile?.CharacterData?.PmcData?.Info is null)throw new ArgumentException("Unknown player profile");
    string canonical=request.AllowIncomplete?JsonSerializer.Serialize(new{request.DeliveryId,request.Message,request.Items,request.AllowIncomplete}):JsonSerializer.Serialize(new{request.DeliveryId,request.Message,request.Items});

@@ -37,6 +37,7 @@ internal static class RaidItemPoolGuard {
  static readonly HashSet<(IntPtr Actor,IntPtr Item)> replaying=new();
  static readonly Queue<Item> warmQueue=new();
  static readonly HashSet<IntPtr> queuedItemPointers=new();
+ static readonly HashSet<string> verifiedReadyTemplates=new(StringComparer.Ordinal);
  static readonly HashSet<string> verifiedNoPoolPaths=new(StringComparer.OrdinalIgnoreCase);
  static readonly Dictionary<string,float> failedPathsUntil=new(StringComparer.OrdinalIgnoreCase);
  static readonly List<string> activeBatchPaths=new();
@@ -205,6 +206,51 @@ internal static class RaidItemPoolGuard {
   }
  }
 
+ // Fast O(1)-amortized check for a single item's own template without walking nested children or allocating lists.
+ static bool HasMissingSingleItemResources(ObjectsFactory factory,Item item,float now,out bool hasFailedPath){
+  hasFailedPath=false;
+  string tplId=item.StringTemplateId;
+  if(!string.IsNullOrEmpty(tplId)&&verifiedReadyTemplates.Contains(tplId))return false;
+  var poolsDict=factory.GetPools(ObjectsFactory.PoolsCategory.Raid)?.PoolsDictionary;
+  if(poolsDict==null)return false;
+  var tpl=item.Template;
+  if(tpl==null)return false;
+  var loadedBundles=factory._loadedBundles;
+  var templates=ObjectsFactory.CurrentItemTemplates;
+  bool failed=false,missing=false;
+  bool KeyMissing(ResourceKey? rk){
+   if(rk==null||rk.IsEmpty())return false;
+   string path=rk.path;
+   if(string.IsNullOrEmpty(path))return false;
+   if(poolsDict.TryGetValue(rk,out var poolData)&&poolData!=null){
+    var task=poolData.Source?.Task;
+    if(task!=null&&task.Status==NativeTaskStatus.RanToCompletion)return false;
+    if(task!=null&&(task.IsFaulted||task.IsCanceled)){failed=true;return false;}
+    return true;
+   }
+   if(verifiedNoPoolPaths.Contains(path))return false;
+   if(templates!=null&&loadedBundles!=null&&loadedBundles.TryGetValue(rk,out var tokens)&&tokens!=null&&tokens.Count>0){
+    try{
+     var info=templates.GetResourceTypeByBundlePath(path);
+     if((int)info.ResourceType==0x200){verifiedNoPoolPaths.Add(path);return false;}
+    }catch{}
+   }
+   if(failedPathsUntil.TryGetValue(path,out float retryAt)){
+    if(now<retryAt){failed=true;return false;}
+    failedPathsUntil.Remove(path);
+   }
+   return true;
+  }
+  var all=tpl.AllResources;
+  if(all!=null)foreach(var rk in all)if(KeyMissing(rk))missing=true;
+  if(KeyMissing(tpl.Prefab))missing=true;
+  if(KeyMissing(tpl.UsePrefab))missing=true;
+  hasFailedPath=failed;
+  if(!missing&&!failed&&!string.IsNullOrEmpty(tplId))
+   verifiedReadyTemplates.Add(tplId);
+  return missing;
+ }
+
  static List<ResourceKey> CollectMissingResources(ObjectsFactory factory,Item root,out bool hasFailedPath){
   bool failedFlag=false;
   var result=new List<ResourceKey>();
@@ -214,39 +260,49 @@ internal static class RaidItemPoolGuard {
   var loadedBundles=factory._loadedBundles;
   var templates=ObjectsFactory.CurrentItemTemplates;
   float now=Time.unscaledTime;
-  var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  HashSet<string>? seen=null;
 
-  void InspectKey(ResourceKey? rk){
-   if(rk==null||rk.IsEmpty())return;
+  bool InspectKey(ResourceKey? rk,ref bool childFailed){
+   if(rk==null||rk.IsEmpty())return false;
    string path=rk.path;
-   if(string.IsNullOrEmpty(path)||!seen.Add(path))return;
+   if(string.IsNullOrEmpty(path))return false;
    if(poolsDict.TryGetValue(rk,out var poolData)&&poolData!=null){
     var task=poolData.Source?.Task;
-    if(task!=null&&task.Status==NativeTaskStatus.RanToCompletion)return;
-    if(task!=null&&(task.IsFaulted||task.IsCanceled)){failedFlag=true;return;}
-    result.Add(rk);
-    return;
+    if(task!=null&&task.Status==NativeTaskStatus.RanToCompletion)return false;
+    if(task!=null&&(task.IsFaulted||task.IsCanceled)){childFailed=true;return false;}
+    seen??=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    if(seen.Add(path))result.Add(rk);
+    return true;
    }
-   if(verifiedNoPoolPaths.Contains(path))return;
+   if(verifiedNoPoolPaths.Contains(path))return false;
    if(templates!=null&&loadedBundles!=null&&loadedBundles.TryGetValue(rk,out var tokens)&&tokens!=null&&tokens.Count>0){
     try{
      var info=templates.GetResourceTypeByBundlePath(path);
-     if((int)info.ResourceType==0x200){verifiedNoPoolPaths.Add(path);return;}
+     if((int)info.ResourceType==0x200){verifiedNoPoolPaths.Add(path);return false;}
     }catch{}
    }
    if(failedPathsUntil.TryGetValue(path,out float retryAt)){
-    if(now<retryAt){failedFlag=true;return;}
+    if(now<retryAt){childFailed=true;return false;}
     failedPathsUntil.Remove(path);
    }
-   result.Add(rk);
+   seen??=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+   if(seen.Add(path))result.Add(rk);
+   return true;
   }
 
   foreach(var child in root.GetAllItems()){
-   if(child?.Template==null)continue;
-   var all=child.Template.AllResources;
-   if(all!=null)foreach(var rk in all)InspectKey(rk);
-   InspectKey(child.Template.Prefab);
-   InspectKey(child.Template.UsePrefab);
+   if(child==null)continue;
+   string tplId=child.StringTemplateId;
+   if(!string.IsNullOrEmpty(tplId)&&verifiedReadyTemplates.Contains(tplId))continue;
+   var tpl=child.Template;
+   if(tpl==null)continue;
+   bool childMissing=false,childFailed=false;
+   var all=tpl.AllResources;
+   if(all!=null)foreach(var rk in all)if(InspectKey(rk,ref childFailed))childMissing=true;
+   if(InspectKey(tpl.Prefab,ref childFailed))childMissing=true;
+   if(InspectKey(tpl.UsePrefab,ref childFailed))childMissing=true;
+   if(childFailed)failedFlag=true;
+   else if(!childMissing&&!string.IsNullOrEmpty(tplId))verifiedReadyTemplates.Add(tplId);
   }
   hasFailedPath=failedFlag;
   return result;
@@ -455,6 +511,7 @@ internal static class RaidItemPoolGuard {
     localPlayerPtr=playerPtr;
     warmQueue.Clear();
     queuedItemPointers.Clear();
+    verifiedReadyTemplates.Clear();
     verifiedNoPoolPaths.Clear();
     failedPathsUntil.Clear();
     pendingHoverItem=null;
@@ -479,9 +536,10 @@ internal static class RaidItemPoolGuard {
     nextEquipmentScan=Time.unscaledTime+scanInterval;
     var equip=local.Profile?.Inventory?.Equipment;
     if(equip!=null){
+     float now=Time.unscaledTime;
      foreach(var item in equip.GetAllItems()){
       if(item==null||queuedItemPointers.Contains(item.Pointer))continue;
-      if(CollectMissingResources(factory,item,out bool failed).Count>0&&!failed)
+      if(HasMissingSingleItemResources(factory,item,now,out bool failed)&&!failed)
        Warm(item);
      }
     }
@@ -514,6 +572,7 @@ internal static class RaidItemPoolGuard {
   FailAllPending("辅助模块正在重载。");
   warmQueue.Clear();
   queuedItemPointers.Clear();
+  verifiedReadyTemplates.Clear();
   verifiedNoPoolPaths.Clear();
   failedPathsUntil.Clear();
   activeBatchPaths.Clear();

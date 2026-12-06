@@ -29,8 +29,8 @@ internal static class AiWarmProfilePool {
  sealed record WarmRequest(AiSpawnOption Option,int Difficulty,int TargetCount);
  sealed record RetiredWarmTask(NativeTask Task,Il2CppSystem.Threading.CancellationTokenSource? Cancellation,BotCreationData? Data);
 
- static readonly Dictionary<string,List<WarmSeed>> seedsByRole=new(StringComparer.Ordinal);
- static readonly Dictionary<string,int> roleCursors=new(StringComparer.Ordinal);
+ static readonly Dictionary<(string Role,int Difficulty),List<WarmSeed>> seedsByRole=new();
+ static readonly Dictionary<(string Role,int Difficulty),int> roleCursors=new();
  static readonly HashSet<string> seenBackupProfileIds=new(StringComparer.Ordinal);
  static readonly HashSet<IntPtr> seenLiveActorPointers=new();
  static readonly HashSet<string> verifiedNoPoolPaths=new(StringComparer.OrdinalIgnoreCase);
@@ -122,11 +122,11 @@ internal static class AiWarmProfilePool {
 
  static void EnqueueWarm(AiSpawnOption option,int difficulty,int targetCount,bool front){
   if(!Enum.TryParse<WildSpawnType>(option.Role,out _))return;
-  int have=ReadySeedCount(option.Role);
+  int have=ReadySeedCount(option.Role,difficulty);
   if(have>=targetCount)return;
-  if(activeWarm?.Option.Role==option.Role)return;
+  if(activeWarm?.Option.Role==option.Role&&activeWarm.Difficulty==difficulty)return;
   for(var node=warmQueue.First;node!=null;node=node.Next){
-   if(node.Value.Option.Role!=option.Role)continue;
+   if(node.Value.Option.Role!=option.Role||node.Value.Difficulty!=difficulty)continue;
    int mergedTarget=Math.Max(node.Value.TargetCount,targetCount);
    if(front&&node!=warmQueue.First){
     warmQueue.Remove(node);
@@ -141,9 +141,9 @@ internal static class AiWarmProfilePool {
   else warmQueue.AddLast(req);
  }
 
- static int ReadySeedCount(string role){
+ static int ReadySeedCount(string role,int difficulty){
   var factory=Singleton<ObjectsFactory>.Instance;
-  if(factory==null||!seedsByRole.TryGetValue(role,out var list)||list.Count==0)return 0;
+  if(factory==null||!seedsByRole.TryGetValue((role,difficulty),out var list)||list.Count==0)return 0;
   int ready=0;
   for(int i=0;i<list.Count;i++)
    if(list[i].Profile!=null&&AreAllProfileResourcesPooled(factory,list[i].Profile))
@@ -209,6 +209,9 @@ internal static class AiWarmProfilePool {
      CancelActiveWarm();
      return;
     }
+    if((int)(generated.Info?.Settings?.BotDifficulty??BotDifficulty.normal)!=activeWarm.Difficulty){
+     CancelActiveWarm();nextWarmAttemptAt=now+1.5f;return;
+    }
     warmPendingProfile=generated;
     var missing=CollectMissingProfileResources(new[]{generated});
     var factory=Singleton<ObjectsFactory>.Instance;
@@ -245,7 +248,7 @@ internal static class AiWarmProfilePool {
 
    while(warmQueue.First is {} head){
     warmQueue.RemoveFirst();
-    if(ReadySeedCount(head.Value.Option.Role)>=head.Value.TargetCount)continue;
+    if(ReadySeedCount(head.Value.Option.Role,head.Value.Difficulty)>=head.Value.TargetCount)continue;
     StartBackgroundWarm(spawner,head.Value,now);
     break;
    }
@@ -280,7 +283,7 @@ internal static class AiWarmProfilePool {
   CancelActiveWarm();
   if(req==null||profile==null)return;
   StoreWarmSeed(req.Option.Role,profile,evictReused:true);
-  if(ReadySeedCount(req.Option.Role)<req.TargetCount)
+  if(ReadySeedCount(req.Option.Role,req.Difficulty)<req.TargetCount)
    warmQueue.AddLast(req);
  }
 
@@ -289,9 +292,10 @@ internal static class AiWarmProfilePool {
   var factory=Singleton<ObjectsFactory>.Instance;
   if(factory==null||!AreAllProfileResourcesPooled(factory,source))return;
   if(!Enum.TryParse<WildSpawnType>(role,out var roleEnum))return;
-  if(!seedsByRole.TryGetValue(role,out var list)){
+  int difficulty=(int)(source.Info?.Settings?.BotDifficulty??BotDifficulty.normal);
+  if(!seedsByRole.TryGetValue((role,difficulty),out var list)){
    list=new List<WarmSeed>(MaxSeedsPerRole);
-   seedsByRole[role]=list;
+   seedsByRole[(role,difficulty)]=list;
   }
   if(list.Count>=MaxSeedsPerRole&&!evictReused)return;
   try{
@@ -324,7 +328,7 @@ internal static class AiWarmProfilePool {
     if(p==null||string.IsNullOrEmpty(p.Id))continue;
     string role=p.Info?.Settings?.Role.ToString()??"";
     if(role.Length==0||(targetRoleFilter!=null&&role!=targetRoleFilter))continue;
-    if(seedsByRole.TryGetValue(role,out var existing)&&existing.Count>=MaxSeedsPerRole)continue;
+    if(seedsByRole.TryGetValue((role,(int)(p.Info?.Settings?.BotDifficulty??BotDifficulty.normal)),out var existing)&&existing.Count>=MaxSeedsPerRole)continue;
     if(!seenBackupProfileIds.Add(p.Id))continue;
     if(!HasUsableLoadout(p,role)||!AreAllProfileResourcesPooled(factory,p))continue;
     StoreWarmSeed(role,p,evictReused:false);
@@ -343,7 +347,7 @@ internal static class AiWarmProfilePool {
     if(p==null||role.Length==0)continue;
     if(targetRoleFilter!=null&&role!=targetRoleFilter)continue;
     if(!seenLiveActorPointers.Add(actor.Pointer))continue;
-    if(seedsByRole.TryGetValue(role,out var existing)&&existing.Count>=MaxSeedsPerRole)continue;
+    if(seedsByRole.TryGetValue((role,(int)(p.Info?.Settings?.BotDifficulty??BotDifficulty.normal)),out var existing)&&existing.Count>=MaxSeedsPerRole)continue;
     if(!HasUsableLoadout(p,role)||!AreAllProfileResourcesPooled(factory,p))continue;
     StoreWarmSeed(role,p,evictReused:false);
    }
@@ -373,10 +377,10 @@ internal static class AiWarmProfilePool {
   if(factory==null||wanted<1||!Enum.TryParse<WildSpawnType>(option.Role,out var roleEnum)||!Enum.TryParse<EPlayerSide>(option.Side,out var sideEnum))
    return false;
 
-  if(ReadySeedCount(option.Role)==0)
+  if(ReadySeedCount(option.Role,difficulty)==0)
    HarvestRaidDonors(current,spawner,targetRoleFilter:option.Role);
 
-  if(!seedsByRole.TryGetValue(option.Role,out var seeds)||seeds.Count==0)
+  if(!seedsByRole.TryGetValue((option.Role,difficulty),out var seeds)||seeds.Count==0)
    return false;
 
   var readySeeds=new List<WarmSeed>(seeds.Count);
@@ -387,7 +391,7 @@ internal static class AiWarmProfilePool {
   }
   if(readySeeds.Count==0)return false;
 
-  roleCursors.TryGetValue(option.Role,out int cursor);
+  roleCursors.TryGetValue((option.Role,difficulty),out int cursor);
   var diffEnum=(BotDifficulty)Math.Clamp(difficulty,0,3);
   try{
    for(int i=0;i<wanted;i++){
@@ -398,7 +402,7 @@ internal static class AiWarmProfilePool {
     chosen.UseCount++;
     clones.Add(cloned);
    }
-   roleCursors[option.Role]=cursor;
+   roleCursors[(option.Role,difficulty)]=cursor;
    return true;
   }catch(Exception error){
    Plugin.Self.Log.LogWarning($"Instant AI clone fallback to cold path ({option.Role}): {error.Message}");

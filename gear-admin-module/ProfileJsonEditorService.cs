@@ -98,7 +98,6 @@ public static class ProfileJsonEditorService
                     ? $"{targetPath}.{childKey}"
                     : targetPath;
         string backupLabel = AutoBackupPrefix + " · " + tagSuffix;
-        if (backupLabel.Length > 120) backupLabel = backupLabel[..120];
         var rollback = store.Add(session.ToString(), ProfileRestoreRules.Nickname(current), backupLabel, current);
         store.TrimPrefix(session.ToString(), AutoBackupPrefix, AutoBackupKeep);
 

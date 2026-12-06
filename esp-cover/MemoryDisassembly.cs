@@ -20,13 +20,12 @@ internal readonly record struct DisasmRow(
 internal static class MemoryDisassembly
 {
     const int MaxInstructionBytes = 15;
-    internal const int MaxContextInstructions = 512;
+    internal const int MaxContextInstructions = int.MaxValue;
 
     internal static string[] Decode(string text)
     {
-        if (text.Length > 1024) return [];
         string hex = string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
-        if (hex.Length is 0 or > 512 || hex.Length % 2 != 0 || !hex.All(Uri.IsHexDigit))
+        if (hex.Length == 0 || hex.Length % 2 != 0 || !hex.All(Uri.IsHexDigit))
             return [];
 
         return DecodeBytes(Convert.FromHexString(hex), 0, false, out _);
@@ -56,8 +55,7 @@ internal static class MemoryDisassembly
         next = 0;
         if (maxCount <= 0 || !MemoryEditorAccess.Query(address, out var region) || !region.ReadableCode)
             return [];
-        maxCount = Math.Min(maxCount, MaxContextInstructions * 2 + 1);
-        int capacity = maxCount * MaxInstructionBytes + (MaxInstructionBytes - 1);
+        int capacity = (int)Math.Min(Array.MaxLength, (long)maxCount * MaxInstructionBytes + (MaxInstructionBytes - 1));
         int length = (int)Math.Min((ulong)capacity, region.End - address);
         while (length < capacity && MemoryEditorAccess.Query(address + (ulong)length, out var adjacent) && adjacent.ReadableCode)
             length += (int)Math.Min((ulong)(capacity - length), adjacent.End - address - (ulong)length);
@@ -98,8 +96,7 @@ internal static class MemoryDisassembly
             !MemoryEditorAccess.Query(address - 1, out var region) || !region.ReadableCode)
             return address;
 
-        maxCount = Math.Min(maxCount, MaxContextInstructions);
-        ulong limit = (ulong)(maxCount * MaxInstructionBytes);
+        ulong limit = Math.Min((ulong)Array.MaxLength - 1, (ulong)maxCount * MaxInstructionBytes);
         ulong minimum = address > limit ? address - limit : 0;
         ulong start = Math.Max(region.Base, minimum);
         while (start > minimum && MemoryEditorAccess.Query(start - 1, out var adjacent) && adjacent.ReadableCode)
@@ -135,13 +132,13 @@ internal static class MemoryDisassembly
     {
         after = Math.Clamp(after, 0, MaxContextInstructions);
         ulong start = FindLeadingContext(address, before, out int count);
-        var rows = ReadInstructions(start, count + 1 + after, out next);
+        var rows = ReadInstructions(start, checked(count + 1 + after), out next);
         if (count < rows.Length && rows[count].Address == address)
         {
             hitIndex = count;
             return rows;
         }
-        rows = start == address ? [] : ReadInstructions(address, 1 + after, out next);
+        rows = start == address ? [] : ReadInstructions(address, checked(1 + after), out next);
         hitIndex = rows.Length == 0 ? -1 : 0;
         if (hitIndex < 0) next = 0;
         return rows;
@@ -150,7 +147,7 @@ internal static class MemoryDisassembly
     internal static string FormatInstructionContext(DisasmRow[] rows, int hitIndex)
     {
         if (rows.Length == 0 || hitIndex < 0 || hitIndex >= rows.Length) return "";
-        var sb = new System.Text.StringBuilder(rows.Length * 96);
+        var sb = new System.Text.StringBuilder();
         sb.AppendLine($"Before: {hitIndex}  After: {rows.Length - hitIndex - 1}");
         sb.AppendLine("    Address             Module+offset                    Bytes                                         Instruction");
         for (int i = 0; i < rows.Length; i++)
@@ -397,7 +394,7 @@ internal static class MemoryDisassembly
         var formatter = new IntelFormatter();
         var output = new StringOutput();
         var rows = new List<string>();
-        while (decoder.IP - origin < (ulong)Math.Min(bytes.Length, 256))
+        while (decoder.IP - origin < (ulong)(live ? Math.Min(bytes.Length, 256) : bytes.Length))
         {
             ulong ip = decoder.IP;
             int start = (int)(ip - origin);

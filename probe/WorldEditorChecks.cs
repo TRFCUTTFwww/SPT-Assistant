@@ -76,6 +76,7 @@ internal static class WorldEditorChecks {
   var defaults=EditorContextRules.Read(EditorContextRules.Default);
   Check(defaults.SequenceEqual(EditorContextRules.Options.Select(option=>option.Id))&&defaults.Length==defaults.Distinct().Count(),"all context actions have stable unique IDs");
   Check(EditorContextRules.Read("copy,unknown,copy, move ,").SequenceEqual(new[]{"copy","move"}),"context settings ignore unknown and duplicate IDs");
+  Check(EditorContextRules.Read("spectate-ai,copy,possess-ai,move").SequenceEqual(new[]{"copy","move"}),"retired AI view actions are removed from saved menus while other order is preserved");
   Check(EditorContextRules.Toggle("copy,move","copy")=="move"&&EditorContextRules.Toggle("move","copy")=="move,copy","context toggles preserve order and permit empty menus");
   Check(EditorContextRules.Toggle("copy","copy")==""&&EditorContextRules.Read("").Length==0,"all optional context actions can be hidden");
   Check(EditorContextRules.Move("copy,move","move",-1)=="move,copy"&&EditorContextRules.Move("copy,move","copy",-1)=="copy,move"&&EditorContextRules.Move("copy,move","move",1)=="copy,move","context ordering honors list boundaries");
@@ -126,7 +127,7 @@ internal static class WorldEditorChecks {
   var orphan=JsonNode.Parse(original)!.AsArray();orphan[1]!["parentId"]=99.ToString("x24");Reject(orphan.ToJsonString(),root);
   Reject("[]",root);Reject(original,99.ToString("x24"));
   try{EditorItemRules.Remap(original,root,()=>root,out _);throw new Exception("ID collision accepted");}catch(ArgumentException){}
-  Check(EditorItemRules.Distance(2,-20)==1&&EditorItemRules.Distance(80,20)==100&&EditorItemRules.Distance(10,1)>10,"holding distance clamps both ends and responds to wheel");
+  Check(EditorItemRules.Distance(2,-20)==1&&EditorItemRules.Distance(80,20)>100&&EditorItemRules.Distance(10,1)>10,"holding distance clamps minimum and scales freely with wheel without an artificial upper cap");
   try{EditorItemRules.Distance(float.NaN,1);throw new Exception("Invalid distance accepted");}catch(ArgumentException){}
   var gate=new MenuInputGate();gate.SetOpen(true,1);gate.SetOpen(false,2);gate.Tick(3,true);Check(gate.Blocked,"initiating menu click cannot drop a moved entity or fire");gate.Tick(4,false);Check(!gate.Blocked,"release restores camera movement input");
   Check(MenuSections.Pages("开发工具").Contains("编辑模式")&&MenuSections.Group("63. 场景编辑")=="开发工具"&&MenuSections.OnPage("开发工具","编辑模式","63. 场景编辑","Editor mode"),"editor config is discoverable from its development page");

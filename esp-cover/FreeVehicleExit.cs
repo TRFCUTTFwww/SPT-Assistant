@@ -6,10 +6,12 @@ using EFT.InventoryLogic;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 namespace LocalSpt5Esp;
-// Only a native zero-valued currency requirement qualifies. Other item payments
-// and positive fares continue through the game's original inventory operations.
+// Supports both native zero-valued currency requirements and the optional local
+// free-vehicle-exit toggle, while keeping other item requirements untouched.
 internal static class FreeVehicleExit {
- static bool Free(TransferItemRequirement requirement,Player player)=>RaidClock.Active&&player?.IsYourPlayer==true&&Singleton<GameWorld>.Instance?.MainPlayer?.Pointer==player.Pointer&&requirement.Count==0&&requirement.Id is "5449016a4bdc2d6f028b456f" or "5696686a4bdc2da3298b456a" or "569668774bdc2da2298b4568";
+ internal static bool EnabledOverride=>ExfilControl.FreeVehicleActive;
+ internal static bool IsCurrencyId(string? id)=>id is "5449016a4bdc2d6f028b456f" or "5696686a4bdc2da3298b456a" or "569668774bdc2da2298b4568";
+ static bool Free(TransferItemRequirement requirement,Player player)=>RaidClock.Active&&player?.IsYourPlayer==true&&Singleton<GameWorld>.Instance?.MainPlayer?.Pointer==player.Pointer&&(requirement.Count==0||EnabledOverride)&&IsCurrencyId(requirement.Id);
  internal static void Initialize(Plugin plugin){
   void Patch(string method,string prefix,Type[]? args=null)=>plugin.Patches.Patch(AccessTools.Method(typeof(TransferItemRequirement),method,args),prefix:new HarmonyMethod(typeof(FreeVehicleExit),prefix));
   Patch("TransferExitItems",nameof(Prepare),new[]{typeof(Player),typeof(ExfiltrationPoint),typeof(Il2CppSystem.Collections.Generic.IReadOnlyCollection<ItemsCount>),typeof(bool)});

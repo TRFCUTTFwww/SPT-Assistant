@@ -14,11 +14,11 @@ public static class ProfileBackupService {
   try{
    if(!File.Exists(SettingsPath))return new(false,5);
    var doc=System.Text.Json.JsonSerializer.Deserialize<SettingsState>(File.ReadAllText(SettingsPath));
-   return doc==null?new(false,5):new(doc.AutoPreRaid,Math.Clamp(doc.AutoKeep,1,20));
+   return doc==null?new(false,5):new(doc.AutoPreRaid,Math.Max(1,doc.AutoKeep));
   }catch{return new(false,5);}
  }
  static void SaveSettings(SettingsState state){
-  var clean=new SettingsState(state.AutoPreRaid,Math.Clamp(state.AutoKeep,1,20));
+  var clean=new SettingsState(state.AutoPreRaid,Math.Max(1,state.AutoKeep));
   Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
   string tmp=SettingsPath+".tmp";
   File.WriteAllText(tmp,System.Text.Json.JsonSerializer.Serialize(clean));
@@ -32,7 +32,6 @@ public static class ProfileBackupService {
    string raw=json.Serialize(profile)??"";if(raw.Length==0)return;
    var store=new SqliteSnapshots(Database);
    string tag=string.IsNullOrWhiteSpace(map)?"战前自动":"战前自动 · "+map.Trim();
-   if(tag.Length>120)tag=tag[..120];
    store.Add(session.ToString(),ProfileRestoreRules.Nickname(raw),tag,raw);
    store.TrimPrefix(session.ToString(),"战前自动",settings.AutoKeep);
   }catch{}finally{Gate.Release();}
@@ -45,7 +44,7 @@ public static class ProfileBackupService {
    if(request.Action=="backupSettings"){
     var cur=LoadSettings();
     bool autoPre=request.Settings.TryGetValue("autoPreRaid",out var a)&&a.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False?a.GetBoolean():cur.AutoPreRaid;
-    int keep=request.Settings.TryGetValue("autoKeep",out var k)&&k.ValueKind==System.Text.Json.JsonValueKind.Number&&k.TryGetInt32(out int kv)?Math.Clamp(kv,1,20):cur.AutoKeep;
+    int keep=request.Settings.TryGetValue("autoKeep",out var k)&&k.ValueKind==System.Text.Json.JsonValueKind.Number&&k.TryGetInt32(out int kv)?Math.Max(1,kv):cur.AutoKeep;
     SaveSettings(new(autoPre,keep));
     return http.GetBody(Status());
    }
@@ -60,7 +59,7 @@ public static class ProfileBackupService {
    }
    if(request.Action=="backupImport"){
     if(request.StashItems is not {ValueKind:System.Text.Json.JsonValueKind.Object} incoming)throw new ArgumentException("请选择有效的存档备份 JSON 文件。");
-    string label=request.Id.Trim();if(label.Length>120)label=label[..120];
+    string label=request.Id.Trim();
     System.Text.Json.JsonElement payload=incoming;
     if(incoming.TryGetProperty("profile",out var inner)&&inner.ValueKind==System.Text.Json.JsonValueKind.Object){
      payload=inner;
@@ -75,7 +74,7 @@ public static class ProfileBackupService {
     return http.GetBody(Status());
    }
    if(request.Action=="backupCreate"){
-    string label=request.Id.Trim();if(label.Length>120)throw new ArgumentException("备份名称最多 120 字。");
+    string label=request.Id.Trim();
     store.Add(session.ToString(),ProfileRestoreRules.Nickname(current),label.Length>0?label:"手动备份",current);return http.GetBody(Status());
    }
    if(request.Action is not ("backupPreview" or "backupRestore"))throw new ArgumentException("未知备份操作。");

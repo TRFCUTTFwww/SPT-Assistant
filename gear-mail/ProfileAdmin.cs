@@ -34,6 +34,7 @@ public class AdminRequest:IRequestData {
  [JsonPropertyName("areaType")] public int AreaType{get;set;}
  [JsonPropertyName("level")] public int Level{get;set;}
  [JsonPropertyName("source")] public string Source{get;set;}="pmc";
+ [JsonPropertyName("equipmentBuildId")] public string EquipmentBuildId{get;set;}="";
  [JsonPropertyName("mode")] public string Mode{get;set;}="once";
  [JsonPropertyName("equipment")] public Dictionary<string,string> Equipment{get;set;}=[];
  [JsonPropertyName("contents")] public Dictionary<string,List<ScavContentSpec>> Contents{get;set;}=[];
@@ -72,6 +73,10 @@ public class ProfileAdminService {
    var profile=saves.GetProfile(session)??throw new ArgumentException("当前角色不存在。");var pmc=profile.CharacterData?.PmcData??throw new ArgumentException("当前角色尚未创建。");
    if(request.Action=="status")return Status(profile,session);
    var activeLocation=profile.InraidData?.Location;if(!string.IsNullOrEmpty(activeLocation)&&!activeLocation.Equals("none",StringComparison.OrdinalIgnoreCase)&&!activeLocation.Equals("hideout",StringComparison.OrdinalIgnoreCase))throw new ArgumentException("请先退出战局后再修改角色。");
+   if(request.Action=="scav-import"){
+    var imported=NativeBuild(profile,request.EquipmentBuildId);
+    return Status(profile,session,imported,request.EquipmentBuildId);
+   }
    snapshot=json.Deserialize<SptProfile>(json.Serialize(profile))!;
    string directory=Path.Combine(AppContext.BaseDirectory,"user","mods","LocalGearMail","backups","profile-admin");Directory.CreateDirectory(directory);
    await File.WriteAllTextAsync(Path.Combine(directory,$"{session}-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}.json"),json.Serialize(profile,true),ct);
@@ -89,9 +94,9 @@ public class ProfileAdminService {
      output.ResetOutput(session);break;
     case "scav-save":
      if(request.Mode is not ("once" or "always"))throw new ArgumentException("未知 Scav 预设模式。");
-     var source=request.Source=="pmc"?pmc:request.Source=="scav"?profile.CharacterData!.ScavData:throw new ArgumentException("未知装备模板来源。");
+     var source=request.Source=="pmc"?pmc:request.Source is "scav" or "build"?profile.CharacterData!.ScavData:throw new ArgumentException("未知装备模板来源。");
      var inventory=source?.Inventory??throw new ArgumentException("该角色装备尚未生成。");
-     var baseLoadout=request.Source=="scav"?Preset(profile)?.Loadout??ScavLoadoutRules.Capture(inventory):ScavLoadoutRules.Capture(inventory);
+     var baseLoadout=request.Source=="build"?NativeBuild(profile,request.EquipmentBuildId):request.Source=="scav"?Preset(profile)?.Loadout??ScavLoadoutRules.Capture(inventory):ScavLoadoutRules.Capture(inventory);
      if((request.Contents.Count>0||request.SourceRevision.Length>0)&&request.SourceRevision!=Revision(baseLoadout))throw new ArgumentException("来源装备已变化，请刷新后重新编辑。");
      var loadout=json.Deserialize<LoadoutSnapshot>(json.Serialize(baseLoadout))!;
      ReplaceEquipment(loadout,inventory,request.Equipment);
@@ -105,13 +110,20 @@ public class ProfileAdminService {
   }catch(Exception error){if(snapshot!=null)LiveProfileState.Replace(saves.GetProfile(session),snapshot);if(error is not ArgumentException)log.Error("Profile management failed: "+error);return http.GetBody(new{ok=false},(BackendErrorCodes)228,error is ArgumentException?error.Message:"操作失败，已恢复内存中的原角色数据。");}
   finally{if(request.Action=="hideout")output.ResetOutput(session);gate.Release();}
  }
- string Status(SptProfile profile,MongoId session){
+ LoadoutSnapshot NativeBuild(SptProfile profile,string id){
+  var build=profile.UserBuildData?.EquipmentBuilds?.SingleOrDefault(b=>b.Id.ToString()==id)??throw new ArgumentException("原生套装已删除或不存在，请刷新套装列表。");
+  var fallback=profile.CharacterData?.ScavData?.Inventory??throw new ArgumentException("Scav 装备尚未生成。");
+  return NativeScavBuildRules.Capture(build,fallback,json);
+ }
+ string Status(SptProfile profile,MongoId session,LoadoutSnapshot? imported=null,string importedId=""){
   var pmc=profile.CharacterData!.PmcData!;var preset=Preset(profile);var loadout=preset?.Loadout;
   if(loadout==null&&profile.CharacterData.ScavData?.Inventory!=null)try{loadout=ScavLoadoutRules.Capture(profile.CharacterData.ScavData.Inventory);}catch(ArgumentException){}
   var inventory=pmc.Inventory??throw new ArgumentException("PMC 库存尚未就绪。");var equipment=inventory.Items!.Single(item=>item.Id==inventory.Equipment);
   using var equipmentDefinition=JsonDocument.Parse(json.Serialize(templates.Items[equipment.Template])!);
   var pmcLoadout=ScavLoadoutRules.Capture(pmc.Inventory!);
-  return http.GetBody(new{ok=true,scavContentsEditing=true,pmcContents=ScavContentsRules.Describe(pmcLoadout),scavContents=loadout==null?null:ScavContentsRules.Describe(loadout),pmcRevision=Revision(pmcLoadout),scavRevision=loadout==null?"":Revision(loadout),
+  return http.GetBody(new{ok=true,scavNativeBuildImport=true,importedBuildId=importedId,buildRevision=imported==null?"":Revision(imported),
+   buildItems=imported?.Items.Where(item=>item.ParentId==imported.EquipmentRoot).Select(item=>new{slot=item.SlotId,template=item.Template.ToString()}),buildContents=imported==null?null:ScavContentsRules.Describe(imported),
+   equipmentBuilds=(profile.UserBuildData?.EquipmentBuilds??[]).Where(b=>b.Items?.Count>0).Select(b=>new{id=b.Id.ToString(),name=b.Name??b.Id.ToString(),items=b.Items!.Count}),scavContentsEditing=true,pmcContents=ScavContentsRules.Describe(pmcLoadout),scavContents=loadout==null?null:ScavContentsRules.Describe(loadout),pmcRevision=Revision(pmcLoadout),scavRevision=loadout==null?"":Revision(loadout),
    areas=hideout.Areas.Where(area=>area.IsEnabled&&area.Stages?.Count>0&&pmc.Hideout?.Areas?.Any(saved=>saved.Type==area.Type)==true).Select(area=>new{type=(int)area.Type,name=area.Type.ToString(),level=pmc.Hideout!.Areas!.Single(saved=>saved.Type==area.Type).Level??0,maximum=area.Stages!.Keys.Select(key=>int.TryParse(key,out int value)?value:0).Max()}),
    traders=(pmc.TradersInfo??[]).Select(pair=>new{id=pair.Key.ToString(),name=traders.GetTrader(pair.Key,session)?.Nickname??pair.Key.ToString(),standing=pair.Value.Standing??0,loyalty=pair.Value.LoyaltyLevel??1}),
    scavMode=preset?.Mode??"off",scavItems=loadout?.Items.Where(item=>item.ParentId==loadout.EquipmentRoot).Select(item=>new{slot=item.SlotId,template=item.Template.ToString()}),slots=ScavLoadoutRules.Slots,

@@ -13,8 +13,19 @@ internal static class MiscNativeProtection {
  internal static void Initialize(Plugin plugin){
   plugin.Patches.Patch(AccessTools.Method(typeof(BorderZone),"ProcessIncomingPacket"),prefix:new HarmonyMethod(typeof(MiscNativeProtection),nameof(Packet)));
   plugin.Patches.Patch(AccessTools.Method(typeof(BorderZone),"InvokePlayerShotEvent"),prefix:new HarmonyMethod(typeof(MiscNativeProtection),nameof(ShotEvent)));
+  if(AccessTools.Method(typeof(SniperFiringZone),"FireCoroutine") is {} fireCoroutine)
+   plugin.Patches.Patch(fireCoroutine,prefix:new HarmonyMethod(typeof(MiscNativeProtection),nameof(BeforeFireCoroutine)));
   plugin.Patches.Patch(AccessTools.Method(typeof(BufferInnerZone),"GetUserRemainingUsageTime"),prefix:new HarmonyMethod(typeof(MiscNativeProtection),nameof(VisitTime)));
   plugin.Patches.Patch(AccessTools.Method(typeof(BufferInnerZone),"ReduceCurrentCustomerUsageTime"),prefix:new HarmonyMethod(typeof(MiscNativeProtection),nameof(VisitTick)));
+ }
+ static void BeforeFireCoroutine(SniperFiringZone __instance,IPlayer __0){
+  try{
+   if(!MiscPanel.SniperProtected(__0))return;
+   var local=Singleton<GameWorld>.Instance?.MainPlayer;
+   var immune=__instance?._playersWithImmuneToFire;
+   if(local==null||immune==null||immune.IsPlayerImmuneForFire(local.RaidId))return;
+   immune.AddImmunePlayer(local.RaidId);added.Add(new(immune,local.RaidId));
+  }catch{}
  }
  static bool Packet(BorderZone __instance,IObserverToPlayerBridge __0)=>__instance.TryCast<SniperFiringZone>()==null||!MiscPanel.SniperProtected(__0?.TryCast<Player>());
  static bool ShotEvent(BorderZone __instance,IObserverToPlayerBridge __0)=>Packet(__instance,__0);

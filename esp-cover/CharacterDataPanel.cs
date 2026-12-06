@@ -15,16 +15,41 @@ internal static class CharacterDataPanel {
  static string status="",search="",wallet="";static Vector2 scroll;
  static readonly Dictionary<string,string> levels=new();
  static readonly Dictionary<string,string> names=new();
+ static readonly HashSet<string> verifiedCapabilities=new(StringComparer.Ordinal);
+ static string cachedCapSession="",cachedApiKey="";
+ static long cachedApiKeyTicks=-1;
+ static string ReadApiKey(){
+  string keyPath=Path.Combine(BepInEx.Paths.GameRootPath,"SPT_Runtime","user","mods","LocalGearMail","api-key.txt");
+  long ticks=File.Exists(keyPath)?File.GetLastWriteTimeUtc(keyPath).Ticks:0;
+  if(cachedApiKey.Length>0&&ticks==cachedApiKeyTicks)return cachedApiKey;
+  cachedApiKeyTicks=ticks;
+  return cachedApiKey=File.ReadAllText(keyPath).Trim();
+ }
  internal static async Task<string> Call(string route,string capabilityName,Dictionary<string,object?> payload,string? expectedSession=null){
   try{
-   using var capability=JsonDocument.Parse(await RequestHandler.PostJsonAsync("/local/gear/status","{}"));
-   var info=Data(capability.RootElement);
-   string required=payload.TryGetValue("action",out var action)&&action is string value&&value=="reload"?"adminHotReload":capabilityName;
-   if(!info.TryGetProperty(required,out var supported)||supported.ValueKind!=JsonValueKind.True)return "{\"err\":228,\"errmsg\":\"请更新并重启服务端。\"}";
-   payload["apiKey"]=File.ReadAllText(Path.Combine(BepInEx.Paths.GameRootPath,"SPT_Runtime","user","mods","LocalGearMail","api-key.txt")).Trim();
+   bool isReload=payload.TryGetValue("action",out var action)&&action is string value&&value=="reload";
+   string required=isReload?"adminHotReload":capabilityName;
+   string currentSession=RequestHandler.SessionId??"";
+   bool needCapCheck=isReload||cachedCapSession!=currentSession;
+   if(!needCapCheck){lock(verifiedCapabilities)needCapCheck=!verifiedCapabilities.Contains(required);}
+   if(needCapCheck){
+    using var capability=JsonDocument.Parse(await RequestHandler.PostJsonAsync("/local/gear/status","{}"));
+    var info=Data(capability.RootElement);
+    if(!info.TryGetProperty(required,out var supported)||supported.ValueKind!=JsonValueKind.True)return "{\"err\":228,\"errmsg\":\"请更新并重启服务端。\"}";
+    lock(verifiedCapabilities){
+     if(cachedCapSession!=currentSession){verifiedCapabilities.Clear();cachedCapSession=currentSession;}
+     if(!isReload)verifiedCapabilities.Add(required);
+     else verifiedCapabilities.Clear();
+    }
+   }
+   payload["apiKey"]=ReadApiKey();
    if(expectedSession!=null&&expectedSession!=RequestHandler.SessionId)return "{\"err\":228,\"errmsg\":\"角色已切换。\"}";
    return await RequestHandler.PostJsonAsync(route,JsonSerializer.Serialize(payload));
-  }catch{return "{\"err\":228,\"errmsg\":\"连接失败，请检查本地服务端。\"}";}
+  }catch{
+   lock(verifiedCapabilities){verifiedCapabilities.Clear();cachedCapSession="";}
+   cachedApiKey="";
+   return "{\"err\":228,\"errmsg\":\"连接失败，请检查本地服务端。\"}";
+  }
  }
  internal static JsonElement Data(JsonElement root)=>root.TryGetProperty("data",out var value)&&value.ValueKind==JsonValueKind.Object?value:root;
  static void Begin(Dictionary<string,object?> payload){if(request!=null)return;request=Call("/local/gear/data","characterData",payload);status="处理中…";}

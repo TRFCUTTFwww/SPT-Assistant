@@ -84,7 +84,9 @@ internal static class ServerControlPanel {
   }else{
    string raw=drafts.TryGetValue(id,out var draft)?draft:row.GetProperty("value").GetRawText(),next=InterfaceMenu.Field(new(x,y,142,32),raw);
    if(next!=raw){drafts[id]=next;try{double value=ServerEditRules.Number(next,row.GetProperty("minimum").GetDouble(),row.GetProperty("maximum").GetDouble(),row.GetProperty("integer").GetBoolean(),row.GetProperty("minusOne").GetBoolean());if(value==row.GetProperty("value").GetDouble())changes.Remove(id);else changes[id]=value;invalid.Remove(id);status="更改尚未保存。";}catch(ArgumentException error){changes.Remove(id);invalid.Add(id);status=error.Message;}}
-   InterfaceMenu.Label(new(x,y+38,232,25),row.GetProperty("integer").GetBoolean()?"整数（按原生字段类型存储）":"有限数值",bad?new Color(1,.42f,.38f):null,11);
+   bool mail=ServerEditRules.PermanentMail(id);
+   InterfaceMenu.Label(new(x,y+38,mail?142:232,25),mail?"负数表示永久":row.GetProperty("integer").GetBoolean()?"整数（按原生字段类型存储）":"有限数值",bad?new Color(1,.42f,.38f):null,11);
+   if(mail&&InterfaceMenu.Button(new(x+152,y+38,80,28),"永久")){drafts[id]="-1";if(row.GetProperty("value").GetDouble()==-1)changes.Remove(id);else changes[id]=-1d;invalid.Remove(id);status="更改尚未保存。";}
   }
   if(InterfaceMenu.Button(new(x+152,y,80,32),"撤销")){changes.Remove(id);drafts.Remove(id);invalid.Remove(id);}
  }

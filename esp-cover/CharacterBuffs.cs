@@ -17,7 +17,7 @@ internal static partial class CharacterBuffs {
  sealed record Preset(string Key,string Name);
  sealed record Row(long Pointer,int Id,string Type,string Name,string Part,string State,string Remaining,float Strength,string[] Details,bool Removable);
  static readonly List<Row> rows=new();static readonly List<Preset> presets=new();
- static readonly Dictionary<string,string> presetNames=new(StringComparer.Ordinal);
+ static Dictionary<string,string> presetNames=new(StringComparer.Ordinal);
  static Dictionary<long,int> added=new();static readonly Dictionary<string,Dictionary<long,int>> additions=new();static readonly HashSet<long> expanded=new();
  sealed record AiSelection(LiveActorReference Actor,IntPtr Health);
  static readonly List<AiSelection> aiTargets=new();static int aiView;static string batchNotice="";static IntPtr trackingWorld;static float nextAiView;
@@ -37,10 +37,10 @@ internal static partial class CharacterBuffs {
  static void Bind(GameWorld world,Player player){ClearSnapshot();worldPointer=world.Pointer;healthPointer=player.ActiveHealthController.Pointer;profile=player.ProfileId;added=Tracking(world,player);}
  internal static void DrawAi(Rect rect,bool embedded=false){if(embedded){Draw(rect);return;}if(InterfaceMenu.Button(new Rect(rect.x,rect.y,126,30),"返回 AI 列表")){CloseAi();return;}InterfaceMenu.Label(new Rect(rect.x+140,rect.y,rect.width-140,30),aiTargets.Count>1?"批量 AI Buff · 已选 "+aiTargets.Count+" 名":"目标 AI · "+(aiTarget?.Profile?.Nickname??aiProfile),InterfaceMenu.Accent,16);float top=rect.y+42;if(aiTargets.Count>1){InterfaceMenu.Label(new Rect(rect.x,top,rect.width-194,30),"正在查看 "+(aiView+1)+"／"+aiTargets.Count+" · "+(aiTarget?.Profile?.Nickname??aiProfile),null,13);if(InterfaceMenu.Button(new Rect(rect.xMax-184,top,88,30),"上一名"))CycleAiView(-1);if(InterfaceMenu.Button(new Rect(rect.xMax-88,top,88,30),"下一名"))CycleAiView(1);top+=40;InterfaceMenu.Label(new Rect(rect.x,top,rect.width,30),"添加作用于全部所选 AI；当前状态与移除只针对正在查看的 AI。",InterfaceMenu.Accent,12);top+=38;}Draw(new Rect(rect.x,top,rect.width,Math.Max(100,rect.yMax-top)));}
  static IntPtr worldPointer,healthPointer;static string profile="",query="",presetQuery="",notice="",duration="300",strength="1",selectedPreset="BuffsPropital";
- static int page,mode,common,part=2;static bool loaded;static float nextScan,nextError;
+ static int page,mode,common,part=2;static volatile bool loaded;static string? namesError;static readonly object presetSync=new();static float nextScan,nextError;
  static Vector2 currentScroll,addScroll,detailScroll;
  static readonly EBodyPart[] parts={EBodyPart.Common,EBodyPart.Head,EBodyPart.Chest,EBodyPart.Stomach,EBodyPart.LeftArm,EBodyPart.RightArm,EBodyPart.LeftLeg,EBodyPart.RightLeg};
- internal static void Initialize(Plugin plugin){var zero=new Il2CppSystem.Nullable<float>(0f);if(!zero.HasValue||zero.Value!=0f)throw new InvalidOperationException("Buff zero-value marshalling check failed");plugin.Log.LogInfo("Character buffs ready: native float nullable arguments verified; effect snapshots and native preset operations");}
+ internal static void Initialize(Plugin plugin){var zero=new Il2CppSystem.Nullable<float>(0f);if(!zero.HasValue||zero.Value!=0f)throw new InvalidOperationException("Buff zero-value marshalling check failed");if(!loaded)System.Threading.Tasks.Task.Run(PrepareNames);if(namesError is {} error)plugin.Log.LogWarning("Stimulator name preparation failed: "+error);plugin.Log.LogInfo("Character buffs ready: native float nullable arguments verified; effect snapshots and native preset operations");}
  static string Part(EBodyPart p)=>p switch {EBodyPart.Head=>"头部",EBodyPart.Chest=>"胸部",EBodyPart.Stomach=>"腹部",EBodyPart.LeftArm=>"左臂",EBodyPart.RightArm=>"右臂",EBodyPart.LeftLeg=>"左腿",EBodyPart.RightLeg=>"右腿",_=>"全身"};
  static string State(Effect effect)=>effect.State switch {EEffectState.Added=>"准备中",EEffectState.Started=>"生效中",EEffectState.Residued=>"残留中",EEffectState.Paused=>"已暂停",EEffectState.Removed=>"已结束",_=>"等待中"};
  static ActiveHealthController? Current(){try{var player=SelectedPlayer(Singleton<GameWorld>.Instance);return RaidClock.Active&&player?.HealthController?.IsAlive==true?player.ActiveHealthController:null;}catch{return null;}}
@@ -48,12 +48,24 @@ internal static partial class CharacterBuffs {
   if(world==null||player==null||!BuffRules.SameTarget(worldPointer.ToInt64(),healthPointer.ToInt64(),profile,world.Pointer.ToInt64(),health.Pointer.ToInt64(),player.ProfileId))throw new ArgumentException("当前角色或战局已改变，请刷新后操作。");return health;}
  static Effect[] Effects(ActiveHealthController health){var list=health.Effects;var result=new List<Effect>();if(list!=null)for(int i=0;i<list.Count;i++){var e=list[i];if(e!=null&&!e.ForceRemoved&&e.State!=EEffectState.Removed)result.Add(e);}return result.ToArray();}
  static EffectsSettings? Settings(ActiveHealthController health)=>Effect.EffectsSettings??Singleton<GlobalConfiguration>.Instance?.Health?.Effects;
- static string PresetName(string key)=>SingleBuffName(key)??(presetNames.TryGetValue(key,out var name)?name:key);
- static void LoadNames(){if(loaded)return;loaded=true;try{
-  using var items=JsonDocument.Parse(File.ReadAllText(Path.Combine(BepInEx.Paths.GameRootPath,"SPT_Runtime","SPT_Data","database","templates","items.json")));
-  using var names=JsonDocument.Parse(File.ReadAllText(Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","esp5-names.json")));
-  foreach(var item in items.RootElement.EnumerateObject())if(item.Value.TryGetProperty("_props",out var props)&&props.TryGetProperty("StimulatorBuffs",out var buff)&&buff.ValueKind==JsonValueKind.String){string key=buff.GetString()??"";if(key.Length==0||presetNames.ContainsKey(key))continue;string name=names.RootElement.TryGetProperty(item.Name+" ShortName",out var shortName)?shortName.GetString()??"":names.RootElement.TryGetProperty(item.Name,out var fullName)?fullName.GetString()??"":"";if(name.Length==0)name=item.Value.TryGetProperty("_name",out var raw)?raw.GetString()??key:key;presetNames[key]=name;}
- }catch(Exception e){Warn(e);}}
+ static string PresetName(string key)=>SingleBuffName(key)??(System.Threading.Volatile.Read(ref presetNames).TryGetValue(key,out var name)?name:key);
+ internal static void PrepareNames()=>LoadNames();
+ static void LoadNames(){if(loaded)return;lock(presetSync){if(loaded)return;try{
+  const string StimCacheKey="LocalSpt5Esp.StimulatorPresetNames.v1";
+  string itemsPath=Path.Combine(BepInEx.Paths.GameRootPath,"SPT_Runtime","SPT_Data","database","templates","items.json");
+  string namesPath=Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","esp5-names.json");
+  string stamp=$"{itemsPath}|{(File.Exists(itemsPath)?File.GetLastWriteTimeUtc(itemsPath).Ticks:0)}|{namesPath}|{(File.Exists(namesPath)?File.GetLastWriteTimeUtc(namesPath).Ticks:0)}";
+  if(AppDomain.CurrentDomain.GetData(StimCacheKey) is ValueTuple<string,Dictionary<string,string>> cached&&cached.Item1==stamp){
+   System.Threading.Volatile.Write(ref presetNames,cached.Item2);
+   return;
+  }
+  using var itemsStream=File.OpenRead(itemsPath);using var items=JsonDocument.Parse(itemsStream);
+  using var namesStream=File.OpenRead(namesPath);using var names=JsonDocument.Parse(namesStream);
+  var built=new Dictionary<string,string>(StringComparer.Ordinal);
+  foreach(var item in items.RootElement.EnumerateObject())if(item.Value.TryGetProperty("_props",out var props)&&props.TryGetProperty("StimulatorBuffs",out var buff)&&buff.ValueKind==JsonValueKind.String){string key=buff.GetString()??"";if(key.Length==0||built.ContainsKey(key))continue;string name=names.RootElement.TryGetProperty(item.Name+" ShortName",out var shortName)?shortName.GetString()??"":names.RootElement.TryGetProperty(item.Name,out var fullName)?fullName.GetString()??"":"";if(name.Length==0)name=item.Value.TryGetProperty("_name",out var raw)?raw.GetString()??key:key;built[key]=name;}
+  System.Threading.Volatile.Write(ref presetNames,built);
+  if(built.Count>0)AppDomain.CurrentDomain.SetData(StimCacheKey,(stamp,built));
+ }catch(Exception e){namesError=e.ToString();}finally{loaded=true;}}}
  static void ClearSnapshot(){rows.Clear();presets.Clear();added=new();expanded.Clear();worldPointer=healthPointer=IntPtr.Zero;profile="";nextScan=0;notice="";}
  internal static void Reset(){CloseAi();additions.Clear();trackingWorld=IntPtr.Zero;}
  internal static void ClearBirthEffects(Player actor){var health=actor.ActiveHealthController??throw new ArgumentException("AI 生命控制器尚未就绪。");foreach(var effect in Effects(health))if(BuffRules.CanRemove(effect.Type?.Name??""))effect.ForceRemove();}
@@ -67,13 +79,13 @@ internal static partial class CharacterBuffs {
   if(!(InterfaceMenu.BuffPage||(InterfaceMenu.AiPage||WorldEditor.EditingBuffs)&&AiOpen)||Time.unscaledTime<nextScan)return;nextScan=Time.unscaledTime+.25f;Scan(health);
  }catch(Exception e){notice="读取状态失败："+e.Message;Warn(e);}}
  static void Scan(ActiveHealthController health){
-  LoadNames();rows.Clear();var effects=Effects(health);var alive=effects.ToDictionary(e=>e.Pointer.ToInt64(),e=>e.Id);foreach(var key in added.Keys.ToArray())if(!alive.TryGetValue(key,out var id)||added[key]!=id)added.Remove(key);expanded.IntersectWith(alive.Keys);
+  rows.Clear();var effects=Effects(health);var alive=effects.ToDictionary(e=>e.Pointer.ToInt64(),e=>e.Id);foreach(var key in added.Keys.ToArray())if(!alive.TryGetValue(key,out var id)||added[key]!=id)added.Remove(key);expanded.IntersectWith(alive.Keys);
   rows.AddRange(ReadRows(effects));
   var available=Settings(health)?.Stimulator?.Buffs;presets.Clear();if(available!=null)foreach(var pair in available)presets.Add(new(pair.Key,PresetName(pair.Key)));
   presets.Sort((a,b)=>string.Compare(a.Name,b.Name,StringComparison.Ordinal));
  }
  static Row[] ReadRows(Effect[] effects,bool currentOnly=false){
-  LoadNames();var result=new List<Row>();
+  var result=new List<Row>();
   foreach(var effect in effects){try{
    string type=effect.Type?.Name??"Effect",name=BuffRules.Name(type);var details=new List<string>();var stim=effect.TryCast<Stimulator>();
    if(stim!=null){name=PresetName(stim.Name??"");if(string.IsNullOrEmpty(name))name="针剂／食品效果";var buffs=stim._buffs;

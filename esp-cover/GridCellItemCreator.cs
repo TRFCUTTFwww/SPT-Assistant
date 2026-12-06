@@ -166,14 +166,10 @@ internal static class GridCellItemCreator {
 
  internal static void RefreshGridViews(EFT.InventoryLogic.Grid grid,Profile? owner,Item item){
   try{
-   item.RaiseRefreshEvent(true,true);
-   grid.ParentItem?.RaiseRefreshEvent(true,true);
-   owner?.Inventory?.Equipment?.RaiseRefreshEvent(false,true);
-   owner?.Inventory?.Stash?.RaiseRefreshEvent(false,true);
    foreach(var gv in UnityEngine.Object.FindObjectsOfType<GridView>(false)){
     try{
      if(gv==null||!gv.isActiveAndEnabled||gv.Grid?.Pointer!=grid.Pointer)continue;
-     if(gv.ItemViews!=null&&gv.ItemViews.ContainsKey(item.Id))continue;
+     if(gv.ItemViews!=null&&gv.ItemViews.TryGetValue(item.Id,out var bound)&&bound?.Item?.Pointer==item.Pointer)continue;
      if(gv.SourceContext!=null&&gv._itemController!=null&&gv._itemUiContext!=null){
       var g=gv.Grid;var ctx=gv.SourceContext;var ctrl=gv._itemController;var ui=gv._itemUiContext;var fp=gv._filterPanel;bool mag=gv.IsMagnified;
       gv.Close();
@@ -181,14 +177,18 @@ internal static class GridCellItemCreator {
      }
     }catch{}
    }
+   item.RaiseRefreshEvent(true,true);
+   grid.ParentItem?.RaiseRefreshEvent(true,true);
+   owner?.Inventory?.Equipment?.RaiseRefreshEvent(false,true);
+   owner?.Inventory?.Stash?.RaiseRefreshEvent(false,true);
    foreach(var view in UnityEngine.Object.FindObjectsOfType<ItemView>(true))
-    try{if(view?.Item?.Id==item.Id){view.RefreshIcon();view.SetQuestItemViewPanel();}}catch{}
+    try{if(view?.Item?.Pointer==item.Pointer){view.RefreshIcon();view.SetQuestItemViewPanel();}}catch{}
   }catch{}
  }
 
  static void TryDetectEmptyCellRightClick(){
   if(!InventoryContextSettings.Add)return;
-  if(ModalOpen||Saving||ItemInventoryEditor.Open||ItemInventoryEditor.Saving||FleaOfferEditor.Open||ScopeSticker.Editing||InterfaceMenu.Open||RaidChat.Open)return;
+  if(ModalOpen||Saving||ItemInventoryEditor.Open||ItemInventoryEditor.Saving||ItemPickupRuleModal.Open||FleaOfferEditor.Open||ScopeSticker.Editing||InterfaceMenu.Open||RaidChat.Open)return;
   if(!Cursor.visible||!Input.GetMouseButtonUp(1))return;
   var es=EventSystem.current;
   if(es==null)return;

@@ -15,8 +15,8 @@ namespace LocalSpt5Esp;
 internal static class ProfileJsonEditorPanel
 {
     const int PageSize = 60;
-    const int MaxSearchResults = 2000;
-    const int MaxInlineChars = 120000;
+    const int MaxSearchResults = int.MaxValue;
+    const int MaxInlineChars = int.MaxValue;
     const int LargePreviewChars = 12000;
     const string EditorControl = "LocalProfileJsonEditorArea";
 

@@ -6,6 +6,7 @@ using EFT.InventoryLogic;
 using UnityEngine;
 namespace LocalSpt5Esp;
 internal static partial class AiEquipmentEditor {
+ static int weaponCatalogVersion=-1;
  static bool addingWeapon;static EquipmentSlot addingSlot;static string weaponQuery="";static Vector2 weaponScroll;
  static (string Id,string Name)[] weaponCandidates=Array.Empty<(string,string)>();static string weaponCache="";
  static void BeginWeaponPicker(EquipmentSlot target){Target();addingSlot=target;weaponQuery="";weaponScroll=Vector2.zero;addingWeapon=true;weaponCache="\\0";notice="";}
@@ -24,8 +25,8 @@ internal static partial class AiEquipmentEditor {
  static void DrawWeaponPicker(Rect rect){
   float x=rect.x,y=rect.y,w=rect.width;if(InterfaceMenu.Button(new Rect(x,y,110,30),"返回装备")){addingWeapon=false;return;}InterfaceMenu.Label(new Rect(x+124,y,w-124,30),"添加武器",InterfaceMenu.Accent,17);y+=42;
   weaponQuery=InterfaceMenu.Field(new Rect(x,y,w,30),weaponQuery);y+=42;
-  if(weaponCache!=weaponQuery){weaponCache=weaponQuery;weaponScroll=Vector2.zero;weaponCandidates=ItemSpawner.FindTemplates(weaponQuery).Where(p=>ItemCatalog.IsChildOf(p.Id,addingSlot==EquipmentSlot.Scabbard?"5447e1d04bdc2dff2f8b4567":addingSlot==EquipmentSlot.Holster?"5447b5cf4bdc2d65278b4567":"5422acb9af1c889c16000029")).Take(250).ToArray();}var candidates=weaponCandidates;
-  var area=new Rect(x,y,w,Math.Max(40,rect.yMax-y-74));weaponScroll=GUI.BeginScrollView(area,weaponScroll,new Rect(0,0,w-22,candidates.Length*44));try{for(int i=0;i<candidates.Length;i++){var entry=candidates[i];if(InterfaceMenu.Button(new Rect(0,i*44,w-28,36),entry.Name))Action(()=>AddWeapon(entry.Id));}}finally{GUI.EndScrollView();}
+  if(weaponCache!=weaponQuery||weaponCatalogVersion!=ItemSpawner.CatalogVersion){weaponCatalogVersion=ItemSpawner.CatalogVersion;weaponCache=weaponQuery;weaponScroll=Vector2.zero;weaponCandidates=ItemSpawner.FindTemplates(weaponQuery).Where(p=>ItemCatalog.IsChildOf(p.Id,addingSlot==EquipmentSlot.Scabbard?"5447e1d04bdc2dff2f8b4567":addingSlot==EquipmentSlot.Holster?"5447b5cf4bdc2d65278b4567":"5422acb9af1c889c16000029")).ToArray();}var candidates=weaponCandidates;
+  var area=new Rect(x,y,w,Math.Max(40,rect.yMax-y-74));weaponScroll=GUI.BeginScrollView(area,weaponScroll,new Rect(0,0,w-22,candidates.Length*44f));var visible=VisibleListRows.At(weaponScroll.y,area.height,44,candidates.Length);try{for(int i=visible.First;i<visible.End;i++){var entry=candidates[i];if(InterfaceMenu.Button(new Rect(0,i*44,w-28,36),entry.Name))Action(()=>AddWeapon(entry.Id));}}finally{GUI.EndScrollView();}
   InterfaceMenu.Paragraph(new Rect(x,rect.yMax-64,w,60),notice.Length>0?notice:"搜索并添加到空武器槽；自动装配模板默认配件。槽位兼容性由游戏检查。",InterfaceMenu.Accent,12);
  }
 }

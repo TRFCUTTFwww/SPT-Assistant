@@ -1,10 +1,14 @@
 using System;
 namespace LocalMiscShared;
 public sealed record MiscSettings {
+ public bool PostRaidGC {get;init;}
+ public bool DebugRaid {get;init;}
  public bool DeveloperTraderEnabled {get;init;}=true;
  public bool FunItemsEnabled {get;init;}=true;
  public bool GoodBrother {get;init;}
  public bool Connections {get;init;}
+ public bool UnrestrictedMapEntry {get;init;}
+ public bool DirectLabyrinth {get;init;}
  public bool FreeInsurance {get;init;}
  public bool GuaranteedInsurance {get;init;}
  public bool SniperBlind {get;init;}

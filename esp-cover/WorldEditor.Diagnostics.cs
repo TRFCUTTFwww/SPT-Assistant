@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Comfort.Common;
 using EFT;
+using EFT.InventoryLogic;
 using UnityEngine;
 namespace LocalSpt5Esp;
 internal static partial class WorldEditor {
@@ -23,5 +24,23 @@ internal static partial class WorldEditor {
    if(!sourceUnchanged||!newRoot||!moved||!removed)throw new InvalidOperationException("空投编辑诊断不通过。");
    return new{sourceUnchanged,newRoot,moved,removed};
   }finally{if(copy!=null)AirdropControl.EditorRemove(current,copy);}
+ }
+ internal static object CheckContainerLoot(){
+  // Detached inventories exercise the production builder without registering scene objects.
+  const string template="578f87b7245977356274f2cd",medical="544fb45d4bdc2dee738b4568";
+  var recipe=new ContainerLootRecipe{Rolls=0,FoundInRaid=false,ProtectReturned=false,Entries=new(){new(){Template=medical,Fixed=true}}};
+  using var first=new ContainerLootBuild(template,recipe);while(!first.Ready)first.Tick();
+  var source=first.Root!;var original=source.GetAllItems().Single(i=>i.StringTemplateId==medical);
+  var before=CaptureItem(source);var position=original.CurrentAddress!.TryCast<EFT.InventoryLogic.GridItemAddress>()!.LocationInGrid;
+  recipe.Supplement=true;recipe.FoundInRaid=true;
+  using var refill=new ContainerLootBuild(template,recipe,source);while(!refill.Ready)refill.Tick();
+  var result=refill.Root!;var items=result.GetAllItems().Where(i=>i.StringTemplateId==medical).ToArray();
+  var retained=items.Single(i=>i.Id==original.Id);var address=retained.CurrentAddress!.TryCast<EFT.InventoryLogic.GridItemAddress>()!.LocationInGrid;
+  bool sourceUnchanged=ContainerInventoryRules.Revision(before.Json)==ContainerInventoryRules.Revision(CaptureItem(source).Json);
+  bool stateRetained=!retained.SpawnedInSession&&address.x==position.x&&address.y==position.y&&address.r==position.r;
+  bool nativePlacement=items.Length==2&&items.Single(i=>i.Id!=original.Id).SpawnedInSession;
+  bool independent=source.Id!=result.Id&&source.Pointer!=result.Pointer;
+  if(!sourceUnchanged||!stateRetained||!nativePlacement||!independent)throw new InvalidOperationException("Detached container generation contract failed.");
+  return new{sourceUnchanged,stateRetained,nativePlacement,independent,items=items.Length,added=refill.Added,missing=refill.Missing};
  }
 }

@@ -18,6 +18,15 @@ Check(AmmoTuningRules.Resolve(data, null) == data.Global, "non-character collisi
 Check(AmmoTuningRules.Resolve(data with { Player = new(false, 999) }, AmmoAudience.Player).Damage == 80, "paused audience falls back to global");
 Check(AmmoTuningRules.Resolve(data with { Global = new(false, 80), Player = new(Damage: 0) }, AmmoAudience.Player).Damage == 0, "zero damage is a real override");
 Check(AmmoTuningRules.Resolve(new(a, Ai: new(Damage: 1)), AmmoAudience.Player).HasValues == false, "AI-only rule cannot change a player");
+var nativePreview=AmmoTuningRules.Preview(new(a),null,true,50,30,.15f);
+Check(nativePreview==new AmmoPreview(50,30,.15f,false),"unmodified readout preserves native data without a warning marker");
+Check(new AmmoPreview(123.5f,45.25f,.125f,true).CompactStats=="伤 123.5 / 穿 45.25 / 跳弹 12.5% !","readout preserves fractional values and appends the modified-ammo marker");
+Check(!nativePreview.CompactStats.Contains('!')&&new AmmoPreview(0,-.25f,1e30f,true).CompactStats.Contains("1E+32% !"),"native ammo is unmarked and extreme ricochet formatting remains finite");
+Check(AmmoTuningRules.Preview(data,AmmoAudience.Player,true,50,30,.15f)==new AmmoPreview(125,40,.1f,true),"player readout uses the same resolved values as collision rules");
+Check(AmmoTuningRules.Preview(data,AmmoAudience.Ai,true,50,30,.15f)==new AmmoPreview(80,9,.9f,true),"AI readout remains independent and marked");
+Check(AmmoTuningRules.Preview(data,AmmoAudience.Player,false,50,30,.15f)==new AmmoPreview(125,30,.15f,true),"readout inherits native values when global rules are disabled");
+Check(AmmoTuningRules.Preview(data with{Global=new(false,999),Player=new(false,888)},AmmoAudience.Player,true,50,30,.15f)==nativePreview,"disabled scopes neither affect readout nor mark it modified");
+Check(AmmoTuningRules.Preview(new(a,Ai:new(Damage:0,Penetration:-.25f,Ricochet:1e30f)),AmmoAudience.Ai,false,50,30,.15f)==new AmmoPreview(0,-.25f,1e30f,true),"zero, fractional, negative and large finite configured values are not truncated or clamped for display");
 foreach (var invalid in new[] { new AmmoValues(Damage: float.NaN), new AmmoValues(Penetration: float.PositiveInfinity) })
     Reject(() => AmmoTuningRules.Validate([new(a, invalid)]), "invalid ammo value accepted");
 Reject(() => AmmoTuningRules.Validate([new("not-a-template")]), "invalid template accepted");
@@ -80,8 +89,10 @@ try
         Check(shot.Damage == 80 && shot.PenetrationPower == 40, "spawn applies global regardless of shooter");
         Hit(shot, player);
         Check(shot.Damage == 125 && shot.PenetrationPower == 40 && Near(shot.RicochetChance, .1f), "human victim chooses player values regardless of shooter");
+        Check(AmmoTuning.Preview(a,50,30,.15f,AmmoAudience.Player)==new AmmoPreview(shot.Damage,shot.PenetrationPower,shot.RicochetChance,true),"live player preview agrees with a fresh collision");
         Hit(shot, ai);
         Check(shot.Damage == 80 && shot.PenetrationPower == 9 && Near(shot.RicochetChance, .9f), "AI victim chooses independent values");
+        Check(AmmoTuning.Preview(a,50,30,.15f,AmmoAudience.Ai)==new AmmoPreview(shot.Damage,shot.PenetrationPower,shot.RicochetChance,true),"live AI preview agrees with a fresh collision");
         Hit(shot, null);
         Check(shot.Damage == 80 && shot.PenetrationPower == 40 && Near(shot.RicochetChance, .1f), "world hit restores global without carrying target overrides");
     }
@@ -165,4 +176,32 @@ Check(UiScaleRules.Resolve(2560, 1440, false, 150) == 1.5f, "manual percentage o
 Check(UiScaleRules.Resolve(1920, 1080, false, float.NaN) == 1, "invalid manual scale falls back safely");
 Check(UiScaleRules.Resolve(1280, 720, false, 250) <= 720f / 640, "small displays retain a usable logical viewport");
 Check(MenuSections.Pages("数据").Contains("子弹"), "ammo editor is reachable from Data");
-Console.WriteLine($"PASS {checks} per-bullet victim isolation, collision attenuation, SQLite profiles, catalog and high-resolution scale checks");
+var handlingWorld=new GameWorld();var handlingPlayer=new Player{IsYourPlayer=true};handlingWorld.MainPlayer=handlingPlayer;Singleton<GameWorld>.Instance=handlingWorld;
+MagazineHandling.Initialize(Plugin.Self);
+var loadProcess=new Player.PlayerInventoryController.LoadMagazineProcess{_inventoryController=handlingPlayer.InventoryController};
+var unloadProcess=new Player.PlayerInventoryController.UnloadMagazineProcess{_inventoryController=handlingPlayer.InventoryController};
+Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==0&&unloadProcess._loadOneAmmoSpeed==0,"owned magazine operations remove their per-round waits");
+Check(loadProcess._cooldown==0&&unloadProcess._cooldown==0,"instant operations remove the initial native cooldown as well as subsequent per-round waits");
+MagazineHandling.InstantLoad.Value=false;loadProcess._loadOneAmmoSpeed=2;unloadProcess._loadOneAmmoSpeed=3;loadProcess._cooldown=7;unloadProcess._cooldown=8;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==2&&unloadProcess._loadOneAmmoSpeed==0,"loading and unloading switches are independent");
+Check(loadProcess._cooldown==7&&unloadProcess._cooldown==0,"disabled instant loading retains its initial cooldown");
+MagazineHandling.InstantLoad.Value=true;MagazineHandling.InstantUnload.Value=false;loadProcess._loadOneAmmoSpeed=2;unloadProcess._loadOneAmmoSpeed=3;loadProcess._cooldown=7;unloadProcess._cooldown=8;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==0&&unloadProcess._loadOneAmmoSpeed==3,"unloading can retain native timing independently");
+Check(loadProcess._cooldown==0&&unloadProcess._cooldown==8,"disabled instant unloading retains its initial cooldown");
+MagazineHandling.InstantUnload.Value=true;
+var foreignInventory=new InventoryController();loadProcess._inventoryController=foreignInventory;unloadProcess._inventoryController=foreignInventory;loadProcess._loadOneAmmoSpeed=2;unloadProcess._loadOneAmmoSpeed=3;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==2&&unloadProcess._loadOneAmmoSpeed==3,"foreign inventory operations preserve their timing");
+loadProcess._inventoryController=handlingPlayer.InventoryController;unloadProcess._inventoryController=handlingPlayer.InventoryController;handlingPlayer.IsYourPlayer=false;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==2&&unloadProcess._loadOneAmmoSpeed==3,"observed players cannot acquire instant magazine timing");
+handlingPlayer.IsYourPlayer=true;handlingPlayer.HealthController.IsAlive=false;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==2&&unloadProcess._loadOneAmmoSpeed==3,"dead player operations preserve native timing");
+handlingWorld.MainPlayer=null;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==2&&unloadProcess._loadOneAmmoSpeed==3,"missing local player retains native behavior");
+handlingWorld.MainPlayer=handlingPlayer;handlingPlayer.HealthController.IsAlive=true;loadProcess._inventoryController=null;unloadProcess._inventoryController=null;Harmony.Starting(loadProcess);Harmony.Starting(unloadProcess);
+Check(loadProcess._loadOneAmmoSpeed==2&&unloadProcess._loadOneAmmoSpeed==3,"missing controllers retain native behavior");
+foreach(var mailId in new[]{"insurance.storage","quest.mail","quest.mailUnheard"})
+ Check(ServerEditRules.PermanentMail(mailId),"permanent action is available for "+mailId);
+Check(!ServerEditRules.PermanentMail("insurance.return")&&!ServerEditRules.PermanentMail("hideout.craft"),"unrelated negative defaults cannot be mislabeled permanent mail");
+Check(ServerEditRules.Number("-1",1,100000,true)==-1&&ServerEditRules.Number("-999",0,int.MaxValue,true)==-999,"mail controls accept negative integer permanence without clamping");
+Console.WriteLine($"PASS {checks} ammo readout, victim isolation, collision attenuation, magazine timing, permanent-mail controls, SQLite and scale checks");

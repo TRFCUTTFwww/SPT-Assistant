@@ -16,7 +16,8 @@ var decoded = MemoryDisassembly.Decode("48 89 D8 C3");
 Assert(decoded.Length == 2 && decoded[0].Contains("mov") && decoded[1].StartsWith("+0003") &&
     decoded[1].Contains("ret"), "x64 instruction boundaries");
 Assert(MemoryDisassembly.Decode("48").Length == 1, "truncated instruction consumes its bytes");
-foreach (string invalid in new[] { "", "9", "GG", new string('0', 514) })
+Assert(MemoryDisassembly.Decode(string.Concat(Enumerable.Repeat("90 ", 4097))).Length == 4097, "complete long disassembly input beyond former text and byte ceilings");
+foreach (string invalid in new[] { "", "9", "GG" })
     Assert(MemoryDisassembly.Decode(invalid).Length == 0, "invalid disassembly input");
 
 // Round-trip AVX encodings without executing instructions on the test CPU.
@@ -263,7 +264,7 @@ ulong largeCode = VirtualAlloc(0, (nuint)(5 * pageSize), reserveAndCommit, execu
 Assert(largeCode != 0, "allocate large context region");
 try
 {
-    const int limit = MemoryDisassembly.MaxContextInstructions;
+    const int limit = 600;
     byte[] longNop = [0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x0F, 0x1F, 0x84, 0, 0, 0, 0, 0];
     byte[] instructions = new byte[(limit * 2 + 1) * longNop.Length];
     for (int i = 0; i < instructions.Length; i += longNop.Length)
@@ -277,7 +278,7 @@ try
     ulong hit = start + (ulong)(limit * longNop.Length);
     var full = MemoryDisassembly.ReadInstructionContext(hit, limit, limit, out int anchor, out _);
     Assert(anchor == limit && full.Length == limit * 2 + 1 && full[anchor].Address == hit &&
-        full[^1].Address == hit + (ulong)(limit * longNop.Length), "maximum context keeps both sides across page boundaries");
+        full[^1].Address == hit + (ulong)(limit * longNop.Length), "context beyond former 512-instruction cap keeps both sides across page boundaries");
 }
 finally { Assert(VirtualFree(largeCode, 0, release), "free large context region"); }
 

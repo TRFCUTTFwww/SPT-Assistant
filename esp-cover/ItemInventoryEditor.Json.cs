@@ -21,7 +21,7 @@ internal static partial class ItemInventoryEditor {
  static string jsonBaseline="",jsonDraft="",jsonRevision="",measuredJson="",chipSource="",jsonSearch="";
  static readonly List<TreeChip> jsonChips=new();
  static Task<string>? reading;
- static JsonArray? submittedJson;
+ static bool savingJson;
  static Vector2 jsonScroll,chipScroll;
  static string selectedJsonPart="";
  static GUIStyle? jsonStyle;
@@ -95,10 +95,10 @@ internal static partial class ItemInventoryEditor {
    var candidate=InventoryItemJsonRules.ValidateTree(jsonBaseline,jsonDraft);
    if(current.IsInRaid){
     if(ChatFikaSession.Role!=0)throw new ArgumentException("FIKA 战局暂不支持右键编辑库存物品。");
-    ApplyJson(current,candidate,true);Close();FeatureToasts.Show("物品 JSON 已应用，随战局正常结算。");return;
+    ApplyJson(current,candidate);Close();FeatureToasts.Show("物品 JSON 已应用，随战局正常结算。");return;
    }
    var payload=JsonRequest(current,"inventoryItemTreeJsonSave");payload["preview"]=candidate.ToJsonString();payload["revision"]=jsonRevision;
-   saving=CharacterDataPanel.Call("/local/gear/data","characterData",payload);submittedJson=candidate;notice="正在保存物品…";
+   saving=CharacterDataPanel.Call("/local/gear/data","characterData",payload);savingJson=true;notice="正在保存物品…";
   }catch(Exception error){notice=error.Message;}
  }
  static void WriteUpd(Item item,JsonObject upd)=>ItemDeserializer.CreateItem(item,new UnparsedData{JToken=JToken.Parse(upd.ToJsonString())});
@@ -145,8 +145,14 @@ internal static partial class ItemInventoryEditor {
   return true;
  }
 
- static void ApplyJson(Target current,JsonArray candidate,bool _){
+ static void ApplyJson(Target current,JsonArray candidate){
   var liveArray=CaptureJson(current.Item);
+  if(!current.IsInRaid){
+   // TreeToFlatItems serializes the selected item as a detached root.
+   var liveRoot=InventoryItemJsonRules.FindRoot(liveArray);
+   var savedRoot=InventoryItemJsonRules.FindRoot(InventoryItemJsonRules.ParseTree(jsonBaseline));
+   foreach(string key in new[]{"parentId","slotId","location"})liveRoot[key]=savedRoot[key]?.DeepClone();
+  }
   if(CanApplyUpdInPlace(liveArray,candidate)){
    var req=InventoryItemJsonRules.Index(candidate);
    var items=new Dictionary<string,Item>{{current.Id,current.Item}};
@@ -154,48 +160,54 @@ internal static partial class ItemInventoryEditor {
    foreach(var pair in req){
     if(!items.TryGetValue(pair.Key,out var targetItem))continue;
     WriteUpd(targetItem,InventoryItemJsonRules.Update(pair.Value));
-    if(targetItem.Pointer!=current.Item.Pointer)ItemFirContext.Refresh(current.Owner,targetItem);
    }
-   ItemFirContext.Refresh(current.Owner,current.Item);
+   ItemFirContext.Refresh(current.Owner,items.Values);
    return;
   }
 
-  // Full live replacement: supports changing _tpl, adding/removing child attachments/ammo,
-  // deleting upd fields, or relocating within the container without relogging.
   var rootObj=InventoryItemJsonRules.FindRoot(candidate);
   string newRootId=rootObj["_id"]!.GetValue<string>();
   var rebuilt=BuildClientTree(candidate,newRootId);
+  var controller=ItemUiContext.Instance?._inventoryController??throw new ArgumentException("库存控制器尚未就绪。");
   var address=current.Item.CurrentAddress??throw new ArgumentException("无法读取原物品所在容器地址。");
-  if(address.TryCast<GridItemAddress>() is {} gridAddr){
-   var grid=gridAddr.Grid;
-   var loc=gridAddr.LocationInGrid;
-   if(rootObj["location"] is JsonObject customLoc){
-    int cx=customLoc["x"]?.GetValue<int>()??loc.x;
-    int cy=customLoc["y"]?.GetValue<int>()??loc.y;
-    bool vert=customLoc["r"] is JsonValue rv&&(rv.ToString() is "1" or "Vertical");
-    loc=new LocationInGrid(cx,cy,vert?ItemRotation.Vertical:ItemRotation.Horizontal);
-   }
-   if(!grid.RemoveWithoutRestrictions(current.Item).Succeeded)
-    throw new ArgumentException("无法从当前格位移除旧物品。");
-   if(!grid.AddItemWithoutRestrictions(rebuilt,loc).Succeeded){
-    grid.AddItemWithoutRestrictions(current.Item,gridAddr.LocationInGrid);
-    throw new ArgumentException("替换后的物品无法放入当前格位。");
-   }
-   GridCellItemCreator.RefreshGridViews(grid,current.Owner,rebuilt);
-   return;
+  var destination=JsonDestination(controller,address,rootObj);
+  var removed=ItemManipulator.RemoveWithoutRestrictions(current.Item,controller);
+  if(!removed.Succeeded)throw new ArgumentException("无法移除原物品："+removed.Error);
+  AddResult added;
+  try{
+   var result=ItemManipulator.AddWithoutRestrictions(rebuilt,destination,controller);
+   if(!result.Succeeded)throw new ArgumentException("无法放入编辑后的物品："+result.Error);
+   added=result.Value;
+  }catch{
+   removed.Value.RollBack();
+   throw;
   }
-  if(address.TryCast<SlotItemAddress>() is {} slotAddr){
-   var slot=slotAddr.Slot;
-   if(!slot.RemoveItemWithoutRestrictions().Succeeded)
-    throw new ArgumentException("无法从当前装备槽移除旧物品。");
-   if(!slot.AddWithoutRestrictions(rebuilt).Succeeded){
-    slot.AddWithoutRestrictions(current.Item);
-    throw new ArgumentException("替换后的物品无法装入当前槽位。");
-   }
-   ItemFirContext.Refresh(current.Owner,rebuilt);
-   return;
+  var owner=controller.Cast<IItemOwner>();
+  removed.Value.RaiseEvents(owner,CommandStatus.Begin);
+  removed.Value.RaiseEvents(owner,CommandStatus.Succeed);
+  added.RaiseEvents(owner,CommandStatus.Begin);
+  added.RaiseEvents(owner,CommandStatus.Succeed);
+  if(destination.TryCast<GridItemAddress>() is {} grid)
+   GridCellItemCreator.RefreshGridViews(grid.Grid,current.Owner,rebuilt);
+  else ItemFirContext.Refresh(current.Owner,rebuilt);
+ }
+
+ static ItemAddress JsonDestination(ItemController controller,ItemAddress address,JsonObject root){
+  var container=address.Container;
+  string? parentId=root["parentId"]?.GetValue<string>();
+  string? slotId=root["slotId"]?.GetValue<string>();
+  if(parentId!=null&&(container.ParentItem?.Id!=parentId||container.ID!=slotId)){
+   if(!controller.TryFindItem(parentId,out var parent)||parent==null||slotId==null)
+    throw new ArgumentException("找不到编辑后的目标容器。");
+   container=parent.TryCast<ContainerCollection>()?.GetContainer(slotId)??throw new ArgumentException("找不到编辑后的目标槽位。");
   }
-  throw new ArgumentException("当前物品容器类型暂不支持原位结构替换，请重登角色生效。");
+  if(container.TryCast<EFT.InventoryLogic.Grid>() is {} grid&&root["location"] is JsonObject loc){
+   var rotation=loc["r"]?.ToString() is "1" or "Vertical"?ItemRotation.Vertical:ItemRotation.Horizontal;
+   return grid.CreateItemAddress(new LocationInGrid(loc["x"]!.GetValue<int>(),loc["y"]!.GetValue<int>(),rotation));
+  }
+  if(container.Pointer==address.Container.Pointer)return address;
+  return container.TryCast<Slot>()?.CreateItemAddress()??container.TryCast<StackSlot>()?.CreateItemAddress()
+   ??throw new ArgumentException("编辑后的物品缺少有效的目标格位。");
  }
 
  static void JumpToText(string needle,int startOffset=0){
@@ -261,5 +273,5 @@ internal static partial class ItemInventoryEditor {
    }
   }finally{GUI.EndScrollView();}
  }
- static void ResetJson(){selectedJsonPart="";jsonBaseline=jsonDraft=jsonRevision=measuredJson=chipSource=jsonSearch="";jsonChips.Clear();reading=null;submittedJson=null;jsonStyle=null;jsonScroll=chipScroll=Vector2.zero;jsonSearchIndex=0;jumpCharIndex=-1;}
+ static void ResetJson(){selectedJsonPart="";jsonBaseline=jsonDraft=jsonRevision=measuredJson=chipSource=jsonSearch="";jsonChips.Clear();reading=null;savingJson=false;jsonStyle=null;jsonScroll=chipScroll=Vector2.zero;jsonSearchIndex=0;jumpCharIndex=-1;}
 }

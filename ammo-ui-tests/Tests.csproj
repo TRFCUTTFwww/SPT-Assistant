@@ -3,6 +3,8 @@
   <ItemGroup>
     <Compile Include="../esp-cover/AmmoTuningRules.cs" Link="AmmoTuningRules.cs" />
     <Compile Include="../esp-cover/AmmoTuning.cs" Link="AmmoTuning.cs" />
+    <Compile Include="../esp-cover/MagazineHandling.cs" Link="MagazineHandling.cs" />
+    <Compile Include="../esp-cover/ServerEditRules.cs" Link="ServerEditRules.cs" />
     <Compile Include="../esp-cover/UiScaleRules.cs" Link="UiScaleRules.cs" />
     <Compile Include="../esp-cover/PresetStorage.cs" Link="PresetStorage.cs" />
     <Compile Include="../esp-cover/MenuSections.cs" Link="MenuSections.cs" />

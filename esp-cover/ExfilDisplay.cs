@@ -6,21 +6,24 @@ using Comfort.Common;
 using CommonAssets.Scripts.Game;
 using EFT;
 using EFT.Interactive;
+using EFT.Interactive.SecretExfiltrations;
 using EFT.MovingPlatforms;
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using HarmonyLib;
 using UnityEngine;
+using NVector=System.Numerics.Vector3;
 namespace LocalSpt5Esp;
 internal enum ExfilPanelMode { Off, Hold, Always }
 internal enum ExfilMarkerMode { Off, Nearest, All }
 internal static partial class ExfilDisplay {
- static ConfigEntry<bool> Enabled=null!,ShowSpecial=null!,ShowLeverMarkers=null!,Force=null!,IgnoreRequirements=null!;
+ internal static ConfigEntry<bool> Enabled=null!,ShowSpecial=null!,ShowLeverMarkers=null!,Force=null!,IgnoreRequirements=null!;
  static ConfigEntry<ExfilPanelMode> PanelMode=null!;
  static ConfigEntry<ExfilMarkerMode> MarkerMode=null!;
  static ConfigEntry<KeyCode> ForceKey=null!,IgnoreKey=null!,PanelKey=null!;static ConfigEntry<BepInEx.Unity.IL2CPP.Configuration.KeyboardShortcut> nextPageKey=null!,previousPageKey=null!;
  static ConfigEntry<int> Lines=null!,PanelWidth=null!;
  static readonly List<Row> rows=new();
+ static readonly List<ControlRow> controlRows=new();
  static readonly Dictionary<IntPtr,Original> originals=new();
+ static readonly Dictionary<IntPtr,Original> retainedExits=new();
  static readonly Dictionary<IntPtr,(ExfiltrationPoint Point,EExfiltrationStatus Status)> conditionStatuses=new();
  static readonly Dictionary<IntPtr,(ExfiltrationPoint Point,int RaidId)> queuedCars=new();
  static readonly HashSet<IntPtr> seenPresent=new();
@@ -29,7 +32,7 @@ internal static partial class ExfilDisplay {
  static float nextScan,nextError;
  static float nextSwitchScan;
  static IntPtr worldPointer;
- static bool lastForce,lastIgnore,hooksReady,conditionsReady,loggedDuplicateScan;
+ static bool lastForce,lastIgnore,lastSoloCoop,hooksReady,conditionsReady,loggedDuplicateScan;
  static readonly HashSet<IntPtr> permissionOverrides=new();
  static string notice="";
  static bool layoutDirty=true;
@@ -41,13 +44,17 @@ internal static partial class ExfilDisplay {
  static List<PanelPages.Page> pages=new();
  static float headerHeight;
  static int transitRevision=-1,btrRevision=-1;
- sealed record Original(ExfiltrationPoint Point,Il2CppStringArray Entries,bool AddedScavId,string ProfileId);
+ sealed record Original(ExfiltrationPoint Point,bool AddedScavId,string ProfileId);
  internal sealed record NavigationExit(string Id,string Name,string State,bool Available,float Distance,Vector3 Position);
+ internal sealed record ControlRow(ExfiltrationPoint Point,string Name,string Kind,string State,bool Available,float Distance,Vector3 Position,bool Forced,bool SingleForced,bool Secret,bool SecretUnlocked,bool Money,bool Lever,bool Train,bool Coop,bool Entered,Switch[] Switches,ExfilFaction Faction);
+ internal static IReadOnlyList<ControlRow> ControlRows=>controlRows;
+ internal static void RequestImmediateScan(){nextScan=0;layoutDirty=true;}
  static NavigationExit RouteExit(Row row,Vector3 origin){var collider=row.Point._collider??row.Point.ExtendedCollider;var position=collider!=null?collider.ClosestPoint(origin):row.Position;return new(row.Point.Pointer.ToInt64().ToString(),row.Name,row.State,row.Available,Vector3.Distance(origin,position),position);}
  internal static IReadOnlyList<NavigationExit> NavigationRows {get{var origin=Singleton<GameWorld>.Instance?.MainPlayer?.Position??Vector3.zero;return rows.Select(r=>RouteExit(r,origin)).ToArray();}}
  internal static bool TryNavigationExit(string id,out NavigationExit? exit){exit=null;var row=rows.FirstOrDefault(r=>r.Point.Pointer.ToInt64().ToString()==id);var player=Singleton<GameWorld>.Instance?.MainPlayer;if(row==null||player==null)return false;exit=RouteExit(row,player.Position);return true;}
  sealed record Row(ExfiltrationPoint Point,string Name,string Kind,string State,bool Available,float Distance,Vector3 Position,bool Forced,bool InPanel,string TrainMarker,ExfilFaction Faction);
  sealed record LeverMarker(Switch Switch,string ExitName,Vector3 Position,float Distance,bool Open);
+ static NVector N(Vector3 v)=>new(v.x,v.y,v.z);
  internal static void DrawQuickActions(Rect rect){float width=(rect.width-16)/3;
   if(InterfaceMenu.Button(new Rect(rect.x,rect.y,width,40),"显示全部撤离点",Enabled.Value&&MarkerMode.Value==ExfilMarkerMode.All)){Enabled.Value=true;MarkerMode.Value=ExfilMarkerMode.All;}
   if(InterfaceMenu.Button(new Rect(rect.x+width+8,rect.y,width,40),"标记最近可用撤离点",Enabled.Value&&MarkerMode.Value==ExfilMarkerMode.Nearest)){Enabled.Value=true;MarkerMode.Value=ExfilMarkerMode.Nearest;}
@@ -66,13 +73,16 @@ internal static partial class ExfilDisplay {
   ForceKey=CnConfig.Bind(p.Config,"14. Exfiltration","Force toggle key",KeyCode.F10);
   IgnoreRequirements=CnConfig.Bind(p.Config,"14. Exfiltration","Ignore exit requirements",false);
   IgnoreKey=CnConfig.Bind(p.Config,"14. Exfiltration","Ignore requirements toggle key",KeyCode.I);
+  ExfilControl.Initialize();
+  ExfilDepartureAlert.Initialize();
   try{
    foreach(var type in new[]{typeof(ExfiltrationPoint),typeof(ScavExfiltrationPoint),typeof(SharedExfiltrationPoint)}){
-    var method=type.GetMethods().Single(m=>m.DeclaringType==type&&m.Name=="InfiltrationMatch");p.Patches.Patch(method,postfix:new HarmonyMethod(typeof(ExfilDisplay),nameof(MatchOverride)));
+    var method=type.GetMethods().Single(m=>m.DeclaringType==type&&m.Name=="InfiltrationMatch");p.Patches.Patch(method,prefix:new HarmonyMethod(typeof(ExfilDisplay),nameof(BeforeInfiltrationMatch)));
    }
    // Leave game-owned EligiblePoints(Profile/string) unpatched: its reverse-P/Invoke
    // trampoline has crashed at raid start on 48982. Force permissions are
-   // expressed through EligibleEntryPoints/EligibleIds and InfiltrationMatch.
+   // granted by the local InfiltrationMatch prefix and owned HUD rows. Never
+   // replace EligibleEntryPoints, which SessionRun reads through native LINQ.
    hooksReady=true;p.Log.LogInfo("Exfiltration permissions ready: same-faction unassigned-exit hooks");
   }catch(Exception e){hooksReady=false;p.Log.LogError("Exfiltration permission hooks unavailable: "+e);}
   try{
@@ -81,12 +91,14 @@ internal static partial class ExfilDisplay {
   }catch(Exception e){conditionsReady=false;p.Log.LogError("Exit requirement hooks unavailable: "+e);}
  }
  internal static void Keys(){if(Hotkeys.Pressed(ForceKey.Value)){Force.Value=!Force.Value;nextScan=0;}if(Hotkeys.Pressed(IgnoreKey.Value)){IgnoreRequirements.Value=!IgnoreRequirements.Value;nextScan=0;}}
- internal static void Reset(){RestoreConditions();ResetNativeExfilTimers();activations.Clear();rows.Clear();leverMarkers.Clear();linkedSwitches.Clear();originals.Clear();seenPresent.Clear();permissionOverrides.Clear();nextScan=nextSwitchScan=0;worldPointer=IntPtr.Zero;notice="";lastForce=lastIgnore=false;layoutDirty=true;pageIndex=0;}
+ internal static void Reset(){ExfilControl.Reset();ExfilDepartureAlert.Reset();RestoreConditions();retainedExits.Clear();foreach(var original in originals.Values){try{var point=original.Point;if(point!=null&&original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}}catch{}}RestoreActivations();ForceClearNativeExfilTimers();activations.Clear();rows.Clear();controlRows.Clear();leverMarkers.Clear();linkedSwitches.Clear();originals.Clear();seenPresent.Clear();permissionOverrides.Clear();nextScan=nextSwitchScan=0;worldPointer=IntPtr.Zero;notice="";lastForce=lastIgnore=lastSoloCoop=false;layoutDirty=true;pageIndex=0;}
  static bool ConditionsActive=>conditionsReady&&IgnoreRequirements.Value;
 
- static bool CanBypass(ExfiltrationPoint point)=>ExfilRequirementRules.CanBypass(point.Status.ToString(),point.TryCast<EFT.Interactive.SecretExfiltrations.SecretExfiltrationPoint>()!=null,Lever(point),Train(point));
- static void MatchOverride(ExfiltrationPoint __instance,Player __0,ref bool __result){
-  if(hooksReady&&Force.Value&&__0!=null&&__0.IsYourPlayer&&permissionOverrides.Contains(__instance.Pointer))__result=true;
+ static bool CanBypass(ExfiltrationPoint point)=>ExfilRequirementRules.CanBypass(point.Status.ToString(),point.TryCast<SecretExfiltrationPoint>()!=null,Lever(point),Train(point),Coop(point),ExfilControl.SoloCoopActive);
+ static bool BeforeInfiltrationMatch(ExfiltrationPoint __instance,Player __0,ref bool __result){
+  bool overrideActive=Force.Value||ExfilControl.IsSingleForced(__instance.Pointer)||retainedExits.ContainsKey(__instance.Pointer);
+  if(!hooksReady||!overrideActive||__0==null||!__0.IsYourPlayer||!permissionOverrides.Contains(__instance.Pointer)||Singleton<GameWorld>.Instance?.MainPlayer?.Pointer!=__0.Pointer)return true;
+  __result=true;return false;
  }
  // Snapshot reads must not invoke the native Profile overload: a 48982 crash
  // reached il2cpp_runtime_invoke from CornerGameSnapshot.ReadExits. Enumerate the
@@ -94,11 +106,15 @@ internal static partial class ExfilDisplay {
  internal static ExfiltrationPoint[] EligibleForPlayer(ExfiltrationController controller,Player player){
   var list=new List<ExfiltrationPoint>();
   bool scav=player.Profile?.Side==EPlayerSide.Savage;
+  string entry=(player.Profile?.Info?.EntryPoint??"").ToLowerInvariant();
   if(scav){
    var points=controller.ScavExfiltrationPoints;
-   if(points!=null)foreach(var point in points)if(point!=null&&point.EligibleIds?.Contains(player.ProfileId)==true)list.Add(point);
+   if(points!=null)foreach(var point in points){
+    if(point==null)continue;
+    if(point.EligibleIds?.Contains(player.ProfileId)==true){list.Add(point);continue;}
+    if(point.TryCast<SharedExfiltrationPoint>()!=null&&(point.Settings?.Chance??0)>0&&point.Status!=EExfiltrationStatus.NotPresent)list.Add(point);
+   }
   }else{
-   string entry=(player.Profile?.Info?.EntryPoint??"").ToLowerInvariant();
    var points=controller.ExfiltrationPoints;
    if(entry.Length>0&&points!=null)foreach(var point in points)
     if(point!=null&&ExfilPolicy.EntryAssigned(point.EligibleEntryPoints,entry,point.Settings?.Chance??0))list.Add(point);
@@ -107,22 +123,25 @@ internal static partial class ExfilDisplay {
   if(player.IsYourPlayer)MergeEligible(ref result);
   return result;
  }
- internal static ExfiltrationPoint[] SecretEligible(ExfiltrationController controller){
+ internal static ExfiltrationPoint[] SecretEligible(ExfiltrationController controller,Player? player=null){
   var points=controller.SecretExfiltrationPoints;
-  return points==null?Array.Empty<ExfiltrationPoint>():points.Where(point=>point!=null&&point.EligibleForPmc).Cast<ExfiltrationPoint>().ToArray();
+  if(points==null)return Array.Empty<ExfiltrationPoint>();
+  bool scav=(player??Singleton<GameWorld>.Instance?.MainPlayer)?.Profile?.Side==EPlayerSide.Savage;
+  return points.Where(point=>point!=null&&(ExfilPolicy.SecretAssigned(scav,point.EligibleForPmc,point.EligibleForScav)||ExfilControl.IsSecretUnlocked(point))).Cast<ExfiltrationPoint>().ToArray();
  }
  static void MergeEligible(ref ExfiltrationPoint[] result){
-  if(!hooksReady||!Force.Value)return;
+  if(!hooksReady||(!Force.Value&&!ExfilControl.HasSingleForced))return;
   var list=new List<ExfiltrationPoint>();var seen=new HashSet<IntPtr>();
   if(result!=null)foreach(var p in result)if(p!=null&&seen.Add(p.Pointer))list.Add(p);
-  foreach(var original in originals.Values)if(original.Point!=null&&permissionOverrides.Contains(original.Point.Pointer)&&seen.Add(original.Point.Pointer))list.Add(original.Point);
+  foreach(var original in originals.Values)if(original.Point!=null&&permissionOverrides.Contains(original.Point.Pointer)&&(Force.Value||ExfilControl.IsSingleForced(original.Point.Pointer))&&seen.Add(original.Point.Pointer))list.Add(original.Point);
   result=list.ToArray();
  }
- static bool Money(ExfiltrationPoint point){
+ internal static bool Money(ExfiltrationPoint point){
   var requirement=point.TransferItemRequirement;if(requirement==null)return false;
-  return requirement.Id=="5449016a4bdc2d6f028b456f"||requirement.Id=="5696686a4bdc2da3298b456a"||requirement.Id=="569668774bdc2da2298b4568";
+  return FreeVehicleExit.IsCurrencyId(requirement.Id);
  }
- static bool Train(ExfiltrationPoint point){var reqs=point.Requirements;if(reqs!=null)foreach(var r in reqs)if(r!=null&&r.Requirement==ERequirementState.Train)return true;return false;}
+ internal static bool Train(ExfiltrationPoint point){var reqs=point.Requirements;if(reqs!=null)foreach(var r in reqs)if(r!=null&&r.Requirement==ERequirementState.Train)return true;return false;}
+ internal static bool Coop(ExfiltrationPoint point){var reqs=point.Requirements;if(reqs!=null)foreach(var r in reqs)if(r!=null&&r.Requirement==ERequirementState.ScavCooperation)return true;return false;}
  static (string Panel,string Marker) TrainSchedule(ExfiltrationPoint point){
   try{
    TrainRequirement? requirement=null;
@@ -145,21 +164,53 @@ internal static partial class ExfilDisplay {
    return($"到站倒计时 {Clock(untilArrival)} · 发车倒计时 {Clock(untilDeparture)}",$"到站 {Clock(untilArrival)} / 发车 {Clock(untilDeparture)}");
   }catch{return("列车时间未同步","时间未同步");}
  }
- static string Clock(double seconds){var left=TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0,seconds)));return $"{(int)left.TotalMinutes:00}:{left.Seconds:00}";}
- static bool Lever(ExfiltrationPoint point){
+ internal static string Clock(double seconds){var left=TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0,seconds)));return $"{(int)left.TotalMinutes:00}:{left.Seconds:00}";}
+ internal static bool Lever(ExfiltrationPoint point){
   if(point.Switch!=null)return true;
   var reqs=point.Requirements;if(reqs!=null)foreach(var r in reqs)if(r!=null&&(r.Requirement==ERequirementState.WorldEvent||r.Requirement==ERequirementState.Reference))return true;
   return false;
  }
- static void Restore(){
-  foreach(var original in originals.Values){
+ static void FlushRetainedExits(){
+  if(retainedExits.Count==0)return;
+  foreach(var pair in retainedExits.ToArray()){
+   var original=pair.Value;var point=original.Point;
+   if(point!=null&&EnteredLocally(point))continue;
+   retainedExits.Remove(pair.Key);
+   if(Force.Value||ExfilControl.IsSingleForced(pair.Key))continue;
    try{
-    var point=original.Point;if(point==null)continue;
-    point.EligibleEntryPoints=original.Entries;
-    if(original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}
+    if(point!=null&&original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}
    }catch(Exception e){Warn(e);}
+   RestoreActivationFor(pair.Key);
+   permissionOverrides.Remove(pair.Key);
   }
-  RestoreActivations();ResetNativeExfilTimers();originals.Clear();permissionOverrides.Clear();
+ }
+ internal static void ReleaseSingleForced(IntPtr pointer){
+  if(Force.Value||!originals.TryGetValue(pointer,out var original))return;
+  originals.Remove(pointer);
+  var point=original.Point;
+  if(point!=null&&EnteredLocally(point)){retainedExits[pointer]=original;return;}
+  try{
+   if(point!=null&&original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}
+  }catch(Exception e){Warn(e);}
+  RestoreActivationFor(pointer);
+  permissionOverrides.Remove(pointer);
+  nextScan=0;
+ }
+ static void Restore(){
+  foreach(var original in originals.Values.ToArray()){
+   var point=original.Point;
+   if(point!=null&&ExfilControl.IsSingleForced(point.Pointer))continue;
+   if(point!=null)originals.Remove(point.Pointer);
+   if(point!=null&&EnteredLocally(point)){retainedExits[point.Pointer]=original;continue;}
+   try{
+    if(point!=null&&original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}
+   }catch(Exception e){Warn(e);}
+   if(point!=null)permissionOverrides.Remove(point.Pointer);
+  }
+  if(!ExfilControl.HasSingleForced){
+   foreach(var key in originals.Keys.ToArray())originals.Remove(key);
+  }
+  RestoreActivations();ResetNativeExfilTimers();
  }
  static void RestoreConditions(){
   foreach(var entry in queuedCars.Values){
@@ -171,47 +222,87 @@ internal static partial class ExfilDisplay {
   }
   conditionStatuses.Clear();
  }
- internal static void Shutdown(){RestoreConditions();Restore();Reset();}
+ internal static void Shutdown(){ExfilControl.Reset();ExfilDepartureAlert.Shutdown();RestoreConditions();retainedExits.Clear();Restore();Reset();}
+ internal static bool InsideExitTrigger(ExfiltrationPoint point,Player player){
+  var collider=point._collider??point.ExtendedCollider;
+  if(collider==null||!collider.enabled||!collider.gameObject.activeInHierarchy)return false;
+  var probe=player.Position+Vector3.up*.6f;
+  if(collider.TryCast<BoxCollider>() is {} box){
+   var local=box.transform.InverseTransformPoint(probe)-box.center;
+   var half=box.size*.5f;
+   return Math.Abs(local.x)<=half.x&&Math.Abs(local.y)<=half.y&&Math.Abs(local.z)<=half.z;
+  }
+  return (collider.ClosestPoint(probe)-probe).sqrMagnitude<=.0025f;
+ }
+ internal static void TryEnterIfInside(ExfiltrationPoint point,Player player,bool banned){
+  if(banned||point==null||EnteredLocally(point)||player._btrState==EPlayerBtrState.Inside||!InsideExitTrigger(point,player))return;
+  if(!point.InfiltrationMatch(player))return;
+  point.Entered?.Add(player);
+  point.Proceed(player,false);
+ }
  static void UnlockPoint(ExfiltrationPoint point,Player player,bool assigned){
-  if(!hooksReady||!Force.Value||point.TryCast<EFT.Interactive.SecretExfiltrations.SecretExfiltrationPoint>()!=null)return;
-  var scav=point.TryCast<ScavExfiltrationPoint>();bool playerScav=player.Profile?.Side==EPlayerSide.Savage;
-  var settings=point.Settings;if(settings==null||!ExfilPolicy.CanForce(playerScav,scav!=null,settings.Chance,false,Money(point),Train(point)))return;
+  bool manualForce=ExfilControl.IsSingleForced(point.Pointer);
+  if(!hooksReady||(!Force.Value&&!manualForce)||point.TryCast<SecretExfiltrationPoint>()!=null)return;
+  var scav=point.TryCast<ScavExfiltrationPoint>();var shared=point.TryCast<SharedExfiltrationPoint>();
+  bool playerScav=player.Profile?.Side==EPlayerSide.Savage;
+  var settings=point.Settings;if(settings==null)return;
+  if(string.IsNullOrWhiteSpace(settings.Name))settings.Name=ExfilPolicy.EnsureExitName(settings.Name,point.name,$"exit_{point.Pointer.ToInt64():x}");
+  if(!ExfilPolicy.CanForceExit(playerScav,scav!=null,shared!=null,Coop(point)&&!manualForce&&!ExfilControl.SoloCoopActive,settings.Chance,false,Money(point)&&!manualForce,Train(point)&&!manualForce))return;
   bool reactivate=ExfilPolicy.CanReactivate(point.Status.ToString(),settings.MinTime,settings.MaxTime,Lever(point));
-  if(point.Status==EExfiltrationStatus.NotPresent&&!reactivate)return;
-  if(assigned&&point.Status!=EExfiltrationStatus.NotPresent)return;
+  if(point.Status==EExfiltrationStatus.NotPresent&&!reactivate&&!manualForce)return;
+  if(assigned&&point.Status!=EExfiltrationStatus.NotPresent&&!manualForce)return;
+  retainedExits.Remove(point.Pointer);
   if(originals.ContainsKey(point.Pointer))return;
-  var entries=point.EligibleEntryPoints;string entry=player.Profile?.Info?.EntryPoint??"";
-  bool addScav=scav!=null&&scav.EligibleIds!=null&&!scav.EligibleIds.Contains(player.ProfileId);
-  originals[point.Pointer]=new(point,entries,addScav,player.ProfileId);permissionOverrides.Add(point.Pointer);
+  bool addScav=playerScav&&scav!=null&&shared==null&&scav.EligibleIds!=null&&!scav.EligibleIds.Contains(player.ProfileId);
+  originals[point.Pointer]=new(point,addScav,player.ProfileId);permissionOverrides.Add(point.Pointer);
   if(addScav){RememberActivation(point);try{ExfiltrationController.Instance.AssignScavIdToPoint(scav!,player.ProfileId);}finally{FinishActivation(point);}}
-  // Native EligiblePoints(Profile) lowercases EntryPoint before filtering.
-  point.EligibleEntryPoints=new Il2CppStringArray(ExfilPolicy.ExpandedEntries(entries,entry,player.Infiltration));
   if(reactivate){
    RememberActivation(point);try{point.SetInitialStatus();}finally{FinishActivation(point);}
    Plugin.Self.Log.LogInfo("Forced exit activated through native initial status: "+settings.Name+" / "+point.Status);
+  }
+ }
+ static Switch[] SwitchesFor(ExfiltrationPoint point){
+  var result=new List<Switch>();var seen=new HashSet<IntPtr>();
+  void Collect(Switch? sw){
+   int guard=0;
+   while(sw!=null&&guard++<8){
+    if(seen.Add(sw.Pointer))result.Add(sw);
+    sw=sw.PreviousSwitch;
+   }
+  }
+  Collect(point.Switch);
+  var chained=point._switches;if(chained!=null)foreach(var linked in chained)Collect(linked);
+  if(linkedSwitches.TryGetValue(point.Pointer,out var associated))foreach(var candidate in associated)Collect(candidate);
+  return result.ToArray();
+ }
+ static void RefreshLinkedSwitches(bool force=false){
+  if(!force&&Time.unscaledTime<nextSwitchScan)return;
+  var scenes=LocationScene.LoadedScenes;if(scenes==null)return;
+  nextSwitchScan=Time.unscaledTime+20f;linkedSwitches.Clear();
+  var seen=new HashSet<IntPtr>();
+  foreach(var scene in scenes){
+   var objects=scene?.WorldInteractiveObjects;if(objects==null)continue;
+   foreach(var value in objects){
+    try{
+     var candidate=value?.TryCast<Switch>();
+     if(candidate==null||!candidate.gameObject.activeInHierarchy||!seen.Add(candidate.Pointer))continue;
+     var point=candidate.ExfiltrationPoint;if(point==null)continue;
+     if(!linkedSwitches.TryGetValue(point.Pointer,out var list))linkedSwitches[point.Pointer]=list=new List<Switch>();
+     list.Add(candidate);
+    }catch(Exception error){Warn(error);}
+   }
   }
  }
  static void BuildLeverMarkers(Player player){
   leverMarkers.Clear();
   if(!ShowLeverMarkers.Value)return;
   try{
-   if(Time.unscaledTime>=nextSwitchScan){
-    nextSwitchScan=Time.unscaledTime+20f;linkedSwitches.Clear();
-    foreach(var candidate in UnityEngine.Object.FindObjectsByType<Switch>(FindObjectsSortMode.None)){
-     try{
-      var point=candidate?.ExfiltrationPoint;if(point==null)continue;
-      if(!linkedSwitches.TryGetValue(point.Pointer,out var list))linkedSwitches[point.Pointer]=list=new List<Switch>();
-      list.Add(candidate!);
-     }catch(Exception error){Warn(error);}
-    }
-   }
+   RefreshLinkedSwitches();
    var seen=new HashSet<IntPtr>();
    foreach(var row in rows){
     try{
      var point=row.Point;if(point==null||!Lever(point))continue;
-     Add(point.Switch,row.Name,player,seen);
-     var chained=point._switches;if(chained!=null)foreach(var linked in chained)Add(linked,row.Name,player,seen);
-     if(linkedSwitches.TryGetValue(point.Pointer,out var associated))foreach(var candidate in associated)Add(candidate,row.Name,player,seen);
+     foreach(var sw in SwitchesFor(point))Add(sw,row.Name,player,seen);
     }catch(Exception error){Warn(error);}
    }
   }catch(Exception error){Warn(error);}
@@ -224,18 +315,47 @@ internal static partial class ExfilDisplay {
    leverMarkers.Add(new(lever,exitName,position,Vector3.Distance(player.Position,position),lever.DoorState==EDoorState.Open));
   }catch(Exception error){Warn(error);}
  }
+ static List<Row> DeduplicateLogicalRows(List<Row> source){
+  var clusters=new List<List<Row>>();
+  foreach(var item in source){
+   List<Row>? match=null;
+   for(int i=0;i<clusters.Count;i++){
+    var head=clusters[i][0];
+    if(ExfilPolicy.SameLogicalTrigger(head.Name,N(head.Position),item.Name,N(item.Position))){match=clusters[i];break;}
+   }
+   if(match!=null)match.Add(item);
+   else clusters.Add(new List<Row>{item});
+  }
+  var result=new List<Row>(clusters.Count);
+  foreach(var group in clusters){
+   var best=group.OrderBy(r=>r.Available?0:1).ThenBy(r=>r.Distance).ThenBy(r=>r.Point.Pointer.ToInt64()).First();
+   result.Add(best with {Faction=ExfilPolicy.MergeFactions(group.Select(r=>r.Faction))});
+  }
+  return result;
+ }
  internal static void Tick(GameWorld? world,Player? player){
   if(world==null||player==null){if(worldPointer!=IntPtr.Zero)Reset();return;}
   if(worldPointer!=world.Pointer){Reset();worldPointer=world.Pointer;}
-  if(Time.unscaledTime<nextScan&&lastForce==Force.Value&&lastIgnore==IgnoreRequirements.Value)return;nextScan=Time.unscaledTime+1f;
+  // Started is set after SessionRun has queried eligibility, built the native
+  // HUD and registered the extraction scenario for all map exits.
+  var game=Singleton<AbstractGame>.Instance;
+  if(game?.Status!=GameStatus.Started||game.GameTimer?.StartDateTime.HasValue!=true)return;
+  ExfilDepartureAlert.Tick(world,player);
+  FlushRetainedExits();
+  bool soloCoop=ExfilControl.SoloCoopActive;
+  if(Time.unscaledTime<nextScan&&lastForce==Force.Value&&lastIgnore==IgnoreRequirements.Value&&lastSoloCoop==soloCoop)return;nextScan=Time.unscaledTime+1f;
   try{
    if((lastForce!=Force.Value)&&originals.Count>0)Restore();lastForce=Force.Value;
-   if(lastIgnore&&!IgnoreRequirements.Value)RestoreConditions();lastIgnore=IgnoreRequirements.Value;
-   rows.Clear();leverMarkers.Clear();layoutDirty=true;if(!Enabled.Value&&!Force.Value&&!IgnoreRequirements.Value&&!GroundNavigation.WantsExitData&&!TeleportControl.WantsExitData)return;
+   if((lastIgnore&&!IgnoreRequirements.Value)||(lastSoloCoop&&!soloCoop))RestoreConditions();
+   lastIgnore=IgnoreRequirements.Value;lastSoloCoop=soloCoop;
+   rows.Clear();controlRows.Clear();leverMarkers.Clear();layoutDirty=true;
+   bool wantsControl=InterfaceMenu.Open||ExfilControl.HasActiveOverrides||retainedExits.Count>0;
+   if(!Enabled.Value&&!Force.Value&&!IgnoreRequirements.Value&&!soloCoop&&!wantsControl&&!GroundNavigation.WantsExitData&&!TeleportControl.WantsExitData)return;
    var controller=ExfiltrationController.Instance;if(controller==null){notice="撤离点正在加载";return;}
+   RefreshLinkedSwitches();
    var assigned=new HashSet<IntPtr>();var eligible=EligibleForPlayer(controller,player);
    if(eligible!=null)foreach(var point in eligible)if(point!=null)assigned.Add(point.Pointer);
-   var secretEligible=SecretEligible(controller);
+   var secretEligible=SecretEligible(controller,player);
    if(secretEligible!=null)foreach(var point in secretEligible)if(point!=null)assigned.Add(point.Pointer);
    var points=new Dictionary<IntPtr,ExfiltrationPoint>();
    var normal=controller.ExfiltrationPoints;if(normal!=null)foreach(var point in normal)if(point!=null)points[point.Pointer]=point;
@@ -244,16 +364,24 @@ internal static partial class ExfilDisplay {
    if(eligible!=null)foreach(var point in eligible)if(point!=null)points[point.Pointer]=point;
    if(secretEligible!=null)foreach(var point in secretEligible)if(point!=null)points[point.Pointer]=point;
    bool banned=controller.BannedPlayers!=null&&controller.BannedPlayers.Contains(player.RaidId);notice="";
+   ExfilControl.ApplyFastExfilTimes(points.Values);
    foreach(var point in points.Values){
     try{
      if(!ExfilPolicy.ShouldDisplay(point.Settings?.Chance??0,point.Status.ToString()))continue;
      bool isAssigned=assigned.Contains(point.Pointer);
-     if(Force.Value)UnlockPoint(point,player,isAssigned);
-     bool forced=originals.ContainsKey(point.Pointer);
-     if(forced)isAssigned=point.InfiltrationMatch(player);
-     string key=point.Settings?.Name??point.name;
+     bool singleForced=ExfilControl.IsSingleForced(point.Pointer);
+     if(Force.Value||singleForced)UnlockPoint(point,player,isAssigned);
+     bool forced=originals.ContainsKey(point.Pointer)||retainedExits.ContainsKey(point.Pointer);
+     bool secretUnlocked=ExfilControl.IsSecretUnlocked(point);
+     if(forced||secretUnlocked){
+      isAssigned=point.InfiltrationMatch(player);
+      if(isAssigned)TryEnterIfInside(point,player,banned);
+     }
+     string key=ExfilPolicy.EnsureExitName(point.Settings?.Name,point.name,$"exit_{point.Pointer.ToInt64():x}");
+     if(point.Settings!=null&&string.IsNullOrWhiteSpace(point.Settings.Name))point.Settings.Name=key;
      string name=LocalizationExtensions.Localized(key,EStringCase.None);if(string.IsNullOrWhiteSpace(name))name=key;
-     bool car=Money(point),lever=Lever(point),train=Train(point),secret=point.TryCast<EFT.Interactive.SecretExfiltrations.SecretExfiltrationPoint>()!=null;string kind=secret?"暗号":train?"列车":ExfilPolicy.Kind(name+" "+key,car,lever);
+     bool car=Money(point),lever=Lever(point),train=Train(point),coop=Coop(point),secret=point.TryCast<SecretExfiltrationPoint>()!=null;
+     string kind=secret?"暗号":train?"列车":ExfilPolicy.Kind(name+" "+key,car,lever,coop);
      bool inPanel=secret||train||ShowSpecial.Value||isAssigned||kind=="普通";
      bool bypass=LocalBypass(point,player.ProfileId);
      RefreshEnteredRequirements(point,player,bypass,car);
@@ -272,34 +400,38 @@ internal static partial class ExfilDisplay {
      if(unmet.Count>0&&!bypass)text+=" · "+string.Join(" / ",unmet.Take(2));
      if(car&&point.Status!=EExfiltrationStatus.NotPresent&&!met&&!ConditionsActive){
       var payment=point.TransferItemRequirement;int amount;
-      if(payment!=null)text+=payment.CanTransferItems(player,out amount)?" · 可付款":" · 未付款／资金不足";
+      if(payment!=null)text+=FreeVehicleExit.EnabledOverride?" · 免费乘车":(payment.CanTransferItems(player,out amount)?" · 可付款":" · 未付款／资金不足");
      }
      string trainMarker="";
      if(train){var schedule=TrainSchedule(point);text+=" · "+schedule.Panel;trainMarker=schedule.Marker;}
-     if(forced)text+=" · 强制";
-     if(bypass&&isAssigned)text+=" · 免条件";
+     if(forced)text+=singleForced&&!Force.Value?" · 单独激活":" · 强制";
+     if(secretUnlocked)text+=" · 已破译";
+     if(bypass&&isAssigned)text+=coop&&ExfilControl.SoloCoopActive&&!IgnoreRequirements.Value?" · 单人合作":" · 免条件";
      if(!isAssigned)text+=" · 未分配";
      var position=point.ExtendedCollider!=null?point.ExtendedCollider.bounds.center:point.transform.position;
+     float dist=Vector3.Distance(player.Position,position);
      var faction=ExfilPolicy.Faction(point.TryCast<ScavExfiltrationPoint>()!=null,point.TryCast<SharedExfiltrationPoint>()!=null);
-     var secretPoint=point.TryCast<EFT.Interactive.SecretExfiltrations.SecretExfiltrationPoint>();
+     var secretPoint=point.TryCast<SecretExfiltrationPoint>();
      if(secretPoint!=null)faction=(secretPoint.EligibleForPmc?ExfilFaction.Pmc:ExfilFaction.Unknown)|(secretPoint.EligibleForScav?ExfilFaction.Scav:ExfilFaction.Unknown);
-     rows.Add(new(point,name,kind,text,state.Available,Vector3.Distance(player.Position,position),position,forced,inPanel,trainMarker,faction));
+     rows.Add(new(point,name,kind,text,state.Available,dist,position,forced,inPanel,trainMarker,faction));
+     controlRows.Add(new(point,name,kind,text,state.Available,dist,position,forced,singleForced,secret,secretUnlocked,car,lever,train,coop,EnteredLocally(point),SwitchesFor(point),faction));
     }catch(Exception e){Warn(e);}
    }
-   // Several trigger objects can represent the same logical exit. Native pointers
-   // only deduplicate the same object, not these separate triggers.
-   var uniqueRows=rows.GroupBy(r=>r.Name.Trim(),StringComparer.OrdinalIgnoreCase)
-    .Select(group=>group.OrderBy(r=>r.Available?0:1).ThenBy(r=>r.Distance).ThenBy(r=>r.Point.Pointer.ToInt64()).First() with {Faction=ExfilPolicy.MergeFactions(group.Select(r=>r.Faction))}).ToList();
+   // Merge co-located trigger volumes that represent the same logical exit, while
+   // keeping genuinely distant triggers (> 45m) separate even if they share a name.
+   var uniqueRows=DeduplicateLogicalRows(rows);
    if(uniqueRows.Count<rows.Count&&!loggedDuplicateScan){loggedDuplicateScan=true;Plugin.Self.Log.LogInfo($"Exfil display merged duplicate triggers: {rows.Count} -> {uniqueRows.Count}");}
    SyncNativeExfilTimers(player);
    rows.Clear();rows.AddRange(uniqueRows);
    rows.Sort((a,b)=>a.Distance.CompareTo(b.Distance));
+   controlRows.Sort((a,b)=>(a.Available?0:1).CompareTo(b.Available?0:1)!=0?(a.Available?0:1).CompareTo(b.Available?0:1):a.Distance.CompareTo(b.Distance));
    BuildLeverMarkers(player);
 
   }catch(Exception e){notice="撤离状态读取失败";Warn(e);}
  }
  internal static void Draw(Camera camera,Player player,GUIStyle style){
   if(Enabled.Value)DrawMarkers(camera,style);
+  ExfilDepartureAlert.DrawHud(style);
   if(!InterfaceMenu.Editing&&(PanelMode.Value==ExfilPanelMode.Off||PanelMode.Value==ExfilPanelMode.Hold&&!PanelKeyHeld()))return;
   bool transit=TransitDisplay.Enabled.Value&&TransitDisplay.Rows.Count>0;
   bool btr=BtrDisplay.Status.Length>0;
@@ -348,14 +480,15 @@ internal static partial class ExfilDisplay {
    ExfilMarkerMode.Nearest=>rows.Where(r=>r.Available),
    _=>Array.Empty<Row>()
   };
-  var occupied=new List<Rect>();
-  var seen=new HashSet<string>();
+  var occupied=new List<(float X,float Y,float W,float H)>();
+  var seenPointers=new HashSet<IntPtr>();
   foreach(var row in candidates){
    var screen=OverlayProjection.ScreenPoint(camera,row.Position);
    if(!OverlayProjection.ShouldDrawMarker(camera,screen))continue;
-   if(!seen.Add(row.Name.Trim()))continue;
+   if(!seenPointers.Add(row.Point.Pointer))continue;
    float markerWidth=Math.Min(Screen.width-8,row.TrainMarker.Length>0?470:340);
    var (rect,arrow)=PlaceMarker(screen,markerWidth,occupied);
+   if(rect.width<=0)continue;
    GUI.color=row.Available?Color.green:row.Forced?Color.cyan:new Color(1f,0.8f,0.3f);
    string label=row.TrainMarker.Length>0?$"{arrow}[列车 · {ExfilPolicy.FactionLabel(row.Faction)}] {row.Distance:F0}米 · {row.TrainMarker}":$"{arrow}[{row.Kind} · {ExfilPolicy.FactionLabel(row.Faction)}] {row.Name} {row.Distance:F0}米";
    GUI.Label(rect,I18n.Text(label),style);
@@ -365,22 +498,23 @@ internal static partial class ExfilDisplay {
    var screen=OverlayProjection.ScreenPoint(camera,lever.Position);
    if(!OverlayProjection.InView(camera,screen))continue;
    var (rect,arrow)=PlaceMarker(screen,Math.Min(Screen.width-8,310),occupied);
+   if(rect.width<=0)continue;
    GUI.color=lever.Open?Color.green:new Color(1f,0.7f,0.2f);
    GUI.Label(rect,I18n.Text($"{arrow}[拉闸] {lever.ExitName} · {lever.Distance:F0}米 · {(lever.Open?"已开启":"未开启")}"),style);
   }
   GUI.color=Color.white;
  }
- static (Rect Rect,string Arrow) PlaceMarker(Vector3 screen,float width,List<Rect> occupied){
+ static (Rect Rect,string Arrow) PlaceMarker(Vector3 screen,float width,List<(float X,float Y,float W,float H)> occupied){
   if(screen.z<=0){screen.x=Screen.width-screen.x;screen.y=Screen.height-screen.y;}
   float rawY=Screen.height-screen.y,half=width/2;
   float x=Math.Clamp(screen.x,half,Screen.width-half);
   float y=Math.Clamp(rawY,68,Screen.height-32);
   string arrow=screen.x<half?"◀ ":screen.x>Screen.width-half?"▶ ":rawY<68?"▲ ":rawY>Screen.height-32?"▼ ":"● ";
-  var rect=new Rect(x-half,y-14,width,28);
-  // Preserve the projected position; don't wrap a crowded marker across the screen.
-  if(occupied.Any(other=>other.Overlaps(rect)))return(new Rect(0,0,0,0),arrow);
-  occupied.Add(rect);
-  return(rect,arrow);
+  float left=x-half,top=y-14;
+  if(!ExfilPolicy.TryStackMarkerY(top,28,54,Screen.height-18,occupied,left,width,out float stackedY))
+   return(new Rect(0,0,0,0),arrow);
+  occupied.Add((left,stackedY,width,28));
+  return(new Rect(left,stackedY,width,28),arrow);
  }
  static string Direction(Camera camera,Vector3 delta){
   float angle=Vector3.SignedAngle(new Vector3(camera.transform.forward.x,0,camera.transform.forward.z),new Vector3(delta.x,0,delta.z),Vector3.up);

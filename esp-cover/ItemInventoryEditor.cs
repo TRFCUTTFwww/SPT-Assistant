@@ -160,7 +160,7 @@ internal static partial class ItemInventoryEditor {
     persisted=data.TryGetProperty("ok",out var ok)&&ok.ValueKind==JsonValueKind.True;
     if(!persisted)throw new ArgumentException("保存结果无法确认，请重新进入角色刷新库存。");
     if(!current.IsCurrent())throw new InvalidOperationException();
-    if(submittedJson!=null)ApplyJson(current,submittedJson,false);
+    if(savingJson)ApplyJson(current,InventoryItemJsonRules.ParseTree(data.GetProperty("items").GetRawText()));
     else Apply(current,submitted!,submittedDogtag);
     Close();
     FeatureToasts.Show("物品参数已保存到角色存档。");
@@ -169,7 +169,7 @@ internal static partial class ItemInventoryEditor {
      Close();
      FeatureToasts.Show("物品已保存，请重新进入角色刷新库存。");
     }else notice=error.Message;
-   }finally{saving=null;submitted=null;submittedDogtag=null;submittedJson=null;}
+   }finally{saving=null;submitted=null;submittedDogtag=null;savingJson=false;}
   }
 
   if(Open&&!Saving&&(!current.IsCurrent()||Input.GetKeyDown(KeyCode.Escape)&&!ClickSelect.IsOpen))Close();

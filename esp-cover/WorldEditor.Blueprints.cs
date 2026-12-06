@@ -35,7 +35,6 @@ internal static partial class WorldEditor {
   var all=current.LootItems;
   for(int i=0;i<all.Count;i++){var lootItem=all.GetByIndex(i);if(lootItem?.Item==null)continue;string id=lootItem.Item.Id.ToString();if(!WorldItemPlacement.IsPlaced(id))continue;items.Add(new(lootItem.transform.position.x,lootItem.transform.position.y,lootItem.transform.position.z,CaptureItem(lootItem.Item)));}
   string clean=string.IsNullOrWhiteSpace(title)?"蓝图 "+DateTime.Now.ToString("MMdd-HHmmss"):title.Trim();
-  if(clean.Length>80)clean=clean[..80];
   return new(1,clean,current.LocationId,DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),actors.ToArray(),containers.ToArray(),items.ToArray());
  }
  static void ApplyBlueprint(BlueprintDocument doc){

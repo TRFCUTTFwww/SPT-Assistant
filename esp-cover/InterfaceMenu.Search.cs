@@ -17,6 +17,7 @@ internal static partial class InterfaceMenu {
   var items=new List<SearchItem>();
   foreach(string section in MenuSections.Names)foreach(string page in MenuSections.Pages(section)){
    string extra=(section,page) switch{
+    ("镜头与画面","声音可视化")=>"脚步 枪声 音源 方向 颜色 距离 footsteps gunshots sound direction color distance",
     ("镜头与画面","夜视")=>"全屏 开镜 镜内 光源 屏蔽 自定义 颜色 噪点 Nw11 绿 蓝 Nw11昼 night vision optic ADS green blue day gain contrast",
     ("镜头与画面","瞄准镜贴纸")=>"倍镜 贴纸 图片 倍率 变倍 测距 归零 optic scope sticker image zoom rangefinder zeroing",
     ("趣味功能","像素剑")=>"格挡 子弹 减伤 大小 AllTheModium sword blocking bullets damage reduction size",
@@ -29,19 +30,23 @@ internal static partial class InterfaceMenu {
     ("数据","角色管理")=>"藏身处 等级 经验 名称 阵营 hideout level experience profile",
     ("数据","JSON 编辑")=>"存档 JSON 编辑器 字段 说明 路径 树 节点 导入 导出 修改 profile json editor field schema tree node import export",
     ("战局与物资","本局物资")=>"仓库 战局仓库 stash inventory loot",
+    ("战局与物资","结算经验")=>"战后 经验 等级 结算 修改 保存 PMC Scav raid settlement earned experience XP level",
     ("载具与空投","BTR 控制")=>"下一站 设置下一站 立即发车 停留 路线 免费 物品转移 秒转移 叫车 扩展 转移仓 destination next stop route departure free delivery call expanded container",
     ("剧情","等待时间")=>"跳过 支线 主线 商人任务 冷却 skip quest wait cooldown",
-    ("设置与热键","JavaScript")=>"动态 左下角 版本文字 脚本 显示表达式 变量 联网 API HTTP JavaScript corner version script expression",
+    (MenuSections.Personalization,"主题与布局")=>"界面布局 主题 配色 字体 缩放 透明度 图片 theme appearance layout font scale opacity pictures",
+    (MenuSections.Personalization,"匹配文字")=>"PVE 区域 选图 保险 准备 开始 顶部 加载 进度条 阶段 十秒 倒计时 自定义 matchmaking preparation map selection progress stage countdown text",
+    (MenuSections.Personalization,"左下角文字")=>"版本号 自定义 左下角 文字 corner version custom text",
+    (MenuSections.Personalization,"JavaScript")=>"动态 左下角 版本文字 脚本 显示表达式 变量 联网 API HTTP JavaScript corner version script expression",
     _=>""
    };
    items.Add(new(section,page,page,Bilingual(section,MenuSections.DisplayName(section),page,MenuSections.Subtitle(section),extra)));
   }
   items.Add(new("数据","角色管理","Scav 装备",Bilingual("Scav 装备","近战武器 弹挂 胸挂 背包 内容物 装备修改 安全箱 scav equipment melee rig backpack contents secure container"),Scav:true));
   foreach(var pair in config){
-   var entry=pair.Value;var attributes=Metadata(entry);var source=attributes!=null?I18n.Source(attributes):(entry.Definition.Key,entry.Definition.Section,entry.Description.Description);
+   var entry=pair.Value;if(PlayerEspSecondary(entry))continue;var attributes=Metadata(entry);var source=attributes!=null?I18n.Source(attributes):(entry.Definition.Key,entry.Definition.Section,entry.Description.Description);
    string section=MenuSections.Group(entry.Definition.Section,entry.Definition.Key);string page=MenuSections.Pages(section).FirstOrDefault(candidate=>MenuSections.OnPage(section,candidate,entry.Definition.Section,entry.Definition.Key))??MenuSections.Pages(section)[0];
-   if(MenuSections.Number(entry.Definition.Section) is 24 or 32){section="设置与热键";page="主题与布局";}
-   if(entry.Definition.Section=="24. Interface"&&entry.Definition.Key is "Dynamic corner version" or "Corner version script" or "Corner display expression" or "Corner script interval")page="JavaScript";
+   if(MenuSections.PersonalizationPage(entry.Definition.Section,entry.Definition.Key) is {} personalPage){section=MenuSections.Personalization;page=personalPage;}
+   if(entry.Definition.Section=="24. Interface"&&entry.Definition.Key=="Cycle profile shortcut")page="配置方案";
    items.Add(new(section,page,source.Item1,Bilingual(source.Item1,source.Item2,source.Item3,entry.Definition.Section,entry.Definition.Key,section,page),entry));
   }
   searchIndex=items.ToArray();cachedEnglish=I18n.English;cachedQuery="";

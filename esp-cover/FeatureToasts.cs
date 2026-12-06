@@ -9,7 +9,17 @@ internal static class FeatureToasts {
  sealed record Toast(Request Notice,float Time);
  static readonly System.Collections.Concurrent.ConcurrentQueue<Request> pending=new();static readonly List<Toast> entries=new();static ConfigFile? config;
  internal static void Initialize(Plugin plugin){if(ReferenceEquals(config,plugin.Config))return;if(config!=null)config.SettingChanged-=Changed;config=plugin.Config;config.SettingChanged+=Changed;}
- static void Changed(object? sender,SettingChangedEventArgs args){var entry=args.ChangedSetting;bool enabled;if(entry.BoxedValue is bool flag)enabled=flag;else if(entry.BoxedValue is Enum mode&&Enum.GetNames(mode.GetType()).Contains("Off"))enabled=mode.ToString()!="Off";else return;string name=entry.Description.Tags.OfType<CnConfig.ConfigurationManagerAttributes>().FirstOrDefault()?.DispName??entry.Definition.Key;Show(name,enabled);}
+ static string ResolveLabel(ConfigEntryBase entry){
+  string? disp=entry.Description.Tags.OfType<CnConfig.ConfigurationManagerAttributes>().FirstOrDefault()?.DispName;
+  string raw=string.IsNullOrWhiteSpace(disp)?entry.Definition.Key:disp.Trim();
+  if(raw is "启用" or "开启" or "开关" or "显示" or "Enabled" or "Enable" or "Show"){
+   string section=entry.Definition.Section;int dot=section.IndexOf(". ",StringComparison.Ordinal);
+   string heading=(dot>=0?section[(dot+2)..]:section).Trim();
+   if(heading.Length>0)return heading;
+  }
+  return raw;
+ }
+ static void Changed(object? sender,SettingChangedEventArgs args){var entry=args.ChangedSetting;bool enabled;if(entry.BoxedValue is bool flag)enabled=flag;else if(entry.BoxedValue is Enum mode&&Enum.GetNames(mode.GetType()).Contains("Off"))enabled=mode.ToString()!="Off";else return;Show(ResolveLabel(entry),enabled);}
  internal static void Show(string name,bool enabled)=>Show(name+(enabled?" · 已开启":" · 已关闭"));
  internal static void Show(string text)=>pending.Enqueue(new(text,4,IntPtr.Zero));
  internal static void ShowRaidEvent(string text,float duration,IntPtr raid)=>pending.Enqueue(new(text,duration,raid));

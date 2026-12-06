@@ -42,7 +42,7 @@ internal static class ScopeStickerChecks
         Check(scaled.Width == 60 && scaled.X == -5 && scaled.Y == 5 && original.Width == 30,
             "pointer zoom preserves anchor and leaves original draft untouched");
         Check(ScopeStickerRules.Scale(original, float.NaN, 0, 0) == original &&
-            ScopeStickerRules.Scale(original, 100, 25, 35).Width == 150, "wheel input and maximum scale are bounded");
+            ScopeStickerRules.Scale(original, 100, 25, 35).Width == 3000, "wheel zoom accepts large scale and rejects nonfinite input");
         Console.WriteLine("PASS scope sticker portrait aspect, fixed UV vertices, anchored scaling and layout bounds");
         foreach (var target in new[] { (1024, 1024), (1920, 1080), (768, 1024) })
         foreach (float angle in new[] { -180f, -90, -37, 0, 45, 90, 180 })
@@ -73,6 +73,7 @@ internal static class ScopeStickerChecks
             "anchored scaling retains rotation");
         Console.WriteLine("PASS scope sticker pixel-correct rotation, clockwise direction, rotated clipping and normalized angles");
         EffectRules(Check);
+        MaskChecks(Check);
         StoreChecks(artwork, Check);
 
         using var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(sourceRoot, "esp-cover/bin/Release/net10.0/Local.Spt5.ESP.Core.dll"));
@@ -103,7 +104,9 @@ internal static class ScopeStickerChecks
             "orthographic UV placement restores native matrices without world-space placement");
         var menu = assembly.MainModule.Types.Single(t => t.Name == "InterfaceMenu");
         Check(Calls(menu, "AllowGameInput").First().DeclaringType.Name == "ScopeSticker" &&
-            Calls(menu, "get_InputBlocked").Any(m => m.DeclaringType.Name == "ScopeSticker" && m.Name == "get_InputBlocked"),
+            Calls(menu, "get_ModalInputBlocked").Any(m => m.DeclaringType.Name == "ScopeSticker" && m.Name == "get_InputBlocked") &&
+            new[] { "get_InputBlocked", "get_NativeInputBlocked" }.All(name =>
+                Calls(menu, name).Any(m => m.DeclaringType.Name == "InterfaceMenu" && m.Name == "get_ModalInputBlocked")),
             "optic shortcut is captured before native input and gates trigger and axes");
         Check(Calls(assembly.MainModule.Types.Single(t => t.Name == "ReloadInputRecovery"), "BeforeReload").First().Name == "CancelEdit",
             "optic editor releases its cursor before host reload captures input state");
@@ -113,8 +116,9 @@ internal static class ScopeStickerChecks
             .Any(m => m.Name is "ReadPixels" or "AsyncGPUReadback"), "release never reads the scene back to the CPU");
         Check(renderCalls.Count(m => m.Name == "Blit") == 2 && instructions.Take(drawIndex).Count(i => i.Operand is MethodReference m && m.Name == "Blit") == 2,
             "contrast captures the clean background before drawing the sticker");
-        Check(Calls(sticker, "Detach").Any(m => m.Name == "ReleaseContrastTargets") && Calls(sticker, "Shutdown").Any(m => m.Name == "ShutdownEffects") &&
-            Calls(sticker, "LoadImage").Any(m => m.Name == "ClearMask"), "optic detach, shutdown and image switches release effect resources");
+        Check(Calls(sticker, "Detach").Any(m => m.Name == "ReleaseContrastTargets") && Calls(sticker, "Tick").Any(m => m.Name == "ReleaseContrastTargets") &&
+            Calls(sticker, "Shutdown").Any(m => m.Name == "ShutdownEffects") &&
+            Calls(sticker, "LoadImage").Any(m => m.Name == "ClearMask"), "idle expiry, forced detach, shutdown and image switches retain effect cleanup");
         var hit = assembly.MainModule.Types.Single(t => t.Name == "HitDisplay");
         foreach (string before in new[] { "BeforeShot", "BeforeDamage" })
             Check(Calls(hit, before).Any(m => m.DeclaringType.Name == "ScopeSticker" && m.Name == "get_WantsHits"), "sticker hit collection is independent of display and sound toggles");
@@ -131,6 +135,23 @@ internal static class ScopeStickerChecks
         Check(local.Any(m => m.Name == "get_Enabled") && local.Any(m => m.Name == "InRaid") && local.Any(m => m.Name == "get_MainPlayer") &&
             local.Count(m => m.Name == "get_Pointer") == 2, "disabled, menu, Fika and foreign-controller boundaries are retained");
         Console.WriteLine("PASS scope sticker GPU-only lifecycle, independent confirmed hits and Smuggler native destruction-list regression");
+    }
+
+    private static void MaskChecks(Action<bool, string> Check)
+    {
+        byte[] rgba = Enumerable.Range(0, 256).SelectMany(alpha => new byte[] { (byte)alpha, 23, 97, (byte)alpha }).ToArray();
+        ScopeStickerRules.WhitenRgb(rgba);
+        Check(Enumerable.Range(0, 256).All(i => rgba[i * 4] == 255 && rgba[i * 4 + 1] == 255 &&
+            rgba[i * 4 + 2] == 255 && rgba[i * 4 + 3] == i), "mask whitening preserves every alpha level, including transparent edges");
+        byte[] once = (byte[])rgba.Clone();
+        ScopeStickerRules.WhitenRgb(rgba);
+        ScopeStickerRules.WhitenRgb(Span<byte>.Empty);
+        Check(rgba.SequenceEqual(once), "repeated mask preparation is stable");
+        byte[] malformed = { 12, 34, 56, 78, 90 };
+        bool rejected = false;
+        try { ScopeStickerRules.WhitenRgb(malformed); } catch (ArgumentException) { rejected = true; }
+        Check(rejected && malformed.SequenceEqual(new byte[] { 12, 34, 56, 78, 90 }), "invalid pixel stride is rejected before mutation");
+        Console.WriteLine("PASS contiguous RGBA mask preparation preserves transparency, is idempotent and rejects partial pixels");
     }
 
     private static void EffectRules(Action<bool, string> Check)
@@ -151,9 +172,9 @@ internal static class ScopeStickerChecks
         var defaults = new ScopeStickerProfile();
         Check(!defaults.AutoContrast && !defaults.HitFlash && defaults.HitColor == "#FF4040" && defaults.HitSeconds == .18f &&
             defaults.ColorMode == 0 && defaults.ColorSpeed == 1f && defaults.ColorPrimary == "#00F0FF" && defaults.ColorSecondary == "#FF38B8" && !defaults.ColorUseMask &&
-            new ScopeStickerProfile { HitColor = "abcd12", HitSeconds = .001f }.Normalized() is { HitColor: "#ABCD12", HitSeconds: .05f } &&
+            new ScopeStickerProfile { HitColor = "abcd12", HitSeconds = .001f }.Normalized() is { HitColor: "#ABCD12", HitSeconds: .001f } &&
             new ScopeStickerProfile { HitColor = "invalid", HitSeconds = float.NaN }.Normalized() is { HitColor: "#FF4040", HitSeconds: .18f } &&
-            new ScopeStickerProfile { HitSeconds = 5 }.Normalized().HitSeconds == 1, "effects default off and normalize colors and duration safely");
+            new ScopeStickerProfile { HitSeconds = 5 }.Normalized().HitSeconds == 5, "effects default off and normalize colors and duration safely");
 
         // Dynamic color animation & speed checks
         var rainbowSlow = new ScopeStickerProfile { ColorMode = 1, ColorSpeed = 0.5f };
@@ -180,8 +201,8 @@ internal static class ScopeStickerChecks
             (solid.Normalized() is { ColorMode: 4, ColorPrimary: "#FF3B30" }),
             "static custom color mode holds exact RGB and unit alpha across time");
         Check(new ScopeStickerProfile { ColorMode = 9, ColorSpeed = 999f, ColorPrimary = "bad", ColorSecondary = "112233" }.Normalized()
-            is { ColorMode: 0, ColorSpeed: 50f, ColorPrimary: "#00F0FF", ColorSecondary: "#112233" } &&
-            new ScopeStickerProfile { ColorSpeed = .001f }.Normalized().ColorSpeed == .01f &&
+            is { ColorMode: 0, ColorSpeed: 999f, ColorPrimary: "#00F0FF", ColorSecondary: "#112233" } &&
+            new ScopeStickerProfile { ColorSpeed = .001f }.Normalized().ColorSpeed == .001f &&
             new ScopeStickerProfile { ColorSpeed = 0f }.Normalized().ColorSpeed == 1f,
             "dynamic color mode, speed bounds and hex fallbacks normalize cleanly");
 
@@ -193,10 +214,9 @@ internal static class ScopeStickerChecks
         Check(ScopeStickerImage.TrySize(artwork, out int iw, out int ih, out string ext) && iw == 1 && ih == 1 && ext == ".png",
             "PNG header dimensions are recognized");
         byte[] oversized = (byte[])artwork.Clone(); BinaryPrimitives.WriteInt32BigEndian(oversized.AsSpan(16, 4), 4097);
-        Check(!ScopeStickerImage.TrySize(oversized, out _, out _, out _) &&
-            !ScopeStickerImage.TrySize(artwork.AsSpan(0, 24), out _, out _, out _) &&
-            !ScopeStickerImage.TrySize(new byte[ScopeStickerStore.MaximumImageBytes + 1], out _, out _, out _),
-            "oversized and truncated PNG headers are rejected before texture allocation");
+        Check(ScopeStickerImage.TrySize(oversized, out int largeWidth, out _, out _) && largeWidth == 4097 &&
+            !ScopeStickerImage.TrySize(artwork.AsSpan(0, 24), out _, out _, out _),
+            "large PNG dimensions are accepted and truncated headers rejected before texture allocation");
         byte[] jpeg = { 255,216,255,224,0,4,0,0,255,192,0,17,8,0,240,1,64,3,1,17,0,2,17,1,3,17,1,255,217 };
         Check(ScopeStickerImage.TrySize(jpeg, out int jw, out int jh, out string je) && jw == 320 && jh == 240 && je == ".jpg",
             "JPEG reader skips metadata before SOF dimensions");

@@ -30,13 +30,12 @@ internal readonly record struct StructFieldRow(
 
 internal static class MemoryPointerScanner
 {
-    internal static List<PointerChainMatch> Scan(ulong targetAddress, int maxDepth, ulong maxOffset, int maxResults = 200)
+    internal static List<PointerChainMatch> Scan(ulong targetAddress, int maxDepth, ulong maxOffset, int maxResults = int.MaxValue)
     {
         var results = new List<PointerChainMatch>();
         if (targetAddress == 0 || targetAddress >= AddressLimit || maxDepth < 1) return results;
-        maxDepth = Math.Clamp(maxDepth, 1, 3);
-        maxOffset = Math.Clamp(maxOffset, 0x10, 0x2000);
-        maxResults = Math.Clamp(maxResults, 10, 500);
+        if (maxResults <= 0) return results;
+        maxOffset = Math.Min(maxOffset, AddressLimit - 1);
 
         // Collect readable data regions once
         var regions = CollectReadableDataRegions();
@@ -48,6 +47,7 @@ internal static class MemoryPointerScanner
         for (int depth = 1; depth <= maxDepth && frontier.Count > 0 && results.Count < maxResults; depth++)
         {
             var nextFrontier = new List<(ulong Addr, long[] Offsets)>();
+            frontier.Sort((left, right) => left.Addr.CompareTo(right.Addr));
             var targets = new ulong[frontier.Count];
             for (int i = 0; i < frontier.Count; i++) targets[i] = frontier[i].Addr;
 
@@ -67,10 +67,11 @@ internal static class MemoryPointerScanner
                             ulong ptr = BinaryPrimitives.ReadUInt64LittleEndian(buffer.AsSpan(off, 8));
                             if (ptr < 0x10000 || ptr >= AddressLimit) continue;
 
-                            for (int t = 0; t < targets.Length; t++)
+                            int t = Array.BinarySearch(targets, ptr);
+                            if (t < 0) t = ~t;
+                            if (t < targets.Length && targets[t] - ptr <= maxOffset)
                             {
                                 ulong target = targets[t];
-                                if (ptr > target || target - ptr > maxOffset) continue;
 
                                 long delta = (long)(target - ptr);
                                 ulong holder = pos + (ulong)off;
@@ -87,11 +88,10 @@ internal static class MemoryPointerScanner
                                         if (results.Count >= maxResults) break;
                                     }
                                 }
-                                else if (depth < maxDepth && nextFrontier.Count < 1500 && seenBases.Add((holder, depth)))
+                                else if (depth < maxDepth && seenBases.Add((holder, depth)))
                                 {
                                     nextFrontier.Add((holder, chain));
                                 }
-                                break;
                             }
                         }
                     }
@@ -111,7 +111,7 @@ internal static class MemoryPointerScanner
         ulong cursor = 0x10000;
         while (cursor < AddressLimit && Query(cursor, out var region))
         {
-            if (region.Readable && !region.ReadableCode && region.Size <= 64UL * 1024 * 1024)
+            if (region.Readable && !region.ReadableCode)
                 regions.Add(region);
             ulong next = region.End;
             if (next <= cursor) break;
@@ -124,7 +124,7 @@ internal static class MemoryPointerScanner
     {
         currentBytes = [];
         stride = stride == 8 ? 8 : 4;
-        size = Math.Clamp(size, stride, 4096);
+        size = Math.Max(size, stride);
         if (!ReadBytes(baseAddress, size, out currentBytes) || currentBytes.Length < stride)
             return [];
 

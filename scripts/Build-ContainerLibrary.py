@@ -22,6 +22,8 @@ parser.add_argument('--claymore', action='store_true', help='Extract a local nat
 args = parser.parse_args()
 if args.modules:
     sys.path.insert(0, args.modules)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ContainerBundleLayout import save_model_bundle
 import UnityPy
 from UnityPy.streams import EndianBinaryReader
 from UnityPy.files.SerializedFile import FileIdentifier
@@ -306,7 +308,7 @@ def build(level, template):
         bundle.files[stream] = reader
     destination = args.output / (template + '.bundle')
     temporary = destination.with_suffix('.tmp')
-    temporary.write_bytes(bundle.save(packer='lz4'))
+    temporary.write_bytes(save_model_bundle(bundle))
     # Verify the archive can be parsed and exposes exactly the selected prefab.
     check = UnityPy.load(temporary.read_bytes())
     if list(check.container) != [template + '.prefab']:

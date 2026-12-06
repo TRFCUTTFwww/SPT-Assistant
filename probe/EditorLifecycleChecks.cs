@@ -8,6 +8,9 @@ internal static class EditorLifecycleChecks {
   int count=0;void Check(bool value,string message){if(!value)throw new Exception(message);count++;}
   using var core=AssemblyDefinition.ReadAssembly(Path.Combine(sourceRoot,"esp-cover/bin/Release/net10.0/Local.Spt5.ESP.Core.dll"));
   var types=core.MainModule.Types;
+  Check(!types.Any(type=>type.Name.StartsWith("AiPilot",StringComparison.Ordinal)),"Retired AI possession types and their hooks are absent from the compiled client");
+  using var admin=AssemblyDefinition.ReadAssembly(Path.Combine(sourceRoot,"gear-admin-module/bin/Release/net10.0/LocalGearAdmin.dll"));
+  Check(!admin.MainModule.Types.Any(type=>type.Name=="AiPilotExtractionMail"),"Retired AI extraction mail implementation is absent from the server module");
   MethodDefinition Method(string type,string method)=>types.Single(t=>t.Name==type).Methods.Single(m=>m.Name==method);
   bool Calls(MethodDefinition method,string type,string name)=>method.Body.Instructions.Any(i=>i.Operand is MethodReference m&&m.DeclaringType.Name==type&&m.Name==name);
   var remove=Method("CorpseRemoval","Remove");

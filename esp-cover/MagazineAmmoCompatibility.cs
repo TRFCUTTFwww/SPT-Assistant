@@ -16,7 +16,7 @@ internal static class MagazineAmmoCompatibility
     private static readonly Dictionary<IntPtr, FilterOverride> containers = new();
     private static readonly Dictionary<IntPtr, FilterOverride> filters = new();
     private static readonly Dictionary<IntPtr, Weapon> weapons = new();
-    private static float nextScan, nextWarning;
+    private static float nextScan, nextHeldRefresh, nextWarning;
     private static int lastOptions = -1;
     private static int scopeFrame = -1;
     private static bool localScope;
@@ -212,15 +212,19 @@ internal static class MagazineAmmoCompatibility
             // A stale CompatibleAmmo=false can prevent the operation from ever
             // reaching IsAmmoCompatible. Refresh the held instance between scans.
             var held = localPlayer?.HandsController?.TryCast<Player.FirearmController>()?.Item;
-            if (held != null && Owns(held))
+            // A held/options change is immediate; native apply/feed hooks also
+            // prepare their destination synchronously. Poll only for stale
+            // CompatibleAmmo caches instead of rebuilding filters every frame.
+            if (held == null) lastHeld = IntPtr.Zero;
+            else if ((held.Pointer != lastHeld || options != lastOptions || Time.unscaledTime >= nextHeldRefresh) && Owns(held))
             {
+                nextHeldRefresh = Time.unscaledTime + 0.1f;
                 Prepare(held, null);
                 Refresh(held);
                 if (lastHeld != held.Pointer)
                     Plugin.Self.Log.LogInfo($"Ammo compatibility held weapon ready: chambers={held.Chambers?.Length ?? 0}, chamberOption={chambers.Value}, compatible={held.CompatibleAmmo}");
                 lastHeld = held.Pointer;
             }
-            else lastHeld = IntPtr.Zero;
             if (options == lastOptions && Time.unscaledTime < nextScan) return;
             lastOptions = options;
             nextScan = Time.unscaledTime + 1;
@@ -271,7 +275,7 @@ internal static class MagazineAmmoCompatibility
             weapons.Clear();
         }
         finally { restoring = false; }
-        nextScan = 0;
+        nextScan = nextHeldRefresh = 0;
         lastOptions = -1;
         scopeFrame = -1;
         localScope = false;

@@ -9,10 +9,10 @@ internal static class ContainerAnchor {
  internal static void Reset()=>cache.Clear();
  internal static Vector3 Position(LootableContainer container){
   var fallback=container.transform.position;
-  if(cache.TryGetValue(container.Pointer,out var saved)&&saved.Owner!=null&&Time.unscaledTime<saved.Retry){
+  if(cache.TryGetValue(container.Pointer,out var saved)&&saved.Owner!=null){
    if(saved.Collider!=null)return saved.Collider.bounds.center;
    if(saved.Renderer!=null)return saved.Renderer.bounds.center;
-   return fallback;
+   if(Time.unscaledTime<saved.Retry)return fallback;
   }
   try{
    var collider=container.Collider;

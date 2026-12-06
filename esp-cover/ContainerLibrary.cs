@@ -30,8 +30,18 @@ internal static class ContainerLibrary {
   }catch{return false;}
  }
  internal static string Status(string id)=>errors.TryGetValue(id,out var error)?error:Busy&&id==template?"正在异步加载跨地图模型…":loaded.ContainsKey(id)?"跨地图模型已加载。":Available(id)?"本机模型库可加载；无需进入来源地图。":"模型库尚未收录此容器。";
+ static AssetBundle? FindLoadedBundle(string assetName){
+  try{
+   var existing=Resources.FindObjectsOfTypeAll<AssetBundle>();
+   if(existing!=null)foreach(var candidate in existing){
+    var names=candidate?.GetAllAssetNames();
+    if(names!=null&&names.Any(n=>n!=null&&n.EndsWith(assetName,StringComparison.OrdinalIgnoreCase)))return candidate;
+   }
+  }catch{}
+  return null;
+ }
  internal static GameObject? Get(string id)=>loaded.GetValueOrDefault(id);
- internal static void Request(string id){if(Busy||loaded.ContainsKey(id))return;if(!Available(id))throw new ArgumentException("本机模型库中没有此容器，请先构建容器模型库。");template=id;errors.Remove(id);loading=AssetBundle.LoadFromFileAsync(Path.Combine(DirectoryPath,id+".bundle"));}
+ internal static void Request(string id){if(Busy||loaded.ContainsKey(id))return;if(!Available(id))throw new ArgumentException("本机模型库中没有此容器，请先构建容器模型库。");template=id;errors.Remove(id);var existing=FindLoadedBundle(id+".prefab");if(existing!=null){bundle=existing;prefab=existing.LoadAssetAsync(id+".prefab",Il2CppInterop.Runtime.Il2CppType.Of<GameObject>());return;}loading=AssetBundle.LoadFromFileAsync(Path.Combine(DirectoryPath,id+".bundle"));}
  internal static void Tick(){
   try{
    string request=Path.Combine(DirectoryPath,"probe.request");
@@ -42,5 +52,7 @@ internal static class ContainerLibrary {
  }
  static bool ProbeRequested(string path){nextProbe=Time.unscaledTime+1;return File.Exists(path);}
  static void Report(string id,GameObject? go,string? error=null){File.WriteAllText(Path.Combine(DirectoryPath,"probe-result.json"),JsonSerializer.Serialize(new{template=id,ok=go!=null,error,containers=go?.GetComponentsInChildren<LootableContainer>(true).Length??0,meshes=go?.GetComponentsInChildren<MeshRenderer>(true).Length??0,colliders=go?.GetComponentsInChildren<Collider>(true).Length??0,utc=DateTime.UtcNow}));probe=false;}
- internal static void Reset(){if(Busy)throw new InvalidOperationException("容器模型仍在加载。");foreach(var value in bundles.Values)if(value!=null)value.Unload(false);bundles.Clear();loaded.Clear();errors.Clear();available.Clear();indexed=false;nextProbe=0;bundle=null;probe=false;template="";}
+ internal static void Reset(){if(Busy)throw new InvalidOperationException("容器模型仍在加载。");UnloadTracked();}
+ internal static void Shutdown(){try{if(loading?.isDone==true)loading.assetBundle?.Unload(false);}catch{}loading=null;prefab=null;if(bundle!=null)try{bundle.Unload(false);}catch{}UnloadTracked();}
+ static void UnloadTracked(){foreach(var value in bundles.Values)if(value!=null)try{value.Unload(false);}catch{}bundles.Clear();loaded.Clear();errors.Clear();available.Clear();indexed=false;nextProbe=0;bundle=null;probe=false;template="";}
 }

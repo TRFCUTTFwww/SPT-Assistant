@@ -40,7 +40,7 @@ internal static class CornerScript {
  }
  internal static string SourceWithExpression(string source,string expression){
   if(!string.IsNullOrWhiteSpace(expression))source+="\nreturn (\n"+expression+"\n);";
-  if(source.Length>16384)throw new ArgumentException("脚本最多 16384 个字符。");
+
   return source;
  }
  static class PreparedScripts {
@@ -79,7 +79,7 @@ internal static class CornerScript {
   cancellation.ThrowIfCancellationRequested();
   using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
   var budget=live==null?TimeSpan.FromSeconds(30):TimeSpan.FromMilliseconds(150);
-  deadline.CancelAfter(budget);int calls=0;
+  deadline.CancelAfter(budget);
   var prepared=PreparedScripts.Get(source,expression,log!=null);
   using var engine=new Engine(options=>options.MaxStatements(200000).LimitRecursion(64).LimitMemory(32*1024*1024).TimeoutInterval(budget).CancellationToken(deadline.Token));
   if(live!=null){
@@ -87,7 +87,7 @@ internal static class CornerScript {
    engine.SetValue("player",live.Player);
    engine.SetValue("profile",live.Profile);
   }
-  engine.SetValue("__cornerRequest",new Func<string,string,string>((url,options)=>{if(live!=null)throw new InvalidOperationException("主线程脚本无法使用 HTTP，请在后台脚本中请求网络。");deadline.Token.ThrowIfCancellationRequested();if(++calls>64)throw new InvalidOperationException("每次刷新最多 64 个 HTTP 请求。");var reply=fetch!=null?new CornerScriptWeb.Reply(200,"OK",url,new(),fetch(url)):CornerScriptWeb.Send(url,options,deadline.Token);return JsonSerializer.Serialize(reply);}));
+  engine.SetValue("__cornerRequest",new Func<string,string,string>((url,options)=>{if(live!=null)throw new InvalidOperationException("主线程脚本无法使用 HTTP，请在后台脚本中请求网络。");deadline.Token.ThrowIfCancellationRequested();var reply=fetch!=null?new CornerScriptWeb.Reply(200,"OK",url,new(),fetch(url)):CornerScriptWeb.Send(url,options,deadline.Token);return JsonSerializer.Serialize(reply);}));
   engine.SetValue("__cornerParseUrl",new Func<string,string,string>(CornerScriptWeb.ParseUrl));engine.SetValue("__cornerUpdateUrl",new Func<string,string,string,string>(CornerScriptWeb.UpdateUrl));
   if(log!=null)engine.SetValue("__cornerLog",log);
   PreparedScripts.InitializeEngine(engine,gameJson);

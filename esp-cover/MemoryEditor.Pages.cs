@@ -726,8 +726,9 @@ internal static partial class MemoryEditor
         InterfaceMenu.Label(new(122, 9, 210, 28), $"指针反查 · 0x{pointerScanTarget:X}", InterfaceMenu.Accent, 13, translate: false);
         InterfaceMenu.Label(new(338, 9, 64, 28), "最大偏移", MutedText, 12);
         pointerMaxOffsetInput = InterfaceMenu.Field(new(404, 9, 64, 28), pointerMaxOffsetInput);
-        if (InterfaceMenu.Button(new(474, 9, 70, 28), $"深度:{pointerMaxDepth}"))
-            pointerMaxDepth = pointerMaxDepth >= 3 ? 1 : pointerMaxDepth + 1;
+        string depth = InterfaceMenu.Field(new(474, 9, 70, 28), pointerMaxDepth.ToString(CultureInfo.InvariantCulture));
+        if (int.TryParse(depth, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedDepth) && parsedDepth > 0)
+            pointerMaxDepth = parsedDepth;
         if (InterfaceMenu.Button(new(width - 104, 9, 94, 28), "重新扫描", true))
             RunPointerScan();
 

@@ -29,6 +29,9 @@ internal static class HitDisplay {
   internal HitState? Parent;
  }
  sealed class ShotState {
+  internal long Started;
+  internal double FeedbackMs;
+  internal bool Aiming;
   internal string Victim="",Name="",Part="";
   internal IntPtr Controller;
   internal float? Before,NestedLoss;
@@ -36,6 +39,7 @@ internal static class HitDisplay {
   internal ShotState? Parent;
  }
  internal static void Initialize(Plugin p){
+  CombatWarmup.Initialize();
   Enabled=CnConfig.Bind(p.Config,"11. Hit display","Enabled",true,"Show your confirmed health damage, hit body part and attributed kills. Armor durability damage is excluded.");
   Duration=CnConfig.Bind(p.Config,"11. Hit display","Duration",4f,new ConfigDescription("Seconds to retain a hit or kill message",new AcceptableValueRange<float>(1,15)));
   Lines=CnConfig.Bind(p.Config,"11. Hit display","Maximum lines",6,new ConfigDescription("Newest messages retained",new AcceptableValueRange<int>(1,12)));
@@ -96,18 +100,20 @@ internal static class HitDisplay {
   try{
    if(!ready||(!Enabled.Value&&!HitSounds.Enabled.Value&&!ScopeSticker.WantsHits)||__0==null||!IsLocal(__0.Player?.iPlayer)||__instance.IsYourPlayer||__instance.HealthController==null||!__instance.HealthController.IsAlive)return;
    var health=__instance.HealthController;
-   __state=new ShotState{Victim=__instance.ProfileId,Name=__instance.Profile?.Nickname??"目标",Part=Part(__1),Controller=health.Pointer,Before=ReadHealth(__instance,health.Pointer),Parent=shot};
+   __state=new ShotState{Started=RuntimePerformance.Start(),Aiming=Singleton<GameWorld>.Instance?.MainPlayer?.ProceduralWeaponAnimation?.IsAiming==true,Victim=__instance.ProfileId,Name=__instance.Profile?.Nickname??"目标",Part=Part(__1),Controller=health.Pointer,Before=ReadHealth(__instance,health.Pointer),Parent=shot};
    shot=__state;
   }catch(Exception e){Warn(e);}
  }
  static void AfterShot(Player __instance,ShotState? __state){
   if(__state==null)return;
-  HitSounds.Confirmed();ScopeSticker.ConfirmedHit();
+  long feedback=RuntimePerformance.Start();
   try{
+   HitSounds.Confirmed();ScopeSticker.ConfirmedHit();
    bool killed=__state.Killed||(__instance.HealthController!=null&&!__instance.HealthController.IsAlive);
    float? damage=DamageReadout.ShotLoss(__state.Before,ReadHealth(__instance,__state.Controller),__state.NestedLoss);
    Record(__state.Victim,__state.Name,__state.Part,damage,killed);
   }catch(Exception e){Warn(e);}
+  finally{__state.FeedbackMs=System.Diagnostics.Stopwatch.GetElapsedTime(feedback).TotalMilliseconds;}
  }
  static float? ReadHealth(Player? player,IntPtr controller){
   try{
@@ -122,7 +128,7 @@ internal static class HitDisplay {
   DamagePreview.RecordActual(part,damage);
   feed.Add(victim,name,part,damage,killed,time,Lines.Value);
  }
- static void FinishShot(ShotState? __state){if(__state!=null&&ReferenceEquals(shot,__state))shot=__state.Parent;}
+ static void FinishShot(ShotState? __state){if(__state==null)return;if(ReferenceEquals(shot,__state))shot=__state.Parent;PerformanceDiagnostics.Hit(System.Diagnostics.Stopwatch.GetElapsedTime(__state.Started).TotalMilliseconds,__state.FeedbackMs,__state.Aiming);}
  static void AfterDeath(Player __instance,IPlayer __0,DamageInfo __1,EBodyPart __2){
   try{
    CorpseRevival.RecordDeath(__instance);GlobalKillFeed.Record(__instance,__0,__2);KillEffects.Record(__instance,__0,__1,__2);
@@ -143,10 +149,10 @@ internal static class HitDisplay {
    feed.Ricochet(Time.unscaledTime,Lines.Value);
   }catch(Exception e){Warn(e);}
  }
- internal static void Reset(){feed.Clear();ricochets.Clear();worldPointer=IntPtr.Zero;active=null;shot=null;}
+ internal static void Reset(){feed.Clear();ricochets.Clear();worldPointer=IntPtr.Zero;active=null;shot=null;PerformanceDiagnostics.ResetHits();}
  internal static void Tick(GameWorld? world){
   var pointer=world!=null?world.Pointer:IntPtr.Zero;
-  if(worldPointer!=pointer){feed.Clear();ricochets.Clear();worldPointer=pointer;}
+  if(worldPointer!=pointer){feed.Clear();ricochets.Clear();worldPointer=pointer;PerformanceDiagnostics.ResetHits();}
   if(!Enabled.Value)feed.Clear();
   feed.Prune(Time.unscaledTime,ExpiryRules.Lifetime(Duration.Value),Lines.Value);
  }

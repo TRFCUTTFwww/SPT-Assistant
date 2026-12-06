@@ -40,7 +40,7 @@ internal sealed record MemoryTableEntryPreset(
 
 internal static class MemoryPatchPresets
 {
-    internal const int Limit = 128;
+    internal const int Limit = int.MaxValue;
 
     internal static List<MemoryPatchPreset> Load(string path)
     {

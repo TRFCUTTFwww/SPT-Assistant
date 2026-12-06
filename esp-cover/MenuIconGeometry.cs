@@ -11,6 +11,7 @@ internal static class MenuIconGeometry {
   void Circle(float x,float y,float r){for(int i=0;i<32;i++){float a=i*MathF.Tau/32,b=(i+1)*MathF.Tau/32;Line(x+r*MathF.Cos(a),y+r*MathF.Sin(a),x+r*MathF.Cos(b),y+r*MathF.Sin(b));}}
   void Curve(float ax,float ay,float bx,float by,float cx,float cy,float dx,float dy){float px=ax,py=ay;for(int i=1;i<=24;i++){float t=i/24f,u=1-t,x=u*u*u*ax+3*u*u*t*bx+3*u*t*t*cx+t*t*t*dx,y=u*u*u*ay+3*u*u*t*by+3*u*t*t*cy+t*t*t*dy;Line(px,py,x,y);px=x;py=y;}}
   name=name switch{"趣味功能"=>"娱乐","战斗与枪械"=>"射击","人物与移动"=>"人物","AI 工作台"=>"AI 测试","玩具枪工具"=>"枪械","镜头与画面"=>"视觉","战局与物资"=>"战局","载具与空投"=>"空投","传送与导航"=>"传送","物品与装备"=>"装备与预设","设置与热键"=>"其他",_=>name};switch(name){
+   case MenuSections.Personalization:Curve(28,17,33,1,5,-2,3,15);Curve(3,15,1,28,19,34,20,25);Curve(20,25,18,19,26,26,28,17);Circle(10,11,1.7f);Circle(18,8,1.7f);Circle(24,13,1.7f);Circle(8,20,1.7f);break;
    case "内存编辑":Line(4,9,28,9);Line(28,9,28,22);Line(28,22,4,22);Line(4,22,4,9);for(int x=8;x<=24;x+=4)Line(x,22,x,26);Line(9,15,15,15);Line(19,15,23,15);break;
    case "历史战局":Circle(16,16,12);Line(16,7,16,16);Line(16,16,23,20);break;case "服务端":Line(4,5,28,5);Line(4,16,28,16);Line(4,27,28,27);Circle(8,5,1);Circle(8,16,1);Circle(8,27,1);break;
    case "主页面":Line(3,15,16,3);Line(16,3,29,15);Line(7,12,7,29);Line(25,12,25,29);Line(7,29,25,29);Line(12,29,12,19);Line(12,19,20,19);Line(20,19,20,29);break;

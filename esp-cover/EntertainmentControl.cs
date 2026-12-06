@@ -41,8 +41,13 @@ internal static class EntertainmentControl {
   ModelPoseLock.Initialize();
   plugin.Patches.Patch(AccessTools.Method(typeof(PlayerCameraController),"LateUpdate"),prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeCamera)),postfix:new HarmonyMethod(typeof(EntertainmentControl),nameof(AfterCamera)));
   plugin.Patches.Patch(AccessTools.Method(typeof(Player),"ComplexLateUpdate"),prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeVisual)),postfix:new HarmonyMethod(typeof(EntertainmentControl),nameof(AfterVisual)));
+  if(AccessTools.DeclaredMethod(typeof(ClientPlayer),"ComplexLateUpdate") is {} clientComplexLate)
+   plugin.Patches.Patch(clientComplexLate,prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeVisual)),postfix:new HarmonyMethod(typeof(EntertainmentControl),nameof(AfterVisual)));
   plugin.Patches.Patch(AccessTools.Method(typeof(Player),"VisualPass"),prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeVisualPass)),postfix:new HarmonyMethod(typeof(EntertainmentControl),nameof(AfterVisualPass)));
   plugin.Patches.Patch(AccessTools.Method(typeof(Player),"ComplexUpdate"),prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeVisual)));
+  foreach(var tickType in new[]{typeof(Player),typeof(ClientPlayer)})
+   if(AccessTools.DeclaredMethod(tickType,"UpdateTick") is {} updateTick)
+    plugin.Patches.Patch(updateTick,prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeVisual)));
   plugin.Patches.Patch(AccessTools.Method(typeof(Player),"ManualUpdate"),prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeVisual)));
   plugin.Patches.Patch(typeof(Player.FirearmController).GetMethod("ManualUpdate",new[]{typeof(float)}),prefix:new HarmonyMethod(typeof(EntertainmentControl),nameof(BeforeWeaponLogic)));
   renderCallback=DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(BeforeRender));Camera.onPreCull+=renderCallback;
@@ -143,6 +148,7 @@ internal static class EntertainmentControl {
  static void RestorePose(){for(int i=poses.Count-1;i>=0;i--)try{var pose=poses[i];if(pose.Bone!=null&&Quaternion.Angle(pose.Bone.localRotation,pose.Applied)<.01f)pose.Bone.localRotation=pose.Original;}catch{}poses.Clear();}
  static void RestoreCamera(){try{if(movedCamera!=null){movedCamera.transform.localPosition=originalCameraPosition;movedCamera.transform.localRotation=originalCameraRotation;}}catch{}movedCamera=null;}
  static void RestoreView(){if(!viewCaptured){RestoreCamera();nearWall=false;return;}viewCaptured=false;RestoreCamera();if(owner!=null&&Local(owner)&&controller!=null&&controller.Player?.Pointer==owner.Pointer&&!Spectating())SetView(originalView);nearWall=false;}
+ internal static void SuspendCamera(){RestorePose();RestoreView();}
  internal static void Reset(){ModelPoseLock.Reset();RestorePose();try{RestoreView();}catch(Exception error){Warn(error);}owner=null;controller=null;world=IntPtr.Zero;spinning=false;viewCaptured=false;nearWall=false;}
  internal static void Shutdown(){Reset();if(renderCallback!=null){Camera.onPreCull-=renderCallback;renderCallback=null;}}
  static void Warn(Exception error){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+15;Plugin.Self.Log.LogWarning("Entertainment: "+error.Message);}

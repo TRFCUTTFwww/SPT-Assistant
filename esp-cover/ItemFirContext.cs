@@ -78,11 +78,26 @@ internal static class ItemFirContext {
   var button=container.CreateContextButton(id,caption,container._buttonTemplate,container._buttonsContainer,null,clicked,(Action)(()=>{}),false,true);
   button.SetButtonInteraction(Comfort.Common.SuccessfulResult.New);
  }
+ static void AddPickupButtons(ItemUiContext context,InteractionButtonsContainer container,Item item){
+  string template=item.StringTemplateId;if(string.IsNullOrWhiteSpace(template))return;
+  var membership=ContainerAutoLoot.TemplateLists(template);
+  bool hasRule=ContainerAutoLoot.HasItemRule(template);
+  AddButton(container,"assistant.pickup-rules",I18n.Text("编辑自动拾取规则")+(hasRule?" ✓":""),()=>{try{context.ContextMenu?.Close();ContainerAutoLoot.EditItemRules(item);}catch(Exception error){FeatureToasts.Show(error.Message);}});
+  AddButton(container,"assistant.warehouse-target",I18n.Text("设置仓库数量目标"),()=>{context.ContextMenu?.Close();WarehouseTargets.Edit(template);});
+  AddButton(container,"assistant.pickup-whitelist",I18n.Text("自动拾取：设为白名单")+(membership.White?" ✓":""),()=>SetPickupList(context,template,AutoLootItemList.Whitelist));
+  AddButton(container,"assistant.pickup-blacklist",I18n.Text("自动拾取：设为黑名单")+(membership.Black?" ✓":""),()=>SetPickupList(context,template,AutoLootItemList.Blacklist));
+  if(membership.White||membership.Black)AddButton(container,"assistant.pickup-list-remove",I18n.Text("自动拾取：从物品名单删除"),()=>SetPickupList(context,template,AutoLootItemList.None));
+ }
+ static void SetPickupList(ItemUiContext context,string template,AutoLootItemList list){try{
+  ContainerAutoLoot.SetTemplateList(template,list);context.ContextMenu?.Close();
+  FeatureToasts.Show(list switch{AutoLootItemList.Whitelist=>"已将该种物品加入自动拾取白名单。",AutoLootItemList.Blacklist=>"已将该种物品加入自动拾取黑名单。",_=>"已将该种物品从自动拾取物品名单删除；类别、属性及价值规则仍适用。"});
+ }catch(Exception error){FeatureToasts.Show(error.Message);}}
  static void Menu(ItemUiContext __instance,ItemContext __0){try{
   GridCellItemCreator.NativeItemMenuOpened();
   var item=__0?.Item;var owner=__instance._profile;var container=__instance.ContextMenu?._interactionButtonsContainer;
   ClearButtons(container);
   if(item==null||container?._buttonTemplate==null||container._buttonsContainer==null)return;
+  AddPickupButtons(__instance,container,item);
   RaidItemPoolGuard.Warm(item);
   if(MiscPanel.Options.OnlineTrading&&ItemSpawner.InRaid()&&ChatFikaSession.Role==0&&!OnlineTrading.Open&&!OnlineTrading.Saving&&!ItemInventoryEditor.Open&&!ItemInventoryEditor.Saving){
    AddButton(container,OfferButtonId,I18n.Text("新增报价"),()=>{try{OnlineTrading.OpenNative(item,__instance,__instance._itemController??__instance._inventoryController);}catch(Exception error){FeatureToasts.Show(error.Message);}});
@@ -114,17 +129,20 @@ internal static class ItemFirContext {
   Refresh(owner,item);
   FeatureToasts.Show(value?"已添加战局内发现标记":"已移除战局内发现标记");
  }
- internal static void Refresh(Profile owner,Item item){
-  item.RaiseRefreshEvent(true,true);
+ internal static void Refresh(Profile owner,Item item)=>Refresh(owner,new[]{item});
+ internal static void Refresh(Profile owner,IEnumerable<Item> items){
+  var pointers=new HashSet<IntPtr>();
+  foreach(var item in items)if(pointers.Add(item.Pointer))item.RaiseRefreshEvent(true,true);
   owner.Inventory.Equipment?.RaiseRefreshEvent(false,true);owner.Inventory.Stash?.RaiseRefreshEvent(false,true);
   // Refresh the already-visible native item views in place. The inventory
   // events update data, but some grid views defer the quest/FIR sprite until
   // the next full redraw, which made the toggle appear broken.
-  foreach(var view in UnityEngine.Object.FindObjectsOfType<ItemView>(true))try{if(view?.Item?.Id==item.Id){view.RefreshIcon();view.SetQuestItemViewPanel();}}catch{}
+  foreach(var view in UnityEngine.Object.FindObjectsOfType<ItemView>(true))try{if(view?.Item is {} item&&pointers.Contains(item.Pointer)){view.RefreshIcon();view.SetQuestItemViewPanel();}}catch{}
  }
  internal static void Tick(){if(request?.IsCompleted!=true)return;string message;try{using var doc=JsonDocument.Parse(request.GetAwaiter().GetResult());var root=doc.RootElement;if(root.TryGetProperty("err",out var err)&&err.GetInt32()!=0)throw new ArgumentException(root.TryGetProperty("errmsg",out var msg)?msg.GetString():"保存失败。");if(profile!=null&&pending!=null&&Owned(profile,pending))Apply(profile,pending,desired);message=desired?"已添加战局内发现标记并保存。":"已移除战局内发现标记并保存。";}catch(Exception e){message=e.Message;FeatureToasts.Show(message);}if(fromCommand)RaidChat.Output(message);request=null;pending=null;profile=null;fromCommand=false;}
  internal static void Reset(){
   ItemInventoryEditor.Reset();
+  ItemPickupRuleModal.Reset();
   GridCellItemCreator.Reset();
   ClearLoadedMenus();
   ItemUiContext.Instance?.ContextMenu?.Close();

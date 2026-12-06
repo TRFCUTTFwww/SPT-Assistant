@@ -16,7 +16,7 @@ internal static class CoordinateReader {
  internal static string Home=>Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","coordinates");
  internal static Snapshot Capture(){
   var world=Singleton<GameWorld>.Instance;var player=world?.MainPlayer;if(!RaidClock.Active||player==null)throw new ArgumentException("进入战局后读取坐标。");
-  var camera=Camera.main;if(camera==null||camera.name!="FPS Camera")camera=UnityEngine.Object.FindObjectsOfType<Camera>().FirstOrDefault(c=>c.enabled&&c.name=="FPS Camera")??camera;
+  var camera=OverlayProjection.MainCamera??Camera.main;if(camera==null||!camera.name.StartsWith("FPS Camera",StringComparison.Ordinal))camera=UnityEngine.Object.FindObjectsOfType<Camera>().FirstOrDefault(c=>c.enabled&&c.name.StartsWith("FPS Camera",StringComparison.Ordinal))??camera;
   Hit[] hits=Array.Empty<Hit>();if(camera!=null){var ray=UnityCompat.ViewportPointToRay(camera,new Vector3(.5f,.5f,0));hits=Physics.RaycastAll(ray,12f,~0,QueryTriggerInteraction.Ignore).Where(h=>h.collider!=null&&!h.collider.transform.IsChildOf(player.transform)).OrderBy(h=>h.distance).Take(8).Select(h=>new Hit(h.collider.name,PathOf(h.collider.transform),h.collider.gameObject.scene.path,Point.Of(h.point),Point.Of(h.normal),h.distance)).ToArray();}
   return new(player.Location??"",player.ProfileId,world!.Pointer.ToInt64(),DateTime.UtcNow.ToString("O"),Point.Of(player.Position),Point.Of(camera!=null?camera.transform.eulerAngles:player.transform.eulerAngles),camera?.name??"",hits);
  }

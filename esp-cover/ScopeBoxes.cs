@@ -7,27 +7,29 @@ using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 using UnityEngine.Rendering;
+using N2=System.Numerics.Vector2;
+using N3=System.Numerics.Vector3;
 namespace LocalSpt5Esp;
 
 // Draw into the actual optic texture. The game's lens shader performs the
 // texture mapping, lens mask and eye relief; no guessed screen-space lens rect.
 internal sealed class ScopeBoxes {
- internal static ConfigEntry<bool> Enabled=null!;
+ static bool PeopleActive=>Plugin.Self.People.Value&&(PlayerEspViews.Boxes&&PlayerEspViews.BoxModes.Aiming||SkeletonEsp.Enabled.Value&&PlayerEspViews.SkeletonModes.Aiming);
  Matrix4x4 cameraToWorld;
  Camera? camera;CommandBuffer? commands;Material? material;Mesh? mesh;
  Camera.CameraCallback? renderCallback;IReadOnlyList<Player>? actors;Player? local;
- int lastRenderFrame=-10;bool renderReported;
- readonly List<Vector3> vertices=new();readonly List<Color> colors=new();readonly List<int> indices=new();
+ int lastRenderFrame=-10;bool renderReported,opticReported,objectsWarmed;
+ readonly List<Vector3> vertices=new(1024);readonly List<Color> colors=new(1024);readonly List<int> indices=new(1536);
  Il2CppStructArray<Vector3>? vertexBuffer;Il2CppStructArray<Color>? colorBuffer;Il2CppStructArray<int>? indexBuffer;
  readonly Dictionary<IntPtr,(float Current,float Maximum,float Expires)> healthCache=new();
  float nextError;bool active;
  internal bool Active=>active&&camera!=null&&camera.isActiveAndEnabled;
- internal static void Initialize()=>Enabled=FeatureConfig.Bind("1. ESP","Optical scope boxes","瞄准镜内自适应方框",true,"开镜后方框跟随倍率，显示镜内人物、血条、BTR、空投箱与飞机。红点和机瞄保持普通显示。");
+ internal static void Initialize()=>PlayerEspViews.Initialize();
  internal void Tick(IReadOnlyList<Player> actors,Player? local){try{
   this.actors=actors;this.local=local;
   var optic=CameraManager.Instance?.OpticCameraManager;
-  var target=Enabled.Value&&(Plugin.Self.People.Value||VehicleEsp.Enabled)&&RaidClock.Active&&!DirectorStage.HudHidden&&local?.ProceduralWeaponAnimation?.IsAiming==true&&optic?.CurrentOpticSight!=null?optic.Camera:null;
-  if(target==null||!target.isActiveAndEnabled){Detach();return;}
+  var target=(PeopleActive||VehicleEsp.Enabled)&&RaidClock.Active&&!DirectorStage.HudHidden&&local?.ProceduralWeaponAnimation?.IsAiming==true&&optic?.CurrentOpticSight!=null?optic.Camera:null;
+  if(target==null||!target.isActiveAndEnabled){Detach();if(!objectsWarmed&&RaidClock.Active&&local?.ProceduralWeaponAnimation?.IsAiming!=true)WarmObjects();return;}
   if(camera==null||camera.Pointer!=target.Pointer){Detach();camera=target;}
   if(!Resources()){Detach();return;}
   if(renderCallback==null){renderCallback=DelegateSupport.ConvertDelegate<Camera.CameraCallback>(new Action<Camera>(BeforeRender));Camera.onPreRender+=renderCallback;}
@@ -39,7 +41,7 @@ internal sealed class ScopeBoxes {
   if(camera==null||target==null||target.Pointer!=camera.Pointer)return;
   long stamp=RuntimePerformance.Start();
   try{
-   if(!Enabled.Value||!(Plugin.Self.People.Value||VehicleEsp.Enabled)||!RaidClock.Active||DirectorStage.HudHidden||local?.ProceduralWeaponAnimation?.IsAiming!=true){commands?.Clear();active=VehicleEsp.OpticActive=false;return;}
+   if(!(PeopleActive||VehicleEsp.Enabled)||!RaidClock.Active||DirectorStage.HudHidden||local?.ProceduralWeaponAnimation?.IsAiming!=true){commands?.Clear();active=VehicleEsp.OpticActive=false;return;}
    Build(target);lastRenderFrame=Time.frameCount;
    if(!renderReported){renderReported=true;Plugin.Self.Log.LogInfo("Optic ESP render synchronization active: native camera onPreRender, camera-space anchors, world vertices");}
   }catch(Exception e){Failed(e);}finally{RuntimePerformance.RenderDone(stamp);}
@@ -51,10 +53,13 @@ internal sealed class ScopeBoxes {
   var view=target.worldToCameraMatrix;cameraToWorld=view.inverse;var projection=target.projectionMatrix;
   float px=3f/(Math.Max(.001f,Math.Abs(projection.m00))*Math.Max(64,target.pixelWidth));
   float py=3f/(Math.Max(.001f,Math.Abs(projection.m11))*Math.Max(64,target.pixelHeight));
-  if(Plugin.Self.People.Value)foreach(var actor in actors){
-   if(vertices.Count>65000)break;
+  Span<Vector3> skeletonPoints=stackalloc Vector3[SkeletonGeometry.JointCount];
+  if(PeopleActive)foreach(var actor in actors){
    if(actor==null||actor.HealthController?.IsAlive!=true)continue;
    var feet=actor.Position;if(Vector3.Distance(feet,local!.Position)>Plugin.Self.PeopleRange.Value)continue;
+   var color=BodyTint.Color(actor);
+   if(SkeletonEsp.Enabled.Value&&PlayerEspViews.SkeletonModes.Aiming)Skeleton(actor,target,view,projection,skeletonPoints,color);
+   if(!PlayerEspViews.Boxes||!PlayerEspViews.BoxModes.Aiming)continue;
    var head=actor.PlayerBones?.Head?.Original?.position+Vector3.up*.15f??feet+Vector3.up*1.8f;
    var f=Transform(view,feet.x,feet.y,feet.z);var h=Transform(view,head.x,head.y,head.z);
    if(!ScopeBoxRules.ViewBounds(new(f.x,f.y,f.z),new(h.x,h.y,h.z),out var b,out depth))continue;
@@ -64,7 +69,6 @@ internal sealed class ScopeBoxes {
    if(Math.Min(left,right)>1||Math.Max(left,right)<-1||Math.Min(bottom,top)>1||Math.Max(bottom,top)<-1)continue;
    float tx=px*depth,ty=py*depth;
    float height=b.Height,width=b.Width,x=b.X,y=b.Y;
-   var color=BodyTint.Color(actor);
    Stripe(new(x,y,width,ty),color);Stripe(new(x,y+height-ty,width,ty),color);
    Stripe(new(x,y,tx,height),color);Stripe(new(x+width-tx,y,tx,height),color);
    if(Plugin.Self.ShowHealth.Value){
@@ -88,7 +92,26 @@ internal sealed class ScopeBoxes {
    // Never freeze a LateUpdate camera matrix or force an orthographic overlay.
    commands.DrawMesh(mesh,Matrix4x4.identity,material!,0,0);
   }
-  if(!active)Plugin.Self.Log.LogInfo($"Optic ESP active: camera={target.name}, texture={target.pixelWidth}x{target.pixelHeight}, fov={target.fieldOfView:F2}; scene world geometry, one batch");active=VehicleEsp.OpticActive=true;
+  if(!opticReported){opticReported=true;Plugin.Self.Log.LogInfo($"Optic ESP active: camera={target.name}, texture={target.pixelWidth}x{target.pixelHeight}, fov={target.fieldOfView:F2}; scene world geometry, one batch");}active=VehicleEsp.OpticActive=true;
+ }
+ void WarmObjects(){
+  if(!EnsureMeshAndMaterial())return;
+  // Prepare Unity objects and CPU/native upload buffers off the ADS path.
+  // No draw is submitted here, so this does not warm GPU pipeline state.
+  vertexBuffer??=new(1024);colorBuffer??=new(1024);indexBuffer??=new(1536);
+  vertexBuffer[0]=vertexBuffer[1]=vertexBuffer[2]=Vector3.zero;
+  colorBuffer[0]=colorBuffer[1]=colorBuffer[2]=Color.clear;
+  indexBuffer[0]=0;indexBuffer[1]=1;indexBuffer[2]=2;
+  mesh!.Clear();Unity6Mesh.Vertices(mesh,vertexBuffer,3);Unity6Mesh.Colors(mesh,colorBuffer,3);Unity6Mesh.Indices(mesh,indexBuffer,3);mesh.RecalculateBounds();
+  objectsWarmed=true;
+ }
+ bool EnsureMeshAndMaterial(){
+  if(material==null){var shader=Shader.Find("Hidden/Internal-Colored");if(shader==null||!shader.isSupported)return false;
+   material=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material.SetInt("_SrcBlend",(int)BlendMode.SrcAlpha);material.SetInt("_DstBlend",(int)BlendMode.OneMinusSrcAlpha);material.SetInt("_Cull",(int)CullMode.Off);material.SetInt("_ZWrite",0);material.SetInt("_ZTest",(int)CompareFunction.Always);
+  }
+  if(mesh==null){mesh=new Mesh{hideFlags=HideFlags.HideAndDontSave,indexFormat=IndexFormat.UInt32};mesh.MarkDynamic();}
+  vertexBuffer??=new(1024);colorBuffer??=new(1024);indexBuffer??=new(1536);
+  return true;
  }
  void Vehicle(VehicleEsp.Marker marker,Matrix4x4 view,Matrix4x4 projection,float px,float py){
   Span<System.Numerics.Vector3> corners=stackalloc System.Numerics.Vector3[8];
@@ -102,19 +125,50 @@ internal sealed class ScopeBoxes {
  }
  void Failed(Exception e){Detach();if(Time.unscaledTime>=nextError){nextError=Time.unscaledTime+20;Plugin.Self.Log.LogWarning("Optic ESP: "+e);}}
  bool Resources(){
-  if(material==null){var shader=Shader.Find("Hidden/Internal-Colored");if(shader==null||!shader.isSupported)return false;
-   material=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material.SetInt("_SrcBlend",(int)BlendMode.SrcAlpha);material.SetInt("_DstBlend",(int)BlendMode.OneMinusSrcAlpha);material.SetInt("_Cull",(int)CullMode.Off);material.SetInt("_ZWrite",0);material.SetInt("_ZTest",(int)CompareFunction.Always);
-  }
-  if(mesh==null){mesh=new Mesh{hideFlags=HideFlags.HideAndDontSave};mesh.MarkDynamic();}
+  if(!EnsureMeshAndMaterial())return false;
   if(commands==null){commands=new CommandBuffer{name="SPT Assistant optic ESP boxes"};camera!.AddCommandBuffer(CameraEvent.BeforeImageEffects,commands);}
   return true;
  }
  float depth;
+ void Skeleton(Player actor,Camera target,Matrix4x4 view,Matrix4x4 projection,Span<Vector3> points,Color color){
+  float width=SkeletonEsp.Width;if(width<=0)return;
+  uint valid=SkeletonEsp.Sample(actor,points);
+  if((valid&3)==3&&SkeletonGeometry.HeadOutline(new(points[0].x,points[0].y,points[0].z),new(points[1].x,points[1].y,points[1].z),out var center,out var radius)){
+   var head=Transform(view,center.X,center.Y,center.Z);
+   for(int i=0;i<SkeletonGeometry.HeadSegments;i++){
+    var a=SkeletonGeometry.CirclePoint(new(head.x,head.y),radius,i);var b=SkeletonGeometry.CirclePoint(new(head.x,head.y),radius,i+1);
+    SkeletonSegment(new(a.X,a.Y,head.z),new(b.X,b.Y,head.z),target,projection,color,width);
+   }
+  }
+  for(int i=0;i<points.Length;i++)if((valid&(1u<<i))!=0){var p=points[i];points[i]=Transform(view,p.x,p.y,p.z);}
+  foreach(var edge in SkeletonGeometry.Edges){
+   uint mask=(1u<<edge.A)|(1u<<edge.B);if((valid&mask)!=mask)continue;
+   var from=points[edge.A];var to=points[edge.B];var a=new N3(from.x,from.y,from.z);var b=new N3(to.x,to.y,to.z);
+   SkeletonSegment(a,b,target,projection,color,width);
+  }
+ }
+ void SkeletonSegment(N3 a,N3 b,Camera target,Matrix4x4 projection,Color color,float width){
+   if(!SkeletonGeometry.ClipNear(ref a,ref b,Math.Max(.001f,target.nearClipPlane)))return;
+   int w=target.pixelWidth,h=target.pixelHeight;
+   var first=new N2((projection.m00*a.X/-a.Z-projection.m02+1)*.5f*w,(projection.m11*a.Y/-a.Z-projection.m12+1)*.5f*h);
+   var last=new N2((projection.m00*b.X/-b.Z-projection.m02+1)*.5f*w,(projection.m11*b.Y/-b.Z-projection.m12+1)*.5f*h);
+   if(!SkeletonGeometry.ClipViewport(ref first,ref last,w,h))return;
+   var delta=last-first;float length=delta.Length();if(length<=.0001f)return;
+   var normal=new N2(-delta.Y/length,delta.X/length)*(width*.5f);int index=vertices.Count;
+   SkeletonVertex(first-normal,w,h,projection);SkeletonVertex(last-normal,w,h,projection);
+   SkeletonVertex(last+normal,w,h,projection);SkeletonVertex(first+normal,w,h,projection);
+   for(int i=0;i<4;i++)colors.Add(color);
+   indices.Add(index);indices.Add(index+1);indices.Add(index+2);indices.Add(index);indices.Add(index+2);indices.Add(index+3);
+ }
+ void SkeletonVertex(N2 pixel,int width,int height,Matrix4x4 projection){
+  float x=(pixel.X/width*2-1+projection.m02)/projection.m00,y=(pixel.Y/height*2-1+projection.m12)/projection.m11;
+  vertices.Add(Transform(cameraToWorld,x,y,-1));
+ }
  void Stripe(ScopeBoxRules.Stripe value,Color color){var r=value;if(r.Width<=0||r.Height<=0)return;int i=vertices.Count;
   vertices.Add(Transform(cameraToWorld,r.X,r.Y,-depth));vertices.Add(Transform(cameraToWorld,r.X+r.Width,r.Y,-depth));vertices.Add(Transform(cameraToWorld,r.X+r.Width,r.Y+r.Height,-depth));vertices.Add(Transform(cameraToWorld,r.X,r.Y+r.Height,-depth));
   for(int j=0;j<4;j++)colors.Add(color);indices.Add(i);indices.Add(i+1);indices.Add(i+2);indices.Add(i);indices.Add(i+2);indices.Add(i+3);
  }
  static Vector3 Transform(Matrix4x4 m,float x,float y,float z)=>new(m.m00*x+m.m01*y+m.m02*z+m.m03,m.m10*x+m.m11*y+m.m12*z+m.m13,m.m20*x+m.m21*y+m.m22*z+m.m23);
  void Detach(){active=VehicleEsp.OpticActive=false;lastRenderFrame=-10;healthCache.Clear();if(commands!=null){try{if(camera!=null)camera.RemoveCommandBuffer(CameraEvent.BeforeImageEffects,commands);}finally{commands.Dispose();commands=null;}}camera=null;}
- internal void Dispose(){if(renderCallback!=null){Camera.onPreRender-=renderCallback;renderCallback=null;}Detach();actors=null;local=null;if(mesh!=null)UnityEngine.Object.Destroy(mesh);if(material!=null)UnityEngine.Object.Destroy(material);mesh=null;material=null;vertexBuffer=null;colorBuffer=null;indexBuffer=null;}
+ internal void Dispose(){if(renderCallback!=null){Camera.onPreRender-=renderCallback;renderCallback=null;}Detach();actors=null;local=null;objectsWarmed=false;renderReported=opticReported=false;if(mesh!=null)UnityEngine.Object.Destroy(mesh);if(material!=null)UnityEngine.Object.Destroy(material);mesh=null;material=null;vertexBuffer=null;colorBuffer=null;indexBuffer=null;}
 }

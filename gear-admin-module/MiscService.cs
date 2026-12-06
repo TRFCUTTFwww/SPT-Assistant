@@ -30,7 +30,8 @@ public static class MiscService {
  public static bool Install(SaveServer server,JsonUtil serializer,TemplateTable templates){
   saves=server;json=serializer;Options=File.Exists(FilePath)?JsonSerializer.Deserialize<MiscSettings>(File.ReadAllText(FilePath))??new():new();
   secureTemplates=templates.Items.Values.Where(t=>t.Type=="Item"&&t.Parent.ToString()=="5448bf274bdc2dfc2f8b456a"&&t.Properties?.Grids?.Any()==true).Select(t=>t.Id.ToString()).OrderBy(id=>id==ScavSecureRules.Alpha?0:1).ThenBy(id=>id).ToArray();
-  var h=new Harmony("local.spt5.misc");h.UnpatchSelf();FleaAutomation.Install(h);ClearanceSales.Install(h);MarketSupply.Install(h);
+  var h=new Harmony("local.spt5.misc");h.UnpatchSelf();FleaAutomation.Install(h);ClearanceSales.Install(h);MarketSupply.Install(h);DeveloperTraderLive.Install(h,templates);
+  RaidExperienceService.Install(h,saves);
   void Patch(Type type,string name,string? prefix=null,string? postfix=null){var method=AccessTools.Method(type,name)??throw new MissingMethodException(type.Name,name);h.Patch(method,prefix:prefix==null?null:new HarmonyMethod(typeof(MiscService),prefix),postfix:postfix==null?null:new HarmonyMethod(typeof(MiscService),postfix));}
   Patch(typeof(InsuranceService),"GetRoublePriceToInsureItemWithTrader",postfix:nameof(Premium));
   Patch(typeof(InsuranceController),"FindItemsToDelete",nameof(KeepInsured));
@@ -58,9 +59,15 @@ public static class MiscService {
  }
  static string Revision()=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(Options)));
  public static async ValueTask<string> Handle(CharacterDataRequest request,MongoId session,HttpResponseUtil http,CancellationToken ct){
-  if(request.Action=="miscStatus")return http.GetBody(new{ok=true,settings=Options,revision=Revision(),secureTemplates,ready=true});
+  if(request.Action=="miscStatus")return http.GetBody(new{ok=true,settings=Options,revision=Revision(),secureTemplates,debugRecovery=DebugRaidSettlement.RecoveryInfo(session),ready=true});
   var profile=saves.GetProfile(session);var location=profile.InraidData?.Location;
   if(!string.IsNullOrEmpty(location)&&location is not "none" and not "hideout")throw new ArgumentException("请退出战局后修改杂项规则。");
+  if(request.Action=="miscRestoreDebugRaid"){
+   await Gate.WaitAsync(ct);try{
+    await DebugRaidSettlement.RestoreLatest(session,request.Id,saves,json);
+    return http.GetBody(new{ok=true,settings=Options,revision=Revision(),secureTemplates,debugRecovery=DebugRaidSettlement.RecoveryInfo(session),debugRestored=true,ready=true});
+   }finally{Gate.Release();}
+  }
   await Gate.WaitAsync(ct);var previous=Options;SptProfile? snapshot=null;bool settingsWritten=false;string? oldSettings=null;
   try{
    if(request.Revision!=Revision())throw new ArgumentException("设置已改变，请刷新后重试。");

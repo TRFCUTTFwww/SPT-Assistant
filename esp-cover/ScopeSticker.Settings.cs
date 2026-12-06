@@ -155,7 +155,7 @@ internal static partial class ScopeSticker
         int mode = Math.Clamp(defaultColorMode.Value, 0, 4);
         string primary = ScopeStickerRules.TryHex(defaultColorPrimary.Value, out var pValid) ? pValid.Hex : "#00F0FF";
         string secondary = ScopeStickerRules.TryHex(defaultColorSecondary.Value, out var sValid) ? sValid.Hex : "#FF38B8";
-        float speed = float.IsFinite(defaultColorSpeed.Value) && defaultColorSpeed.Value > 0 ? Math.Clamp(defaultColorSpeed.Value, .01f, 50f) : 1f;
+        float speed = float.IsFinite(defaultColorSpeed.Value) && defaultColorSpeed.Value > 0 ? defaultColorSpeed.Value : 1f;
         bool useMask = defaultColorUseMask.Value;
 
         if (menuPrimaryObs != primary || menuSecondaryObs != secondary)
@@ -266,12 +266,12 @@ internal static partial class ScopeSticker
         if (mode is 1 or 2 or 3)
         {
             float clampedSpeed = Math.Clamp(speed, .05f, 10f);
-            InterfaceMenu.Label(new Rect(xPos, yPos, 120, 24), I18n.Text("变色速度") + $"  {clampedSpeed:F1}x", null, 12, translate: false);
+            InterfaceMenu.Label(new Rect(xPos, yPos, 120, 24), I18n.Text("变色速度") + $"  {speed:G4}x", null, 12, translate: false);
             float sliderSpeed = InterfaceMenu.Slider(new Rect(xPos + 126, yPos + 5, Math.Max(30, w - 126), 20), clampedSpeed, .05f, 10f);
             yPos += 29;
             if (Math.Abs(sliderSpeed - clampedSpeed) > .001f)
             {
-                speed = Math.Clamp(sliderSpeed, .01f, 50f);
+                speed = sliderSpeed;
                 speedObs = speed;
                 speedDraft = speed.ToString("0.##", CultureInfo.InvariantCulture);
             }
@@ -284,12 +284,12 @@ internal static partial class ScopeSticker
             {
                 if (float.TryParse(speedDraft.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && float.IsFinite(parsed) && parsed > 0)
                 {
-                    speed = Math.Clamp(parsed, .01f, 50f);
+                    speed = parsed;
                     speedObs = speed;
                     speedDraft = speed.ToString("0.##", CultureInfo.InvariantCulture);
                     localNotice = "";
                 }
-                else localNotice = "变色速度请输入大于 0 的有限数值（如 0.25～50）。";
+                else localNotice = "变色速度请输入大于 0 的有限数值。";
             }
             yPos += 32;
         }
@@ -433,7 +433,9 @@ internal static partial class ScopeSticker
         }
         yPos += 32;
         InterfaceMenu.Paragraph(new Rect(0, yPos, w, 32), colorNotice.Length > 0 ? colorNotice : "确认命中角色时闪烁，随后恢复当前贴纸模式。", null, 12); yPos += 36;
-        draft = draft with { HitSeconds = EditorSlider(0, ref yPos, w, "闪烁时长", draft.HitSeconds * 1000, 50, 1000, "ms") / 1000 };
+        draft = draft with { HitSeconds = draft.HitSeconds <= float.MaxValue / 1000
+            ? EditorSlider(0, ref yPos, w, "闪烁时长", draft.HitSeconds * 1000, 50, 1000, "ms") / 1000
+            : EditorSlider(0, ref yPos, w, "闪烁时长", draft.HitSeconds, .05f, 1, "s") };
         if (InterfaceMenu.Button(new Rect(0, yPos, w, 28), "预览命中闪烁")) StartFlash();
         yPos += 34;
     }

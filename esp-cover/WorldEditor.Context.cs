@@ -37,7 +37,7 @@ internal static partial class WorldEditor {
    Pair("player-toggle",targets.Select(AiActorControl.EditorPlayerCeasefire).ToArray(),"对玩家停战","对玩家敌对",value=>ContextPlayerRelation(value?1:2));Add("player-default",true,()=>ContextPlayerRelation(0));
    Pair("invincible-toggle",targets.Select(p=>AiActorControl.EditorState(p).Invincible).ToArray(),"开启无敌","关闭无敌",ContextInvincible);Add("clear-effects",true,ContextClearEffects);
   }
-  if(kind==SelectionKind.Containers&&selected){Add("rename",true,BeginRename,ShortcutLabel(EditorShortcut.Rename));ContainerLootAvailability.Read(Current());Add("rotate",true,BeginContainerRotation);Add("loot-server",selectedContainers.All(r=>ContainerLootAvailability.Allows(Current(),ContainerScene.Template(r.Resolve()))),()=>RegenerateContainers(false));Add("loot-custom",true,OpenContainerLoot);Pair("container-open",selectedContainers.Select(r=>ContainerScene.Open(r.Resolve())).ToArray(),"开启容器","关闭容器",SetContainersOpen);}
+  if(kind==SelectionKind.Containers&&selected){Add("rename",true,BeginRename,ShortcutLabel(EditorShortcut.Rename));ContainerLootAvailability.Read(Current());Add("rotate",true,BeginContainerRotation);Add("loot-server",selectedContainers.All(r=>ContainerLootAvailability.Allows(Current(),ContainerScene.Template(r.Resolve()))),()=>RegenerateContainers());Add("loot-custom",true,OpenContainerLoot);Pair("container-open",selectedContainers.Select(r=>ContainerScene.Open(r.Resolve())).ToArray(),"开启容器","关闭容器",SetContainersOpen);}
   if(kind==SelectionKind.Doors&&selected){contextTitle="门 · "+(selectedDoors.Count==1?DoorReference.State(selectedDoors[0].Resolve()):"批量编辑");
    var states=selectedDoors.Select(reference=>reference.Resolve().DoorState).ToArray();
    bool unlock=states.All(state=>state==EDoorState.Locked),close=states.All(state=>state==EDoorState.Open);
@@ -48,7 +48,7 @@ internal static partial class WorldEditor {
   var actions=EditorContextRules.Read(contextOrder.Value).Where(available.ContainsKey).SelectMany(id=>available[id]).ToList();
   actions.Add(new(I18n.Text("撤销")+(CanUndo?" · "+I18n.Text(UndoLabel):""),CanUndo,Undo,ShortcutLabel(EditorShortcut.Undo)));
   if(kind==SelectionKind.Mines&&selected){actions.Insert(0,new("阔剑：向左旋转 15°",true,()=>RotateMines(-15)));actions.Insert(1,new("阔剑：向右旋转 15°",true,()=>RotateMines(15)));}
-  actions.Add(new("放置阔剑",true,CreateMine));
+  actions.Add(new("放置特殊道具",true,OpenSpecial));
   actions.Add(new("场景蓝图（导入 / 导出 / 恢复）",true,()=>Modal("blueprints")));
   actions.Add(new("自定义右键菜单",true,OpenContextSettings));
   if(SelectionKinds>1)actions.Add(new("返回类别选择",true,OpenContext));SetContext(actions.ToArray());

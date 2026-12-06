@@ -82,6 +82,7 @@ internal static partial class ScopeSticker
             store = new ScopeStickerStore(Path.Combine(host.PluginDirectory, "scope-stickers"));
         }
         catch (Exception error) { notice = "无法读取倍镜贴纸方案：" + error.Message; Plugin.Self.Log.LogWarning(notice); }
+        InitializeWarmup();
         GpuSelfCheck();
     }
 
@@ -122,6 +123,8 @@ internal static partial class ScopeSticker
         try
         {
             CompleteImport();
+            TickWarmup();
+            if (grayTarget != null && (!enabled.Value || Time.unscaledTime - contrastLastUsed > 30)) ReleaseContrastTargets();
             TickRange();
             var target = Target();
             if (target == null || !Context())
@@ -161,7 +164,7 @@ internal static partial class ScopeSticker
     private static Texture2D Decode(byte[] bytes, bool readable = false)
     {
         if (!ScopeStickerImage.TrySize(bytes, out _, out _, out _))
-            throw new InvalidDataException("请选择不超过 4096 × 4096、16 MB 的 PNG 或 JPG 图片。");
+            throw new InvalidDataException("请选择有效的 PNG 或 JPG 图片。");
         var loaded = new Texture2D(2, 2, TextureFormat.RGBA32, false)
         {
             name = "SPT Assistant scope sticker", hideFlags = HideFlags.HideAndDontSave,
@@ -175,7 +178,7 @@ internal static partial class ScopeSticker
         catch { UnityEngine.Object.Destroy(loaded); throw; }
     }
 
-    private static bool LoadImage(string id)
+    private static bool LoadImage(string id, byte[]? preparedBytes = null)
     {
         if (texture != null && loadedImage == id) return true;
         commands?.Clear();
@@ -185,7 +188,7 @@ internal static partial class ScopeSticker
         if (!ScopeStickerStore.ValidImageId(id)) return false;
         string path = store?.ImagePath(id) ?? throw new InvalidOperationException("图片库未就绪。");
         if (new FileInfo(path).Length > ScopeStickerStore.MaximumImageBytes) throw new InvalidDataException("图片过大。");
-        byte[] bytes = File.ReadAllBytes(path);
+        byte[] bytes = preparedBytes ?? File.ReadAllBytes(path);
         var loaded = Decode(bytes);
         if (material != null) material.mainTexture = loaded;
         texture = loaded; loadedImage = id; loadedBytes = bytes;
@@ -195,6 +198,18 @@ internal static partial class ScopeSticker
     private static bool Resources(string image)
     {
         if (!LoadImage(image)) return false;
+        PrepareDrawResources();
+        if (commands == null)
+        {
+            commands = new CommandBuffer { name = "SPT Assistant optic sticker after effects" };
+            camera!.AddCommandBuffer(RenderEvent, commands);
+        }
+        if (Value.AutoContrast || Value.HitFlash || (Value.ColorMode != 0 && Value.ColorUseMask)) WhiteMask();
+        return true;
+    }
+
+    private static void PrepareDrawResources()
+    {
         if (material == null)
         {
             var shader = Shader.Find("UI/Default");
@@ -209,18 +224,12 @@ internal static partial class ScopeSticker
             vertices = new(4);
             backgroundUvs = new(4); vertexColors = new(4);
             mesh = new Mesh { name = "SPT Assistant optic sticker quad", hideFlags = HideFlags.HideAndDontSave };
-            mesh.MarkDynamic(); mesh.vertices = vertices;
-            mesh.uv = new Il2CppStructArray<Vector2>(new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
-            mesh.colors = new Il2CppStructArray<Color>(new[] { Color.white, Color.white, Color.white, Color.white });
-            mesh.triangles = new Il2CppStructArray<int>(new[] { 0, 1, 2, 0, 2, 3 });
+            mesh.MarkDynamic();
+            Unity6Mesh.Vertices(mesh, vertices);
+            Unity6Mesh.Uv(mesh, new Il2CppStructArray<Vector2>(new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) }), 0);
+            Unity6Mesh.Colors(mesh, new Il2CppStructArray<Color>(new[] { Color.white, Color.white, Color.white, Color.white }));
+            Unity6Mesh.Indices(mesh, new Il2CppStructArray<int>(new[] { 0, 1, 2, 0, 2, 3 }));
         }
-        if (commands == null)
-        {
-            commands = new CommandBuffer { name = "SPT Assistant optic sticker after effects" };
-            camera!.AddCommandBuffer(RenderEvent, commands);
-        }
-        if (Value.AutoContrast || Value.HitFlash || (Value.ColorMode != 0 && Value.ColorUseMask)) WhiteMask();
-        return true;
     }
 
     private static void Build(Camera target)
@@ -235,7 +244,7 @@ internal static partial class ScopeSticker
             vertices![i] = new Vector3(point.X, point.Y, point.Z);
             backgroundUvs![i] = new Vector2(point.X * target.pixelWidth, point.Y * target.pixelHeight);
         }
-        mesh!.vertices = vertices!; mesh.RecalculateBounds();
+        Unity6Mesh.Vertices(mesh!, vertices!); mesh!.RecalculateBounds();
         bool flashing = IsFlashing(value);
         Color tint;
         if (flashing && ScopeStickerRules.TryHex(value.HitColor, out var rgb))
@@ -247,7 +256,7 @@ internal static partial class ScopeSticker
         }
         else tint = new Color(1, 1, 1, value.Opacity);
         for (int i = 0; i < 4; i++) vertexColors![i] = tint;
-        mesh.colors = vertexColors!;
+        Unity6Mesh.Colors(mesh, vertexColors!);
         material!.color = Color.white;
         material.mainTexture = flashing || (value.ColorMode != 0 && value.ColorUseMask) ? WhiteMask() : texture;
         // Draw after TAA/postprocessing in optic UV space. Neither weapon sway,
@@ -260,7 +269,7 @@ internal static partial class ScopeSticker
             // blits run per frame; the mask and lookup table are built once.
             commands.Blit(color, new RenderTargetIdentifier(grayTarget!), grayscale!, 0);
             commands.Blit(new RenderTargetIdentifier(grayTarget!), new RenderTargetIdentifier(contrastTarget!), curves!, 0);
-            mesh.uv2 = backgroundUvs!; draw = contrastDraw!;
+            Unity6Mesh.Uv(mesh, backgroundUvs!, 1); draw = contrastDraw!;
         }
         commands.SetRenderTarget(color, new RenderTargetIdentifier(BuiltinRenderTextureType.None));
         commands.SetViewport(target.pixelRect);
@@ -281,14 +290,14 @@ internal static partial class ScopeSticker
 
     private static void Failed(Exception error)
     {
-        Detach();
+        Detach(true);
         ShutdownEffects();
         if (Time.unscaledTime < nextAttempt) return;
         nextAttempt = Time.unscaledTime + 20;
         notice = "倍镜贴纸：" + error.Message; Plugin.Self.Log.LogWarning(notice);
     }
 
-    private static void Detach()
+    private static void Detach(bool releaseContrast = false)
     {
         if (commands != null)
         {
@@ -296,16 +305,18 @@ internal static partial class ScopeSticker
             finally { commands.Clear(); commands.Dispose(); commands = null; }
         }
         camera = null; lastRenderFrame = -10;
-        ReleaseContrastTargets(); ClearFlash();
+        if (releaseContrast) ReleaseContrastTargets();
+        ClearFlash();
     }
 
     internal static void Shutdown()
     {
+        ShutdownWarmup();
         ResetRange();
         if (Editing) EndEdit(false);
         editGate.Reset();
         if (callback != null) { Camera.onPreRender -= callback; callback = null; }
-        Detach();
+        Detach(true);
         ShutdownEffects();
         if (mesh != null) UnityEngine.Object.Destroy(mesh);
         if (material != null) UnityEngine.Object.Destroy(material);

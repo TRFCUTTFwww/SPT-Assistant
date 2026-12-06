@@ -17,7 +17,7 @@ internal static class ImpactAiSpawner {
   toyOnly=FeatureConfig.Bind(section,"Toy gun only","仅绑定玩具枪",true,"仅 20×1 毫米玩具枪触发；关闭后所有玩家枪械均可触发。");
   role=FeatureConfig.Bind(section,"Impact AI role","弹着点 AI 类型","assault");count=FeatureConfig.Bind(section,"Impact AI count","每次弹着点生成数量","1");
   difficulty=FeatureConfig.Bind(section,"Impact AI difficulty","弹着点 AI 难度",1,"0 简单／1 普通／2 困难／3 极难",new AcceptableValueRange<int>(0,3));
-  cooldown=FeatureConfig.Bind(section,"Impact spawn interval","弹着点生成间隔（秒）",1f,"限制连射产生的请求数量；生成队列最多等待 16 个请求。",new AcceptableValueRange<float>(.05f,30));
+  cooldown=FeatureConfig.Bind(section,"Impact spawn interval","弹着点生成间隔（秒）",1f,"控制连续开火的提交间隔，生成请求按队列依次处理。",new AcceptableValueRange<float>(.05f,30));
   plugin.Patches.Patch(AccessTools.Method(typeof(Shot),"HandleCollision"),postfix:new HarmonyMethod(typeof(ImpactAiSpawner),nameof(Collided)));
   plugin.Log.LogInfo("Impact AI spawning ready: real local bullet collision, toy-only option, per-trigger deduplication and queued native activation");
  }

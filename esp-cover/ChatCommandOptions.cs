@@ -5,12 +5,13 @@ using System.Text.Json;
 namespace LocalSpt5Esp;
 // A final JSON object augments existing positional syntax. Never interpreted as code.
 internal static class ChatCommandOptions {
- internal const int MaximumInput=16384;
- internal static JsonElement? Take(ref string[] args){if(args.Length==0||!args[^1].StartsWith('{'))return null;using var doc=JsonDocument.Parse(args[^1],new JsonDocumentOptions{MaxDepth=20});var value=doc.RootElement.Clone();args=args[..^1];return value;}
+ internal const int MaximumInput=int.MaxValue;
+ internal static JsonElement? Take(ref string[] args){if(args.Length==0||!args[^1].StartsWith('{'))return null;using var doc=JsonDocument.Parse(args[^1],new JsonDocumentOptions{MaxDepth=int.MaxValue});var value=doc.RootElement.Clone();args=args[..^1];return value;}
  internal static void Keys(JsonElement value,params string[] allowed){if(value.ValueKind!=JsonValueKind.Object)throw new ArgumentException("配置必须是 JSON 对象。");var seen=new HashSet<string>(StringComparer.Ordinal);foreach(var p in value.EnumerateObject())if(!seen.Add(p.Name)||!allowed.Contains(p.Name,StringComparer.Ordinal))throw new ArgumentException("未知或重复参数："+p.Name+"；支持："+string.Join(", ",allowed));}
  internal static bool Has(JsonElement? value,string key)=>value is {} v&&v.TryGetProperty(key,out _);
- internal static string String(JsonElement v,string key,int max=128){var e=v.GetProperty(key);if(e.ValueKind!=JsonValueKind.String||e.GetString() is not string s||s.Length is <1||s.Length>max)throw new ArgumentException(key+" 需要非空字符串（最多 "+max+" 字符）。");return s;}
- internal static double Number(JsonElement v,string key,double min,double max,bool integer=false){var e=v.GetProperty(key);if(e.ValueKind!=JsonValueKind.Number||!e.TryGetDouble(out double n)||!double.IsFinite(n)||n<min||n>max||integer&&n!=Math.Truncate(n))throw new ArgumentException(key+" 数值超出范围或类型不正确。");return n;}
+ internal static string String(JsonElement v,string key,int max=int.MaxValue){var e=v.GetProperty(key);if(e.ValueKind!=JsonValueKind.String||e.GetString() is not string s||s.Length<1)throw new ArgumentException(key+" 需要非空字符串。");return s;}
+ internal static double Number(JsonElement v,string key,double min,double max,bool integer=false){var e=v.GetProperty(key);if(e.ValueKind!=JsonValueKind.Number||!e.TryGetDouble(out double n)||!double.IsFinite(n)||n<min||n>max||integer&&(n<int.MinValue||n>int.MaxValue||n!=Math.Truncate(n)))throw new ArgumentException(key+" 数值类型不正确。");return n;}
+ internal static float Single(JsonElement v,string key,double min,double max){double n=Number(v,key,min,max);if(n<-float.MaxValue||n>float.MaxValue)throw new ArgumentException(key+" 超出 Single 数值类型。");return(float)n;}
  internal static bool Bool(JsonElement v,string key){var e=v.GetProperty(key);if(e.ValueKind is not (JsonValueKind.True or JsonValueKind.False))throw new ArgumentException(key+" 需要 true 或 false。");return e.GetBoolean();}
  internal static readonly string[] ItemKeys={"durability","maxDurability","medicalResource","foodResource","keyRemaining","poisonUses","resource","repairKitResource","toggledOn","foundInRaid","attachments","contents","cartridges","weapon","dogtag"};
  internal static readonly string[] ActorKeys={"name","totalHealth","healthPercent","bodyHealth","paused","invincible","cleanEffects","playerRelation","aiRelation","effects","scene"};

@@ -13,7 +13,7 @@ namespace LocalSpt5Esp;
 
 internal static class ServerJsonEditorPanel
 {
-    const int Limit = 250000;
+    const int Limit = int.MaxValue;
     const string Control = "LocalServerJsonEditorArea";
     static Task<string>? request, check;
     static Task<string?>? dialog;

@@ -28,7 +28,7 @@ internal static class ContainerRendering {
   }
   foreach(var group in root.GetComponentsInChildren<LODGroup>(true)){
    var levels=group.GetLODs();var first=levels.FirstOrDefault(level=>level.renderers!=null&&level.renderers.Length>0);
-   if(first.renderers==null||first.renderers.Length==0)continue;
+   if(first?.renderers==null||first.renderers.Length==0)continue;
    var highest=new HashSet<IntPtr>(first.renderers.Where(r=>r!=null).Select(r=>r.Pointer));
    group.enabled=false;
    foreach(var level in levels)if(level.renderers!=null)foreach(var renderer in level.renderers)if(renderer!=null)renderer.enabled=highest.Contains(renderer.Pointer);

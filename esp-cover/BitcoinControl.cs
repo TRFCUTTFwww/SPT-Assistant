@@ -57,7 +57,7 @@ internal static class BitcoinControl {
  }
  static (BitcoinStatus? Status,bool Running) ReadStatus(string path){
   try{var value=JsonSerializer.Deserialize<BitcoinStatus>(File.ReadAllText(path));if(value==null)return(null,false);
-   using var process=Process.GetProcessById(value.ServerPid);return(value,!process.HasExited&&process.ProcessName=="SPT.Server");
+   return(value,ServerProcessStatus.Running(value.ServerPid,value.UpdatedUtc));
   }catch{return(null,false);}
  }
  static void Action(Action action){try{action();}catch(Exception e){notice=e.Message;FeatureToasts.Show(notice);}}

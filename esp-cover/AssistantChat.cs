@@ -21,10 +21,10 @@ internal static partial class RaidChat {
  internal static void KeepCursor(){if(Open){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
  internal static void Tick(){CaptureInput();RaidCommands.Tick();while(completions.TryDequeue(out var action))action();string key=Session();if(key!=session){client?.Dispose();client=null;session=key;reply="";lines.Clear();history.Clear();retryAt=0;RaidCommands.Reset();}if(enabled?.Value!=true){client?.Dispose();client=null;return;}if(client==null&&key.Length>0&&Time.unscaledTime>=retryAt){retryAt=Time.unscaledTime+60;try{client=new(key);}catch{Output("无法读取聊天身份。请检查 Windows 用户和 chat 目录权限；没有自动重置密钥。",true);}}if(client==null)return;while(client.TryNotice(out var notice))Output(notice);while(client.TryReceive(out var packet)){var p=client.Peers.FirstOrDefault(p=>p.Profile==packet.Peer);string name=p?.Name??packet.Peer;var msg=packet.Message;if(msg.Kind is not ("chat" or "whisper" or "me"))continue;if(msg.Text.Length>2000)continue;Output(msg.Kind=="me"?"* "+name+" "+Clean(msg.Text):msg.Kind=="whisper"?"[私信] "+name+": "+Clean(msg.Text):name+": "+Clean(msg.Text));if(msg.Kind=="whisper")reply=packet.Peer;}}
  static string Clean(string text)=>new(text.Select(c=>char.IsControl(c)&&c!='\n'?' ':c).ToArray());
- internal static void Output(string value,bool error=false){foreach(string line in Clean(value).Split('\n')){lines.Add(new(line,Time.unscaledTime,error?new Color(1,.55f,.5f):Color.white));if(lines.Count>200)lines.RemoveAt(0);}scroll.y=float.MaxValue;}
+ internal static void Output(string value,bool error=false){foreach(string line in Clean(value).Split('\n')){lines.Add(new(line,Time.unscaledTime,error?new Color(1,.55f,.5f):Color.white));}scroll.y=float.MaxValue;}
  static void Submit(){
   string value=input.Trim();if(value.Length==0)return;
-  if(history.Count==0||history[^1]!=value)history.Add(value);if(history.Count>100)history.RemoveAt(0);
+  if(history.Count==0||history[^1]!=value)history.Add(value);
   completion.Reset();
   try{if(ChatCommandSyntax.IsCommand(value))Command(value[1..]);else Send(value.StartsWith("//",StringComparison.Ordinal)?value[1..]:value,null,"chat");ReplaceInput("",0);}
   catch(Exception e){Output(e.Message,true);ReplaceInput(input,input.Length);}

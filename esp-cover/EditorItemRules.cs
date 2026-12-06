@@ -17,5 +17,5 @@ internal static class EditorItemRules {
   foreach(var pair in entries){pair.Value["_id"]=mapping[pair.Key];if(pair.Key==root){pair.Value.Remove("parentId");pair.Value.Remove("slotId");pair.Value.Remove("location");}else pair.Value["parentId"]=mapping[pair.Value["parentId"]!.GetValue<string>()];}
   newRoot=mapping[root];return data;
  }
- internal static float Distance(float value,float wheel){if(!float.IsFinite(value)||!float.IsFinite(wheel))throw new ArgumentException("Invalid holding distance.");return Math.Clamp(value+wheel*Math.Max(1,value*.15f),1,100);}
+ internal static float Distance(float value,float wheel){if(!float.IsFinite(value)||!float.IsFinite(wheel))throw new ArgumentException("Invalid holding distance.");return Math.Max(1,(float)Math.Clamp((double)value+wheel*Math.Max(1,value*.15f),-float.MaxValue,float.MaxValue));}
 }

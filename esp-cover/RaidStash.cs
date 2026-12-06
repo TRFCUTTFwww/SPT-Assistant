@@ -93,7 +93,7 @@ internal static class RaidStash {
   if(actor!=local.Pointer){if(request!=null&&!request.IsCompleted)return;Reset();actor=local.Pointer;}
   if(request?.IsCompleted==true){bool wasLoading=loading;request.GetAwaiter().GetResult();using var doc=JsonDocument.Parse(request.Result);request=null;loading=false;var root=doc.RootElement;
    if(root.TryGetProperty("err",out var error)&&error.GetInt32()!=0){Fail(root.TryGetProperty("errmsg",out var message)?message.GetString()??"保存失败":"保存失败");next=Time.unscaledTime+15;return;}
-   var data=CharacterDataPanel.Data(root);if(wasLoading)Load(data);else{revision=data.GetProperty("revision").GetString()!;saved=sent;changes.Acknowledge(sentChange);}
+   var data=CharacterDataPanel.Data(root);if(wasLoading)Load(data);else{revision=data.GetProperty("revision").GetString()!;saved=sent;changes.Acknowledge(sentChange);WarehouseTargets.InvalidateSnapshot();}
    if(finishStop!=null){Save();if(request==null&&Local?.InventoryController?.HasActiveEvents!=true){var stop=finishStop;finishStop=null;stop();}return;}
   }
   if((!enabled.Value&&!ready)||Time.unscaledTime<next)return;

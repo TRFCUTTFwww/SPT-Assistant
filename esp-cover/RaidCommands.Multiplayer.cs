@@ -8,12 +8,18 @@ namespace LocalSpt5Esp;
 // Optional reflection only: single-player installations never need a Fika assembly.
 internal static class ChatFikaSession {
  static Type? backend;
+ static PropertyInfo? clientType;
+ static volatile bool dirty=true;
+ static bool watching;
+ static void AssemblyLoaded(object? sender,AssemblyLoadEventArgs args)=>dirty=true;
+ internal static void Reset(){if(watching)AppDomain.CurrentDomain.AssemblyLoad-=AssemblyLoaded;watching=false;dirty=true;backend=null;clientType=null;}
  internal static int Role {
   get {
    try {
-    backend??=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("Fika.Core.Main.Utils.FikaBackendUtils",false)).FirstOrDefault(t=>t!=null);
+    if(!watching){AppDomain.CurrentDomain.AssemblyLoad+=AssemblyLoaded;watching=true;}
+    if(dirty){dirty=false;backend=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("Fika.Core.Main.Utils.FikaBackendUtils",false)).FirstOrDefault(t=>t!=null);clientType=backend?.GetProperty("ClientType",BindingFlags.Public|BindingFlags.Static);}
     if(backend==null)return 0;
-    return Convert.ToInt32(backend.GetProperty("ClientType",BindingFlags.Public|BindingFlags.Static)?.GetValue(null)??-1);
+    return Convert.ToInt32(clientType?.GetValue(null)??-1);
    }catch{return -1;}
   }
  }

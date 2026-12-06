@@ -7,7 +7,6 @@ using EFT;
 using EFT.InventoryLogic;
 using UnityEngine;
 namespace LocalSpt5Esp;
-internal sealed record AttachmentSlot(string Id,string Name,bool Locked,bool Required,string? DefaultTemplate,HashSet<string> Allowed,HashSet<string> Excluded);
 internal sealed record AttachmentCartridge(string Template,int Count,ItemComponentParameters Parameters);
 internal sealed class ItemAttachmentNode {
  public ItemAttachmentNode(){}
@@ -25,7 +24,8 @@ internal static class ItemAttachments {
  static readonly MenuRowLayout rows=new();
  static string rowKey="";
  internal static void Reset(string template){root=NewNode(template,0);path.Clear();path.Add(root);parameterEditor=null;activeSlot=search="";page="附件槽位";scroll=Vector2.zero;}
- internal static ItemAttachmentNode NewNode(string template,int depth){var node=new ItemAttachmentNode{Template=template};if(depth<8)foreach(var slot in ItemSpawner.SlotsFor(template))if(slot.DefaultTemplate is string child&&child!=template)node.Children[slot.Id]=NewNode(child,depth+1);return node;}
+ internal static ItemAttachmentNode NewNode(string template,int depth)=>DefaultNode(template,new(StringComparer.Ordinal));
+ static ItemAttachmentNode DefaultNode(string template,HashSet<string> ancestors){var node=new ItemAttachmentNode{Template=template};if(!ancestors.Add(template))return node;foreach(var slot in ItemSpawner.SlotsFor(template))if(slot.DefaultTemplate is string child&&!ancestors.Contains(child))node.Children[slot.Id]=DefaultNode(child,ancestors);ancestors.Remove(template);return node;}
  internal static ItemAttachmentNode Capture(){Commit();return JsonSerializer.Deserialize<ItemAttachmentNode>(JsonSerializer.Serialize(root))!;}
  internal static void Restore(ItemAttachmentNode value){root=JsonSerializer.Deserialize<ItemAttachmentNode>(JsonSerializer.Serialize(value))!;path.Clear();path.Add(root);parameterEditor=null;activeSlot=search="";page="附件槽位";scroll=Vector2.zero;}
  static void Commit(){if(parameterEditor!=null)path[^1].Parameters=parameterEditor.Read();}
@@ -63,9 +63,9 @@ internal static class ItemAttachments {
   for(int i=visible.First;i<visible.End;i++){var item=matches[i];if(InterfaceMenu.WrappedButton(new Rect(0,rows.Tops[i],view.width-24,rows.Heights[i]),item.Name,installed&&currentNode!.Template==item.Id))node.Children[selected.Id]=NewNode(item.Id,0);}
   GUI.EndScrollView();
  }
- internal static void Apply(Item item,ItemFactory factory,ItemAttachmentNode specification,bool? inheritedFir=null){ApplyChildren(item,factory,specification,inheritedFir,0);}
- static void ApplyChildren(Item parent,ItemFactory factory,ItemAttachmentNode node,bool? inheritedFir,int depth){
-  if(depth>128)throw new ArgumentException("附件层级包含循环引用。");
+ internal static void Apply(Item item,ItemFactory factory,ItemAttachmentNode specification,bool? inheritedFir=null){ApplyChildren(item,factory,specification,inheritedFir,new());}
+ static void ApplyChildren(Item parent,ItemFactory factory,ItemAttachmentNode node,bool? inheritedFir,HashSet<ItemAttachmentNode> ancestors){
+  if(!ancestors.Add(node))throw new ArgumentException("附件层级包含循环引用。");
   if(node.Cartridges.Count>0){var magazine=parent.TryCast<Magazine>()??throw new ArgumentException("弹药预设的父物品不是弹匣。");var slot=magazine.Cartridges;if(slot.Count!=0)throw new ArgumentException("默认弹匣已有弹药。");foreach(var specification in node.Cartridges){var ammo=factory.CreateItem(factory.NextId.ToString(),specification.Template,null)?.TryCast<Ammo>()??throw new ArgumentException("弹药创建失败。");ammo.StackObjectsCount=specification.Count;specification.Parameters.Apply(ammo,inheritedFir);if(!slot.Add(ammo,false).Succeeded)throw new ArgumentException("弹药装填失败。");}}
   foreach(var pair in node.Children){
    var definition=ItemSpawner.SlotsFor(node.Template).FirstOrDefault(slot=>slot.Id==pair.Key)??throw new ArgumentException("物品没有附件槽位："+pair.Key);
@@ -76,21 +76,23 @@ internal static class ItemAttachments {
    if(slot.Locked&&slot.ContainedItem!=null&&slot.ContainedItem.StringTemplateId!=pair.Value.Template)throw new ArgumentException("不能替换固定组件。");
    var child=factory.CreateItem(factory.NextId.ToString(),pair.Value.Template,null)??throw new ArgumentException("附件生成失败。");
    pair.Value.Parameters.Apply(child,inheritedFir);bool? fir=pair.Value.Parameters.FoundInRaid??inheritedFir;
-   ApplyChildren(child,factory,pair.Value,fir,depth+1);
+   ApplyChildren(child,factory,pair.Value,fir,ancestors);
    if(slot.ContainedItem!=null&&!slot.RemoveItemWithoutRestrictions().Succeeded)throw new ArgumentException("无法替换默认附件。");
    var result=slot.Locked?slot.AddWithoutRestrictions(child):slot.Add(child,false,true);
    if(!result.Succeeded)throw new ArgumentException("附件安装失败，可能与其他附件冲突。");
   }
+  ancestors.Remove(node);
  }
- internal static void AppendMail(List<Dictionary<string,object?>> items,string rootRef,ItemAttachmentNode node,bool? inheritedFir=null,int depth=0){
-  if(depth>128)throw new ArgumentException("附件层级包含循环引用。");
+ internal static void AppendMail(List<Dictionary<string,object?>> items,string rootRef,ItemAttachmentNode node,bool? inheritedFir=null,int depth=0,HashSet<ItemAttachmentNode>? ancestors=null){
+  ancestors??=new();if(!ancestors.Add(node))throw new ArgumentException("附件层级包含循环引用。");
   int position=0;foreach(var cartridge in node.Cartridges){var attributes=cartridge.Parameters.Attributes();if(!attributes.ContainsKey("foundInRaid")&&inheritedFir.HasValue)attributes["foundInRaid"]=inheritedFir.Value;items.Add(new Dictionary<string,object?>{{"ref","cartridge_"+items.Count},{"template",cartridge.Template},{"parent",rootRef},{"slot","cartridges"},{"location",position++},{"count",cartridge.Count},{"attributes",attributes}});}
   foreach(var pair in node.Children){
    var definition=ItemSpawner.SlotsFor(node.Template).FirstOrDefault(slot=>slot.Id==pair.Key)??throw new ArgumentException("物品没有附件槽位。");
    if(!ItemSpawner.Compatible(pair.Value.Template,definition.Allowed,definition.Excluded))throw new ArgumentException("不兼容的附件。");
    string id="part_"+items.Count;var properties=pair.Value.Parameters.Attributes();if(!properties.ContainsKey("foundInRaid")&&inheritedFir.HasValue)properties["foundInRaid"]=inheritedFir.Value;
    var spec=new Dictionary<string,object?>{{"ref",id},{"template",pair.Value.Template},{"parent",rootRef},{"slot",pair.Key},{"count",1}};if(properties.Count>0)spec["attributes"]=properties;items.Add(spec);
-   AppendMail(items,id,pair.Value,pair.Value.Parameters.FoundInRaid??inheritedFir,depth+1);
+   AppendMail(items,id,pair.Value,pair.Value.Parameters.FoundInRaid??inheritedFir,depth+1,ancestors);
   }
+  ancestors.Remove(node);
  }
 }

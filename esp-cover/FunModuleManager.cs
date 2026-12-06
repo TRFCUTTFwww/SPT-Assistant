@@ -17,10 +17,16 @@ internal static class FunModuleManager {
  static string Root=>Path.Combine(BepInEx.Paths.PluginPath,"UniversalModHost");
  static Task<string?>? picker;static Task<string>? importing;static string selected="modules",message="",confirmDelete="";static float next,confirmUntil;static Vector2 listScroll,manageScroll;
  internal static bool CanReload=>picker==null&&importing==null;
+ static bool scanned,wasVisible,maintenancePending;
  internal static void Tick(){
   if(picker?.IsCompleted==true){try{string? file=picker.GetAwaiter().GetResult();if(file!=null)importing=Task.Run(()=>FunModulePackage.Install(file,Root));}catch(Exception e){message=e.GetBaseException().Message;}picker=null;}
-  if(importing?.IsCompleted==true){try{selected=importing.GetAwaiter().GetResult();message="";next=0;}catch(Exception e){message=e.GetBaseException().Message;}importing=null;}
-  if(Time.unscaledTime<next)return;next=Time.unscaledTime+1;panels.Clear();installed.Clear();
+  if(importing?.IsCompleted==true){try{selected=importing.GetAwaiter().GetResult();message="";next=0;scanned=false;}catch(Exception e){message=e.GetBaseException().Message;}importing=null;}
+  bool visible=InterfaceMenu.FunModulesPage;
+  if(visible&&!wasVisible)next=0;
+  if(!visible&&wasVisible)panels.Clear();
+  wasVisible=visible;
+  if(!visible&&scanned&&!maintenancePending)return;
+  if(Time.unscaledTime<next)return;next=Time.unscaledTime+1;scanned=true;panels.Clear();installed.Clear();
   var ready=new HashSet<string>(StringComparer.Ordinal);var removing=new HashSet<string>(StringComparer.Ordinal);
   try{using var status=JsonDocument.Parse(File.ReadAllText(Path.Combine(Root,"host-status.json")));if(status.RootElement.GetProperty("processId").GetInt32()==Environment.ProcessId)foreach(var module in status.RootElement.GetProperty("modules").EnumerateArray())if(module.GetProperty("ready").GetBoolean())ready.Add(module.GetProperty("id").GetString()!);}catch{}
   string modules=Path.Combine(Root,"modules");
@@ -33,7 +39,9 @@ internal static class FunModuleManager {
     installed.Add((id,title,enabled,state,deleting));
    }catch(Exception e){installed.Add((id,id,false,e.GetBaseException().Message,deleting));}
   }
+  maintenancePending=removing.Count>0;
   if(removing.Contains(selected))selected="modules";
+  if(!visible)return;
   foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies().Reverse()){
    try{if(!assembly.GetReferencedAssemblies().Any(a=>a.Name=="Local.ModHost.Contracts"))continue;
     foreach(var type in assembly.GetExportedTypes()){
@@ -62,9 +70,9 @@ internal static class FunModuleManager {
     if(picker!=null||importing!=null)continue;
     if(InterfaceMenu.Button(new(body.width-192,y,78,30),module.Enabled?"关闭":"启用")){try{FunModulePackage.SetEnabled(Root,module.Id,!module.Enabled);next=0;message="";confirmDelete="";}catch(Exception e){message=e.GetBaseException().Message;}}
     bool confirming=confirmDelete==module.Id&&Time.unscaledTime<confirmUntil;
-    if(InterfaceMenu.Button(new(body.width-106,y,78,30),confirming?"确认删除":"删除",confirming)){if(!confirming){confirmDelete=module.Id;confirmUntil=Time.unscaledTime+5;}else try{FunModulePackage.BeginRemoval(Root,module.Id);confirmDelete="";next=0;message="正在卸载，等待当前操作完成";}catch(Exception e){message=e.GetBaseException().Message;}}
+    if(InterfaceMenu.Button(new(body.width-106,y,78,30),confirming?"确认删除":"删除",confirming)){if(!confirming){confirmDelete=module.Id;confirmUntil=Time.unscaledTime+5;}else try{FunModulePackage.BeginRemoval(Root,module.Id);maintenancePending=true;confirmDelete="";next=0;message="正在卸载，等待当前操作完成";}catch(Exception e){message=e.GetBaseException().Message;}}
    }}finally{GUI.EndScrollView();}
  }
- internal static void Reset(){panels.Clear();installed.Clear();confirmDelete="";next=0;}
+ internal static void Reset(){panels.Clear();installed.Clear();confirmDelete="";next=0;scanned=wasVisible=maintenancePending=false;}
  internal static object Diagnostics()=>new{loaded=panels.Select(p=>new{id=p.Id,title=p.Title}),installed=installed.Select(m=>new{id=m.Id,name=m.Name,enabled=m.Enabled,status=m.Status})};
 }

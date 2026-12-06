@@ -22,7 +22,7 @@ internal static class BuffPeerRegressionChecks {
   var stim=native.MainModule.GetTypes().Single(t=>t.FullName=="EFT.HealthSystem.ActiveHealthController/Stimulator/Buff");
   foreach(string getter in new[]{"get_BodyPart","get_Value","get_WholeTime","get_Active","get_Processed"})Check(stim.Methods.Any(m=>m.Name==getter),"native sub-buff getter exists: "+getter);
   var hud=core.MainModule.Types.Single(t=>t.Name=="AiBuffHud");var tick=Calls(hud.Methods.Single(m=>m.Name=="Tick"));
-  Check(tick.Any(m=>m.DeclaringType.Name=="CrosshairProbe"&&m.Name=="Read")&&tick.Any(m=>m.DeclaringType.Name=="OpticCameraManager"&&m.Name=="get_Camera")&&tick.Any(m=>m.DeclaringType.Name=="FikaTeams"&&m.Name=="IsAi"),"crosshair HUD follows scope camera and rejects human Fika peers");
+  Check(tick.Any(m=>m.DeclaringType.Name=="CrosshairProbe"&&m.Name=="Read")&&tick.Any(m=>m.Name=="get_OpticCameraManager")&&tick.Any(m=>m.Name=="get_CurrentOpticSight")&&tick.Any(m=>m.Name=="get_Camera"&&m.ReturnType.FullName=="UnityEngine.Camera")&&tick.Any(m=>m.DeclaringType.Name=="FikaTeams"&&m.Name=="IsAi"),"crosshair HUD follows scope camera and rejects human Fika peers");
   var overlay=core.MainModule.Types.Single(t=>t.Name=="Overlay");
   Check(Calls(overlay.Methods.Single(m=>m.Name=="LateUpdate")).Any(m=>m.DeclaringType.Name=="AiBuffHud"&&m.Name=="Tick")&&Calls(overlay.Methods.Single(m=>m.Name=="OnGUI")).Any(m=>m.DeclaringType.Name=="AiBuffHud"&&m.Name=="Draw"),"HUD updates and draws independently from people/loot toggles");
   Check(Calls(overlay.Methods.Single(m=>m.Name=="DrawFixedMarkers")).Any(m=>m.DeclaringType.Name=="AiBuffHud"&&m.Name=="get_Visible"),"AI and container detail panels share the left screen region without overlap");

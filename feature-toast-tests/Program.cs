@@ -44,15 +44,25 @@ try {
  FeatureToasts.Initialize(new Plugin(config));
  center.Value = false;
  Check(Pending().Length == 1, "reload can subscribe again without duplicate notices");
+ raids.Value = true;
+ Check(Pending().Length == 2 && Message(1) == "事件通知 · 已开启", "generic Enabled key falls back to section heading instead of bare Enabled/启用");
+ var generic= config.Bind("99. 任务跟踪", "Show",false,new ConfigDescription("",null,new CnConfig.ConfigurationManagerAttributes{DispName="显示"}));
+ generic.Value=true;
+ Check(Message(2)=="任务跟踪 · 已开启","generic Chinese display name falls back to its feature heading");
+ var named=config.Bind("99. 任务跟踪","Enabled",false,new ConfigDescription("",null,new CnConfig.ConfigurationManagerAttributes{DispName="追踪任务所需物资"}));
+ named.Value=true;
+ Check(Message(3)=="追踪任务所需物资 · 已开启","specific display name is retained even when the config key is generic");
+ var amount=config.Bind("99. 任务跟踪","Maximum",1);amount.Value=2;
+ Check(Pending().Length==4,"numeric settings do not produce toggle notifications");
  UnityCompat.Depth=17;UnityEngine.GUI.enabled=false;
  FeatureToasts.Draw();
- Check(Pending().Length==0&&InterfaceMenu.Drawn.Count==1&&InterfaceMenu.Drawn[0].EndsWith("已关闭"),"disabled modal controls do not defer queued failure messages");
+ Check(Pending().Length==0&&InterfaceMenu.Drawn.Count==4&&InterfaceMenu.Drawn.Contains("Kill center marker · 已关闭"),"disabled modal controls do not defer queued failure messages");
  Check(UnityCompat.Depth==17&&!UnityEngine.GUI.enabled,"toast drawing restores the dialog depth and enabled state");
  InterfaceMenu.FailDraw=true;
  try{FeatureToasts.Draw();}catch(InvalidOperationException){}
  Check(UnityCompat.Depth==17&&!UnityEngine.GUI.enabled,"failed rendering also restores the caller GUI state");
  InterfaceMenu.FailDraw=false;DirectorStage.ModNotifications=false;FeatureToasts.Show("hidden");FeatureToasts.Draw();
- Check(Pending().Length==0&&InterfaceMenu.Drawn.Count==1,"disabled notifications still clear pending messages");
+ Check(Pending().Length==0&&InterfaceMenu.Drawn.Count==4,"disabled notifications still clear pending messages");
  DirectorStage.ModNotifications=true;
  using var core = AssemblyDefinition.ReadAssembly(args[0]);
  var runtime = core.MainModule.Types.Single(t => t.Name == "RuntimeModule");
@@ -74,5 +84,11 @@ try {
   var index = Enumerable.Range(0, instructions.Count).Single(i => instructions[i].Operand as string == name);
   Check(instructions[index + 1].OpCode.Code == Mono.Cecil.Cil.Code.Ldc_I4_0, "compiled default is off: " + name);
  }
+ FeatureToasts.Shutdown();
+ var noclipConfig=new ConfigFile(Path.Combine(home,"noclip.cfg"),false){SaveOnConfigSet=false};
+ var noclip=noclipConfig.Bind("20. Movement","Noclip",false,new ConfigDescription("",null,new CnConfig.ConfigurationManagerAttributes{DispName="Noclip 穿墙飞行"}));
+ FeatureToasts.Initialize(new Plugin(noclipConfig));
+ noclip.Value=true;noclip.Value=false;
+ Check(Pending().Length==2&&Message(0)=="Noclip 穿墙飞行 · 已开启"&&Message(1)=="Noclip 穿墙飞行 · 已关闭","noclip configuration emits exactly one notice for each enable and disable");
  Console.WriteLine($"Passed {checks} feature notification checks.");
 } finally { FeatureToasts.Shutdown(); Directory.Delete(home, true); }

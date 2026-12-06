@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using System.Globalization;
 using Comfort.Common;
 using EFT;
 using EFT.CameraControl;
@@ -35,7 +36,7 @@ internal static partial class ScopeSticker
         inputFrame = Time.frameCount;
         editGate.Tick(inputFrame, Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2));
         bool external = InterfaceMenu.Open || RaidChat.Open || FloatingStatus.Capturing || WorldEditor.ModalOpen ||
-            ItemInventoryEditor.Open || DirectorStage.FreeActive || (!Application.isFocused && importTask == null);
+            ItemInventoryEditor.Open || ItemPickupRuleModal.Open || DirectorStage.FreeActive || (!Application.isFocused && importTask == null);
         if (Editing)
         {
             if (external || Target() == null || !Context()) { CancelEdit(); return; }
@@ -128,10 +129,10 @@ internal static partial class ScopeSticker
             if (string.IsNullOrEmpty(path)) return null;
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (stream.Length > ScopeStickerStore.MaximumImageBytes || stream.Length < 24)
-                throw new InvalidDataException("请选择不超过 4096 × 4096、16 MB 的 PNG 或 JPG 图片。");
+                throw new InvalidDataException("请选择有效的 PNG 或 JPG 图片。");
             var bytes = new byte[(int)stream.Length]; await stream.ReadExactlyAsync(bytes).ConfigureAwait(false);
             if (!ScopeStickerImage.TrySize(bytes, out _, out _, out _))
-                throw new InvalidDataException("请选择不超过 4096 × 4096、16 MB 的 PNG 或 JPG 图片。");
+                throw new InvalidDataException("请选择有效的 PNG 或 JPG 图片。");
             return new ImportResult(bytes, Path.GetFileName(path), session, scope);
         });
         notice = "正在选择图片…";
@@ -273,10 +274,24 @@ internal static partial class ScopeSticker
         }
     }
 
+    private static readonly System.Collections.Generic.Dictionary<string, (float Value, string Text)> numericDrafts = new();
     private static float EditorSlider(float xPos, ref float yPos, float w, string title, float value, float low, float high, string unit = "%")
     {
-        InterfaceMenu.Label(new Rect(xPos, yPos, 120, 24), I18n.Text(title) + $"  {value:F1}" + unit, null, 12, translate: false);
-        float result = InterfaceMenu.Slider(new Rect(xPos + 126, yPos + 5, Math.Max(30, w - 126), 20), value, low, high);
+        string key = editScopeKey + ":" + draft?.Image + ":" + title + ":" + unit;
+        if (!numericDrafts.TryGetValue(key, out var input) || input.Value != value)
+            input = (value, value.ToString("G9", CultureInfo.InvariantCulture));
+        InterfaceMenu.Label(new Rect(xPos, yPos, 78, 24), I18n.Text(title) + unit, null, 12, translate: false);
+        string text = InterfaceMenu.Field(new Rect(xPos + 80, yPos, 82, 24), input.Text);
+        float result = value;
+        if (text != input.Text && float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && float.IsFinite(parsed))
+        {
+            if (title == "透明度") result = Math.Clamp(parsed, 0, 100);
+            else if (title is not ("宽度" or "闪烁时长") || parsed > 0) result = parsed;
+        }
+        float shown = Math.Clamp(value, low, high);
+        float slider = InterfaceMenu.Slider(new Rect(xPos + 170, yPos + 5, Math.Max(30, w - 170), 20), shown, low, high);
+        if (slider != shown) { result = slider; text = result.ToString("G9", CultureInfo.InvariantCulture); }
+        numericDrafts[key] = (result, text);
         yPos += 29; return result;
     }
 
@@ -357,7 +372,7 @@ internal static partial class ScopeSticker
                 rangeOffsetX.Value = 18f; rangeOffsetY.Value = 14f;
                 notice = "测距窗已恢复默认偏移位置。";
             }
-            InterfaceMenu.Label(new Rect(4, baseY + 102, w - 8, 24), $"PNG / JPG · ≤4096×4096 · ≤16 MB · 图库 {store?.Images.Count ?? 0} 张", null, 12, translate: false);
+            InterfaceMenu.Label(new Rect(4, baseY + 102, w - 8, 24), $"PNG / JPG · 图库 {store?.Images.Count ?? 0} 张", null, 12, translate: false);
             InterfaceMenu.Paragraph(new Rect(4, baseY + 130, w - 8, 40), notice.Length > 0 ? notice : "导入图片会复制到本地图片库，保留原图透明度。", null, 12);
 
             float colorY = baseY + 176;

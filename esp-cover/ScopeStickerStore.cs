@@ -31,16 +31,16 @@ internal sealed record ScopeStickerProfile
     internal ScopeStickerProfile Normalized() => this with
     {
         Image = ScopeStickerStore.ValidImageId(Image) ? Image : "",
-        Name = (Name ?? "")[..Math.Min(Name?.Length ?? 0, 200)],
-        Width = float.IsFinite(Width) ? Math.Clamp(Width, 1, 150) : 32,
-        X = float.IsFinite(X) ? Math.Clamp(X, -150, 150) : 8,
-        Y = float.IsFinite(Y) ? Math.Clamp(Y, -150, 150) : 0,
+        Name = Name ?? "",
+        Width = float.IsFinite(Width) && Width > 0 ? Width : 32,
+        X = float.IsFinite(X) ? X : 8,
+        Y = float.IsFinite(Y) ? Y : 0,
         Opacity = float.IsFinite(Opacity) ? Math.Clamp(Opacity, 0, 1) : .7f,
         Rotation = float.IsFinite(Rotation) ? ((Rotation % 360 + 540) % 360) - 180 : 0,
         HitColor = ScopeStickerRules.TryHex(HitColor, out var color) ? color.Hex : "#FF4040",
-        HitSeconds = float.IsFinite(HitSeconds) ? Math.Clamp(HitSeconds, .05f, 1) : .18f,
+        HitSeconds = float.IsFinite(HitSeconds) && HitSeconds > 0 ? HitSeconds : .18f,
         ColorMode = ColorMode is >= 0 and <= 4 ? ColorMode : 0,
-        ColorSpeed = float.IsFinite(ColorSpeed) && ColorSpeed > 0 ? Math.Clamp(ColorSpeed, .01f, 50f) : 1f,
+        ColorSpeed = float.IsFinite(ColorSpeed) && ColorSpeed > 0 ? ColorSpeed : 1f,
         ColorPrimary = ScopeStickerRules.TryHex(ColorPrimary, out var primary) ? primary.Hex : "#00F0FF",
         ColorSecondary = ScopeStickerRules.TryHex(ColorSecondary, out var secondary) ? secondary.Hex : "#FF38B8"
     };
@@ -58,7 +58,7 @@ internal sealed class ScopeStickerStore
     private static readonly JsonSerializerOptions json = new() { WriteIndented = true };
     private Document document;
     private readonly string root, path;
-    internal const int MaximumImageBytes = 16 * 1024 * 1024;
+    internal const int MaximumImageBytes = int.MaxValue;
     internal IReadOnlyDictionary<string, ScopeStickerProfile> Profiles => document.Profiles;
     internal IReadOnlyDictionary<string, string> Images => document.Images;
     internal string DirectoryPath => root;
@@ -193,7 +193,7 @@ internal sealed class ScopeStickerStore
     internal string Import(byte[] bytes, string name)
     {
         if (!ScopeStickerImage.TrySize(bytes, out _, out _, out string extension))
-            throw new InvalidDataException("请选择不超过 4096 × 4096、16 MB 的 PNG 或 JPG 图片。");
+            throw new InvalidDataException("请选择有效的 PNG 或 JPG 图片。");
         string id = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() + extension;
         string imagePath = ImagePath(id);
         Directory.CreateDirectory(Path.GetDirectoryName(imagePath)!);
@@ -269,6 +269,6 @@ internal static class ScopeStickerImage
                 at += size;
             }
         }
-        return extension.Length != 0 && width is > 0 and <= 4096 && height is > 0 and <= 4096;
+        return extension.Length != 0 && width > 0 && height > 0;
     }
 }

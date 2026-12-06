@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
+using Entry=LocalSpt5Esp.ItemSpawnCatalog.Entry;
 using System.Threading.Tasks;
 using BepInEx;
 using Comfort.Common;
@@ -13,23 +13,27 @@ using UnityEngine;
 
 namespace LocalSpt5Esp;
 internal static class ItemSpawner {
- sealed record Entry(string Id,string Name,string SearchText,bool IsAmmo,int StackMax,HashSet<string> Allowed,HashSet<string> Excluded,ItemDetails.Detail[] Details);
  static List<Entry> catalog=new(),matches=new();
- static ChatItemSearch commandItems=new(Array.Empty<ChatItemSearch.Item>());
- internal static ChatItemSearch CommandItems { get { Load();return commandItems; } }
- static readonly Dictionary<string,string> parents=new(StringComparer.Ordinal);
- static readonly Dictionary<string,List<AttachmentSlot>> attachmentSlots=new(StringComparer.Ordinal);
+ static readonly ItemCatalogPreparation preparation=new(()=>ItemSpawnCatalog.ReadLocal(BepInEx.Paths.GameRootPath,BepInEx.Paths.PluginPath));
+ static ItemSpawnCatalog.Snapshot? appliedCatalog;
+ static string? catalogError;
+ static Dictionary<string,string> parents=new(StringComparer.Ordinal);
+ static Dictionary<string,List<AttachmentSlot>> attachmentSlots=new(StringComparer.Ordinal);
  static List<Entry> compatibleAmmo=new();
- static bool loaded;
- sealed record RuntimeCatalog(string Items,string English,string Chinese);
- static Task<RuntimeCatalog>? runtimeCatalogTask;
- static RuntimeCatalog? runtimeCatalog;
  static bool runtimeCatalogRequested;
- static async Task<RuntimeCatalog> FetchRuntimeCatalog(){
-  var values=await Task.WhenAll(new[]{"/client/items","/client/locale/en","/client/locale/ch"}.Select(route=>SPTushonka.Common.Http.RequestHandler.PostJsonAsync(route,"{}").WaitAsync(TimeSpan.FromSeconds(20))));
-  return new(values[0],values[1],values[2]);
+ internal static ChatItemSearch CommandItems {get{Load();return appliedCatalog?.Commands??throw new ArgumentException(catalogError??"物品目录正在加载，请稍后重试。");}}
+ internal static int CatalogVersion {get{Load();return catalogVersion;}}
+ internal static bool CatalogReady {get{Load();if(appliedCatalog==null&&catalogError!=null)throw new ArgumentException(catalogError);return appliedCatalog!=null;}}
+ static int catalogVersion;
+ internal static void PrepareInBackground(){try{preparation.Prepare();}catch{/* Main-thread polling reports preparation errors. */}}
+ static async Task<ItemSpawnCatalog.Snapshot> FetchRuntimeCatalog(){
+  var values=await Task.WhenAll(new[]{"/client/items","/client/locale/en","/client/locale/ch"}.Select(route=>SPTushonka.Common.Http.RequestHandler.PostJsonAsync(route,"{}").WaitAsync(TimeSpan.FromSeconds(20)))).ConfigureAwait(false);
+  return ItemSpawnCatalog.ReadRuntime(values[0],values[1],values[2],BepInEx.Paths.PluginPath);
  }
- static JsonDocument RuntimeData(string json){using var response=JsonDocument.Parse(json);var root=response.RootElement;if(root.TryGetProperty("err",out var error)&&error.GetInt32()!=0)throw new InvalidDataException("Server item catalog rejected");return JsonDocument.Parse((root.TryGetProperty("data",out var data)?data:root).GetRawText());}
+ internal static void Tick(){
+  if(!runtimeCatalogRequested&&!string.IsNullOrWhiteSpace(SPTushonka.Common.Http.RequestHandler.SessionId)){runtimeCatalogRequested=true;preparation.StartRefresh(FetchRuntimeCatalog);}
+  Load();
+ }
  static string query="",previousQuery="",quantity="1",selected="",status="";
  static Vector2 scroll,propertyScroll;
  static string inspected="",ammoQuery="",ammoId="",durability="",maxDurability="",medResource="",foodResource="",keyUses="0",rounds="0";
@@ -45,65 +49,28 @@ internal static class ItemSpawner {
  static List<SavedPreset> presets=new();
  internal sealed record SavedPreset(string Id,string Name,string Template,int Count,Values Settings,ItemAttachmentNode Attachments);
  static string PresetPath=>Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","item-presets.json");
- static readonly MenuRowLayout itemRows=new();
+ static readonly ProgressiveMenuRows itemRows=new();
+ static int rowsFrame=-1;
  static float rowsWidth=-1;
+ static bool rowsEnglish;
  internal static IEnumerable<(string Id,string Name)> FindAmmo(string search){Load();string normalized=ItemSpawnRules.NormalizeSearch(search);return catalog.Where(item=>item.IsAmmo&&item.SearchText.Contains(normalized,StringComparison.Ordinal)).Select(item=>(item.Id,item.Name));} internal static IEnumerable<(string Id,string Name)> FindTemplates(string search){Load();string normalized=ItemSpawnRules.NormalizeSearch(search);return catalog.Where(item=>item.SearchText.Contains(normalized,StringComparison.Ordinal)).Select(item=>(item.Id,item.Name));}
  internal static IEnumerable<(string Id,string Name)> FindEquipment(string search,HashSet<string> allowed,HashSet<string> excluded){Load();string normalized=ItemSpawnRules.NormalizeSearch(search);return catalog.Where(item=>item.SearchText.Contains(normalized,StringComparison.Ordinal)&&ItemSpawnRules.MatchesFilter(item.Id,id=>parents.TryGetValue(id,out var parent)?parent:null,allowed,excluded)).Select(item=>(item.Id,item.Name));}
- internal static string TemplateName(string id){Load();return catalog.FirstOrDefault(item=>item.Id==id)?.Name??id;}
- internal static ItemDetails.Detail[] TemplateDetails(string id){Load();return catalog.FirstOrDefault(item=>item.Id==id)?.Details??Array.Empty<ItemDetails.Detail>();}
+ internal static string TemplateCaliber(string id){Load();return appliedCatalog?.ById.GetValueOrDefault(id)?.Caliber??"";}
+ internal static string[] Calibers(){Load();return catalog.Select(item=>item.Caliber).Where(value=>value.Length>0).Distinct(StringComparer.Ordinal).OrderBy(value=>value,StringComparer.Ordinal).ToArray();}
+ internal static string? ParentTemplate(string id){Load();return parents.GetValueOrDefault(id);}
+ internal static double? TemplateNumber(string id,string property){Load();return appliedCatalog?.ById.TryGetValue(id,out var item)==true&&item.Numbers.TryGetValue(property,out var value)?value:null;}
+ internal static string TemplateName(string id){Load();return appliedCatalog?.ById.GetValueOrDefault(id)?.Name??id;}
+ internal static ItemDetails.Detail[] TemplateDetails(string id){Load();return appliedCatalog?.ById.GetValueOrDefault(id)?.Details??Array.Empty<ItemDetails.Detail>();}
  internal static IReadOnlyList<AttachmentSlot> SlotsFor(string template){Load();return attachmentSlots.TryGetValue(template,out var slots)?slots:Array.Empty<AttachmentSlot>();}
  internal static bool Compatible(string template,HashSet<string> allowed,HashSet<string> excluded){Load();return ItemSpawnRules.MatchesFilter(template,id=>parents.TryGetValue(id,out var parent)?parent:null,allowed,excluded);}
  sealed record Schema(bool Repairable,float Durability,float MaxDurability,bool Medical,float MedMaximum,bool Food,float FoodMaximum,bool Key,int KeyMaximum,int MagazineCapacity);
  internal sealed record Values(bool Repairable,float Durability,float MaxDurability,bool Medical,float MedicalAmount,bool Food,float FoodAmount,bool Key,int KeyRemaining,bool LoadMagazine,int Rounds,string AmmoId,int Fir,ItemComponentParameters Extra);
  static string Format(float value)=>value.ToString("0.##",CultureInfo.InvariantCulture);
  static void Load(){
-  if(runtimeCatalogTask?.IsCompleted==true){
-   var task=runtimeCatalogTask;runtimeCatalogTask=null;
-   try{var current=task.GetAwaiter().GetResult();using var check=RuntimeData(current.Items);using var en=RuntimeData(current.English);using var ch=RuntimeData(current.Chinese);if(check.RootElement.ValueKind!=JsonValueKind.Object||en.RootElement.ValueKind!=JsonValueKind.Object||ch.RootElement.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Invalid runtime item catalog");runtimeCatalog=current;loaded=false;catalog.Clear();parents.Clear();attachmentSlots.Clear();}
-   catch(Exception error){Plugin.Self.Log.LogWarning("Runtime item catalog: "+error.Message);}
-  }
-  if(!runtimeCatalogRequested&&!string.IsNullOrWhiteSpace(SPTushonka.Common.Http.RequestHandler.SessionId)){runtimeCatalogRequested=true;runtimeCatalogTask=FetchRuntimeCatalog();}
-  if(loaded)return;loaded=true;
-  try{
-   string namesPath=Path.Combine(BepInEx.Paths.PluginPath,"LocalSpt5ESP","esp5-names.json");
-   var names=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(namesPath))??new();
-   string templates=Path.Combine(BepInEx.Paths.GameRootPath,"SPT_Runtime","SPT_Data","database","templates","items.json");
-   using var items=runtimeCatalog==null?JsonDocument.Parse(File.ReadAllText(templates)):RuntimeData(runtimeCatalog.Items);
-   Dictionary<string,string> Locale(string language){string path=Path.Combine(BepInEx.Paths.GameRootPath,"SPT_Runtime","SPT_Data","database","locales","global",language+".json");return File.Exists(path)?JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(path))??new():new();}
-   Dictionary<string,string> RuntimeLocale(string json){using var doc=RuntimeData(json);return JsonSerializer.Deserialize<Dictionary<string,string>>(doc.RootElement.GetRawText())??new();}
-   var english=runtimeCatalog==null?Locale("en"):RuntimeLocale(runtimeCatalog.English);var chinese=runtimeCatalog==null?Locale("ch"):RuntimeLocale(runtimeCatalog.Chinese);
-   foreach(var pair in chinese)if(pair.Key.EndsWith(" Name",StringComparison.Ordinal))names.TryAdd(pair.Key[..^5],pair.Value);
-   commandItems=ChatItemSearch.Read(items.RootElement,names,english,chinese);
-   foreach(var item in items.RootElement.EnumerateObject()){
-    if(item.Value.TryGetProperty("_parent",out var parent))parents[item.Name]=parent.GetString()??"";
-    if(!item.Value.TryGetProperty("_type",out var kind)||kind.GetString()!="Item")continue;
-    var name=names.TryGetValue(item.Name,out var full)?full:item.Value.TryGetProperty("_name",out var raw)?raw.GetString()??item.Name:item.Name;
-    var allowed=new HashSet<string>(StringComparer.Ordinal);var excluded=new HashSet<string>(StringComparer.Ordinal);
-    var props=item.Value.GetProperty("_props");
-    var slots=new List<AttachmentSlot>();
-    foreach(string slotType in new[]{"Slots","Chambers"})if(props.TryGetProperty(slotType,out var definitions)&&definitions.ValueKind==JsonValueKind.Array)foreach(var slot in definitions.EnumerateArray()){
-     string id=slot.GetProperty("_name").GetString()!;var settings=slot.GetProperty("_props");var included=new HashSet<string>(StringComparer.Ordinal);var denied=new HashSet<string>(StringComparer.Ordinal);string? defaultTemplate=null;
-     if(settings.TryGetProperty("filters",out var slotFilters))foreach(var filter in slotFilters.EnumerateArray()){
-      if(filter.TryGetProperty("Filter",out var values))foreach(var value in values.EnumerateArray())included.Add(value.GetString()!);
-      if(filter.TryGetProperty("ExcludedFilter",out var values2))foreach(var value in values2.EnumerateArray())denied.Add(value.GetString()!);
-      if(filter.TryGetProperty("Plate",out var plate)&&plate.ValueKind==JsonValueKind.String&&!string.IsNullOrWhiteSpace(plate.GetString()))defaultTemplate=plate.GetString();
-     }
-     bool locked=settings.TryGetProperty("locked",out var lockValue)&&lockValue.ValueKind==JsonValueKind.True;bool required=slot.TryGetProperty("_required",out var requiredValue)&&requiredValue.ValueKind==JsonValueKind.True;
-     string lower=id.ToLowerInvariant();string slotName=lower switch{"mod_nvg"=>"夜视仪 / 转接座","mod_mount"=>"安装座","front_plate"=>"前胸防弹板","back_plate"=>"后背防弹板","left_side_plate"=>"左侧防弹板","right_side_plate"=>"右侧防弹板",_=>lower.StartsWith("mod_equipment",StringComparison.Ordinal)?"头盔附加装备 · "+id:id.Replace('_',' ')};
-     slots.Add(new(id,slotName,locked,required,defaultTemplate,included,denied));
-    }
-    if(slots.Count>0)attachmentSlots[item.Name]=slots;
-    if(props.TryGetProperty("Cartridges",out var cartridges)&&cartridges.ValueKind==JsonValueKind.Array)
-     foreach(var slot in cartridges.EnumerateArray())if(slot.TryGetProperty("_props",out var settings)&&settings.TryGetProperty("filters",out var filters))
-      foreach(var filter in filters.EnumerateArray()){
-       if(filter.TryGetProperty("Filter",out var list))foreach(var id in list.EnumerateArray())if(id.GetString() is string value)allowed.Add(value);
-       if(filter.TryGetProperty("ExcludedFilter",out var blocked))foreach(var id in blocked.EnumerateArray())if(id.GetString() is string value)excluded.Add(value);
-      }
-    int stackMax=props.TryGetProperty("StackMaxSize",out var stack)?Math.Max(1,(int)stack.GetDouble()):1;
-    catalog.Add(new(item.Name,name,ItemSpawnRules.NormalizeSearch(name)+"|"+item.Name,props.TryGetProperty("PenetrationPower",out _),stackMax,allowed,excluded,ItemDetails.Read(props)));
-   }
-   catalog=catalog.OrderBy(item=>item.Name,StringComparer.OrdinalIgnoreCase).ToList();Search();
-  }catch(Exception error){status="物品目录读取失败："+error.Message;Plugin.Self.Error(error);}
+  var current=preparation.Poll();
+  if(preparation.Error is {} error&&catalogError!=error){catalogError=error;Plugin.Self?.Log.LogWarning("Item catalog: "+error);}
+  if(current==null||ReferenceEquals(current,appliedCatalog))return;
+  appliedCatalog=current;catalog=current.Items;parents=current.Parents;attachmentSlots=current.Slots;catalogVersion++;catalogError=null;Search();
  }
  static void Search(){previousQuery=query;string normalized=ItemSpawnRules.NormalizeSearch(query);matches=catalog.Where(item=>item.SearchText.Contains(normalized,StringComparison.Ordinal)).ToList();scroll=Vector2.zero;rowsWidth=-1;}
  internal static void Draw(Rect rect){
@@ -116,13 +83,15 @@ internal static class ItemSpawner {
   if(InterfaceMenu.Button(new Rect(rect.xMax-256,rect.y,106,30),"快捷标签",tagsPage)){tagsPage=true;playerBuildsPage=false;}
   if(InterfaceMenu.Button(new Rect(rect.xMax-142,rect.y,142,30),"玩家枪械预设",playerBuildsPage))playerBuildsPage=true;
   if(playerBuildsPage){PlayerWeaponPresets.Draw(new Rect(rect.x,rect.y+48,rect.width,rect.height-48));return;}
+  if(appliedCatalog==null){InterfaceMenu.Paragraph(new Rect(rect.x,rect.y+48,rect.width,80),catalogError??"物品目录正在加载…");return;}
   if(tagsPage){DrawPresets(new Rect(rect.x,rect.y+48,rect.width,rect.height-48));return;}
   InterfaceMenu.Label(new Rect(rect.x,rect.y+32,rect.width,22),"搜索中文名称或模板 ID；战局内放入背包，战局外发送邮件。",null,12);
   query=InterfaceMenu.Field(new Rect(rect.x,rect.y+66,rect.width,30),query);if(query!=previousQuery)Search();
   float leftWidth=Math.Max(160,(rect.width-16)*.48f);
   InterfaceMenu.Label(new Rect(rect.x,rect.y+102,leftWidth,22),$"搜索结果 {matches.Count} / {catalog.Count} · 滚动查看全部",InterfaceMenu.Accent,12);
   var list=new Rect(rect.x,rect.y+130,leftWidth,Math.Max(60,rect.height-282));
-  if(rowsWidth!=list.width){rowsWidth=list.width;itemRows.Build(matches.Select(item=>InterfaceMenu.ButtonHeight(item.Name,list.width-24)));}
+  if(rowsWidth!=list.width||rowsEnglish!=I18n.English){rowsWidth=list.width;rowsEnglish=I18n.English;itemRows.Reset(matches.Count);rowsFrame=-1;}
+  if(rowsFrame!=Time.frameCount){rowsFrame=Time.frameCount;scroll.y=itemRows.Measure(scroll.y,list.height,index=>InterfaceMenu.ButtonHeight(matches[index].Name,list.width-24),TimeSpan.FromMilliseconds(2));}
   scroll=GUI.BeginScrollView(list,scroll,new Rect(0,0,list.width-18,itemRows.Height));
   var visible=itemRows.Visible(scroll.y,list.height);
   for(int i=visible.First;i<visible.End;i++){
@@ -149,7 +118,7 @@ internal static class ItemSpawner {
  internal static void EditSavedPreset(SavedPreset preset){Load();LoadPreset(preset);playerBuildsPage=false;}
  static void LoadPresets(){if(tagsLoaded)return;tagsLoaded=true;try{presets=PresetStorage.Load<SavedPreset>(PresetPath);}catch(Exception error){tagsError=true;status="标签文件读取失败，原文件保留："+error.Message;}}
  static void SavePreset(Entry entry){
-  try{if(tagsError)throw new ArgumentException("标签文件读取失败，请先修复文件，避免覆盖原有标签。");string label=tagName.Trim();if(label.Length is <1 or >80)throw new ArgumentException("请填写 1～80 个字符的标签名。");int count=ItemSpawnRules.Integer(quantity,1,int.MaxValue,"总数量");var settings=ReadValues();var attachments=ItemAttachments.Capture();var previous=presets.FirstOrDefault(item=>item.Name.Equals(label,StringComparison.OrdinalIgnoreCase));var updated=new List<SavedPreset>(presets);if(previous!=null)updated.Remove(previous);updated.Add(new(previous?.Id??Guid.NewGuid().ToString("N"),label,entry.Id,count,settings,attachments));PresetStorage.Save(PresetPath,updated);presets=updated;status="已保存标签："+label;}
+  try{if(tagsError)throw new ArgumentException("标签文件读取失败，请先修复文件，避免覆盖原有标签。");string label=tagName.Trim();if(label.Length<1)throw new ArgumentException("请填写标签名。");int count=ItemSpawnRules.Integer(quantity,1,int.MaxValue,"总数量");var settings=ReadValues();var attachments=ItemAttachments.Capture();var previous=presets.FirstOrDefault(item=>item.Name.Equals(label,StringComparison.OrdinalIgnoreCase));var updated=new List<SavedPreset>(presets);if(previous!=null)updated.Remove(previous);updated.Add(new(previous?.Id??Guid.NewGuid().ToString("N"),label,entry.Id,count,settings,attachments));PresetStorage.Save(PresetPath,updated);presets=updated;status="已保存标签："+label;}
   catch(Exception error){status="标签未保存："+error.Message;}
  }
  static void LoadPreset(SavedPreset preset){
@@ -353,5 +322,5 @@ internal static class ItemSpawner {
   }
  }
  internal static void SetCommandFir(Item item,bool value)=>SetFir(item,value,0);
- static void SetFir(Item item,bool value,int depth){if(depth>128)return;item.SpawnedInSession=value;foreach(var child in LootDisplay.Children(item))SetFir(child,value,depth+1);}
+ static void SetFir(Item item,bool value,int depth){var pending=new Stack<Item>();var seen=new HashSet<IntPtr>();pending.Push(item);while(pending.Count>0){var current=pending.Pop();if(!seen.Add(current.Pointer))continue;current.SpawnedInSession=value;foreach(var child in LootDisplay.Children(current))pending.Push(child);}}
 }

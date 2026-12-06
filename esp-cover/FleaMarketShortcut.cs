@@ -46,7 +46,7 @@ internal static class FleaMarketShortcut
         bool market = enabled.Value && IsMarketOpen();
         if (!market)
             open = false;
-        visible = market && !InterfaceMenu.Open && !ItemInventoryEditor.Open && Screen.width >= 440 &&
+        visible = market && !InterfaceMenu.Open && !ItemInventoryEditor.Open && !ItemPickupRuleModal.Open && Screen.width >= 440 &&
             Screen.height >= 440 && ItemUiContext.Instance?._addOfferWindow?.isActiveAndEnabled != true;
         UpdateBlocker();
     }

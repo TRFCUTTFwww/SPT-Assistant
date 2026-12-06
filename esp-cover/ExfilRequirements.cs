@@ -21,10 +21,12 @@ internal static partial class ExfilDisplay {
   plugin.Patches.Patch(proceed,prefix:new HarmonyMethod(typeof(ExfilDisplay),nameof(BeforeRequirementPlayer)),finalizer:new HarmonyMethod(typeof(ExfilDisplay),nameof(AfterRequirementScope)));
  }
  static bool LocalBypass(ExfiltrationPoint point,string profile){
-  if(!ConditionsActive||!RaidClock.Active||point==null)return false;
+  bool soloCoopOnly=!ConditionsActive&&conditionsReady&&ExfilControl.SoloCoopActive&&Coop(point);
+  if((!ConditionsActive&&!soloCoopOnly)||!RaidClock.Active||point==null)return false;
   var player=Singleton<GameWorld>.Instance?.MainPlayer;var controller=ExfiltrationController.Instance;
   if(player==null||controller==null)return false;
-  return ExfilRequirementRules.Local(ConditionsActive,RaidClock.Active,player.HealthController?.IsAlive==true,player.IsYourPlayer,profile,player.ProfileId,point.InfiltrationMatch(player),controller.BannedPlayers?.Contains(player.RaidId)==true)&&CanBypass(point);
+  bool active=ConditionsActive||soloCoopOnly;
+  return ExfilRequirementRules.Local(active,RaidClock.Active,player.HealthController?.IsAlive==true,player.IsYourPlayer,profile,player.ProfileId,point.InfiltrationMatch(player),controller.BannedPlayers?.Contains(player.RaidId)==true)&&CanBypass(point);
  }
  static bool UnmetPlayer(ExfiltrationPoint __instance,Player __0,ref Il2CppSystem.Collections.Generic.IEnumerable<ExfiltrationRequirement> __result){
   if(__0==null||!__0.IsYourPlayer||Singleton<GameWorld>.Instance?.MainPlayer?.Pointer!=__0.Pointer)return true;
@@ -55,9 +57,10 @@ internal static partial class ExfilDisplay {
   foreach(var actor in point.Entered){
    if(actor==null||actor.Pointer!=player.Pointer)continue;
    bool addedToQueue=car&&QueueLocalCar(point,player);
+   bool coopWaiting=Coop(point)&&point.Status==EExfiltrationStatus.UncompleteRequirements;
    // Proceed populates the list that both extraction and its HUD read.
    // A failed attempt can retry on the next scan without resetting a running timer.
-   if(addedToQueue||point._playersMetAllRequirements?.Contains(player.ProfileId)==false){
+   if(addedToQueue||coopWaiting||point._playersMetAllRequirements?.Contains(player.ProfileId)==false){
     point.Proceed(player,false);
     if(point._playersMetAllRequirements?.Contains(player.ProfileId)==true)
      Plugin.Self.Log.LogInfo("Local exit requirements accepted: "+(point.Settings?.Name??point.name));

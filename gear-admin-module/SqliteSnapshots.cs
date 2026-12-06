@@ -9,9 +9,9 @@ public sealed class SqliteSnapshots {
  readonly string path;
  public SqliteSnapshots(string path){this.path=path;Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);using var db=Open();using(var query=db.Prepare("PRAGMA user_version")){if(query.Row()&&query.Int(0)>1)throw new IOException("备份库来自较新版本，请先更新辅助 MOD。");}db.Exec("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY,session TEXT NOT NULL,nickname TEXT NOT NULL,created TEXT NOT NULL,label TEXT NOT NULL,sha256 TEXT NOT NULL,body BLOB NOT NULL); PRAGMA user_version=1;");}
  Db Open()=>new(path);
- public SnapshotInfo Add(string session,string nickname,string label,string json){var body=Encoding.UTF8.GetBytes(json);if(body.Length>128*1024*1024)throw new ArgumentException("存档超过 128 MB，无法备份。");var row=new SnapshotInfo(Guid.NewGuid().ToString("N"),session,nickname,DateTime.UtcNow.ToString("O"),label,Convert.ToHexString(SHA256.HashData(body)),body.Length);using var db=Open();using var q=db.Prepare("INSERT INTO snapshots(id,session,nickname,created,label,sha256,body) VALUES(?,?,?,?,?,?,?)");q.Text(1,row.Id);q.Text(2,session);q.Text(3,nickname);q.Text(4,row.Created);q.Text(5,label);q.Text(6,row.Sha256);q.Blob(7,body);q.Done();return row;}
- public SnapshotInfo[] List(){using var db=Open();using var q=db.Prepare("SELECT id,session,nickname,created,label,sha256,length(body) FROM snapshots ORDER BY created DESC LIMIT 200");var rows=new List<SnapshotInfo>();while(q.Row())rows.Add(new(q.String(0),q.String(1),q.String(2),q.String(3),q.String(4),q.String(5),q.Int(6)));return rows.ToArray();}
- public string Read(string id){if(id.Length!=32||!id.All(Uri.IsHexDigit))throw new ArgumentException("请选择有效备份。");using var db=Open();using var q=db.Prepare("SELECT sha256,body FROM snapshots WHERE id=?");q.Text(1,id);if(!q.Row())throw new ArgumentException("备份不存在。");var digest=q.String(0);var body=q.Bytes(1);if(body.Length>128*1024*1024||Convert.ToHexString(SHA256.HashData(body))!=digest)throw new ArgumentException("备份校验失败，未修改存档。");return Encoding.UTF8.GetString(body);}
+ public SnapshotInfo Add(string session,string nickname,string label,string json){var body=Encoding.UTF8.GetBytes(json);var row=new SnapshotInfo(Guid.NewGuid().ToString("N"),session,nickname,DateTime.UtcNow.ToString("O"),label,Convert.ToHexString(SHA256.HashData(body)),body.Length);using var db=Open();using var q=db.Prepare("INSERT INTO snapshots(id,session,nickname,created,label,sha256,body) VALUES(?,?,?,?,?,?,?)");q.Text(1,row.Id);q.Text(2,session);q.Text(3,nickname);q.Text(4,row.Created);q.Text(5,label);q.Text(6,row.Sha256);q.Blob(7,body);q.Done();return row;}
+ public SnapshotInfo[] List(){using var db=Open();using var q=db.Prepare("SELECT id,session,nickname,created,label,sha256,length(body) FROM snapshots ORDER BY created DESC");var rows=new List<SnapshotInfo>();while(q.Row())rows.Add(new(q.String(0),q.String(1),q.String(2),q.String(3),q.String(4),q.String(5),q.Int(6)));return rows.ToArray();}
+ public string Read(string id){if(id.Length!=32||!id.All(Uri.IsHexDigit))throw new ArgumentException("请选择有效备份。");using var db=Open();using var q=db.Prepare("SELECT sha256,body FROM snapshots WHERE id=?");q.Text(1,id);if(!q.Row())throw new ArgumentException("备份不存在。");var digest=q.String(0);var body=q.Bytes(1);if(Convert.ToHexString(SHA256.HashData(body))!=digest)throw new ArgumentException("备份校验失败，未修改存档。");return Encoding.UTF8.GetString(body);}
  public bool Delete(string id){
   if(id.Length!=32||!id.All(Uri.IsHexDigit))throw new ArgumentException("请选择有效备份。");
   using var db=Open();
@@ -48,6 +48,7 @@ public sealed class SqliteSnapshots {
   public void Done(){int code=Native.sqlite3_step(statement);if(code!=101)owner.Check(code);}
   public string String(int n)=>Marshal.PtrToStringUTF8(Native.sqlite3_column_text(statement,n))??"";
   public int Int(int n)=>Native.sqlite3_column_int(statement,n);
+  public long Long(int n)=>Native.sqlite3_column_int64(statement,n);
   public byte[] Bytes(int n){int size=Native.sqlite3_column_bytes(statement,n);if(size<0||size>128*1024*1024)throw new IOException("备份大小无效。");var bytes=new byte[size];if(size>0)Marshal.Copy(Native.sqlite3_column_blob(statement,n),bytes,0,size);return bytes;}
   public void Dispose()=>Native.sqlite3_finalize(statement);
  }
@@ -68,5 +69,6 @@ public sealed class SqliteSnapshots {
   [DllImport(Library,CallingConvention=CallingConvention.Cdecl)]internal static extern IntPtr sqlite3_column_blob(IntPtr q,int n);
   [DllImport(Library,CallingConvention=CallingConvention.Cdecl)]internal static extern int sqlite3_column_bytes(IntPtr q,int n);
   [DllImport(Library,CallingConvention=CallingConvention.Cdecl)]internal static extern int sqlite3_column_int(IntPtr q,int n);
+  [DllImport(Library,CallingConvention=CallingConvention.Cdecl)]internal static extern long sqlite3_column_int64(IntPtr q,int n);
  }
 }

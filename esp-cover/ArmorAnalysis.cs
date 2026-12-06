@@ -13,14 +13,15 @@ internal static class ArmorAnalysis {
  static IntPtr worldPointer;
  static string[] lines=Array.Empty<string>();
  static int[] advantages=Array.Empty<int>();
+ static readonly HashSet<int> modifiedLines=new();
  static GUIStyle? style;
  static Vector2 scroll;
  internal static void Initialize(Plugin plugin){Enabled=CnConfig.Bind(plugin.Config,"22. Armor analysis","Enabled",true);}
- internal static void Reset(){worldPointer=IntPtr.Zero;nextRead=0;lines=Array.Empty<string>();advantages=Array.Empty<int>();scroll=Vector2.zero;}
+ internal static void Reset(){worldPointer=IntPtr.Zero;nextRead=0;lines=Array.Empty<string>();advantages=Array.Empty<int>();modifiedLines.Clear();scroll=Vector2.zero;}
  static void Read(GameWorld world,Player local,Camera camera){
   if(worldPointer!=world.Pointer){Reset();worldPointer=world.Pointer;}
   if(Time.unscaledTime<nextRead)return;
-  nextRead=Time.unscaledTime+0.25f;lines=Array.Empty<string>();
+  nextRead=Time.unscaledTime+0.25f;lines=Array.Empty<string>();modifiedLines.Clear();
   try{
    Player? target=null;float best=float.MaxValue;
    var players=world.AllAlivePlayersList;if(players==null)return;
@@ -37,9 +38,9 @@ internal static class ArmorAnalysis {
    var result=new List<string>{"弹道与防护分析 · "+name};var ratings=new Dictionary<int,int>();
    var weapon=target.HandsController?.TryCast<Player.FirearmController>()?.Item;
    result.Add("对方枪械："+(weapon!=null?LootDisplay.ItemName(weapon):"当前未持枪"));
-   var opponent=BallisticReadout.Current(target);
+   var opponent=BallisticReadout.Current(target,local);
    result.Add("对方膛内／下一发："+(opponent is {} round?round.Name:"弹药未知／空膛"));
-   if(opponent is {} threat)result.Add(threat.Stats);
+   if(opponent is {} threat){if(threat.Modified)modifiedLines.Add(result.Count);result.Add(threat.Stats);}
    result.Add("自身头面："+Armor(local,true));result.Add("自身躯干："+Armor(local,false));
    if(opponent is {} incoming){
     var head=BallisticReadout.Protection(local,EBodyPart.Head,incoming.Penetration);var chest=BallisticReadout.Protection(local,EBodyPart.Chest,incoming.Penetration);
@@ -47,10 +48,11 @@ internal static class ArmorAnalysis {
     ratings[result.Count]=chest.Advantage(true);result.Add("对方弹药 → 自身胸部："+chest.Text);
    }
    result.Add("对方头面："+Armor(target,true));
-   var ammo=BallisticReadout.Current(local);
+   var ammo=BallisticReadout.Current(local,target);
    result.Add("自身弹药："+(ammo is {} own?own.Name:"弹药未知／空膛"));
-   if(ammo is {} outgoing){var head=BallisticReadout.Protection(target,EBodyPart.Head,outgoing.Penetration);result.Add(outgoing.Stats);ratings[result.Count]=head.Advantage(false);result.Add("自身弹药 → 对方头部："+head.Text);}
-   result.Add("穿透按弹药基础参数估算；不代表具体命中点的结果。");
+   if(ammo is {} outgoing){var head=BallisticReadout.Protection(target,EBodyPart.Head,outgoing.Penetration);if(outgoing.Modified)modifiedLines.Add(result.Count);result.Add(outgoing.Stats);ratings[result.Count]=head.Advantage(false);result.Add("自身弹药 → 对方头部："+head.Text);}
+   if(opponent?.Modified==true||ammo?.Modified==true){modifiedLines.Add(result.Count);result.Add("! 子弹数据已修改；按当前受击目标应用规则。");}
+   result.Add("穿透按当前生效弹药参数估算；不代表具体命中点的结果。");
    result.Add("基伤为弹药参数；实际损血受距离、命中区域与护甲影响。");lines=result.ToArray();advantages=new int[lines.Length];foreach(var pair in ratings)advantages[pair.Key]=pair.Value;
   }catch(Exception error){Warn(error);}
  }
@@ -90,7 +92,7 @@ internal static class ArmorAnalysis {
    InterfaceMenu.Panel(panel);
    var viewport=new Rect(x+8,y+5,Math.Max(1,panel.width-16),Math.Max(1,panel.height-10));
    scroll=GUI.BeginScrollView(viewport,overflow?scroll:Vector2.zero,new Rect(0,0,textWidth,total),false,overflow,GUIStyle.none,GUI.skin.verticalScrollbar);
-   try{float top=0;for(int i=0;i<content.Length;i++){int advantage=i<advantages.Length?advantages[i]:0;GUI.color=i==0?InterfaceMenu.Accent:advantage>0?new Color(.3f,1,.45f):advantage<0?new Color(1,.3f,.25f):InterfaceMenu.Text;GUI.Label(new Rect(0,top,textWidth,heights[i]),content[i],style);top+=heights[i];}}finally{GUI.EndScrollView();}
+   try{float top=0;for(int i=0;i<content.Length;i++){int advantage=i<advantages.Length?advantages[i]:0;GUI.color=modifiedLines.Contains(i)?Color.red:i==0?InterfaceMenu.Accent:advantage>0?new Color(.3f,1,.45f):advantage<0?new Color(1,.3f,.25f):InterfaceMenu.Text;GUI.Label(new Rect(0,top,textWidth,heights[i]),content[i],style);top+=heights[i];}}finally{GUI.EndScrollView();}
   }finally{GUI.color=old;}
  }
  static void Warn(Exception error){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+20;Plugin.Self.Error(error);}

@@ -50,7 +50,7 @@ internal static class IncomingDamage {
    entry.ImpactDamage=float.IsFinite(info.Damage)?Math.Max(0,info.Damage):0;
    entry.Penetration=float.IsFinite(info.PenetrationPower)?Math.Max(0,info.PenetrationPower):0;
    entry.Ammo="弹药未知";entry.AmmoStats="弹药参数未知";
-   try{var round=BallisticReadout.Resolve(entry.AmmoId);entry.Ammo=round?.Name??entry.Ammo;entry.AmmoStats=round?.Stats??entry.AmmoStats;}catch(Exception error){Warn(error);}
+   try{var round=BallisticReadout.Resolve(entry.AmmoId,AmmoAudience.Player);entry.Ammo=round?.Name??entry.Ammo;entry.AmmoStats=round?.Stats??entry.AmmoStats;}catch(Exception error){Warn(error);}
   }
   var attacker=info.Player?.iPlayer;
   if(Combat(info.DamageType)){
@@ -102,7 +102,7 @@ internal static class IncomingDamage {
    InterfaceMenu.Label(new Rect(r.x+10,r.y,r.width-20,line),(entry.Preview?"[预览] ":"受击 · ")+name+(entry.Distance.HasValue?$" [{entry.Distance:F0}米]":"")+" · "+entry.Part+" · "+loss+(entry.Hits>1?$" · 合并 {entry.Hits} 次":""),new Color(1,.62f,.47f,alpha),font.Value);
    if(entry.Ballistic){
     InterfaceMenu.Label(new Rect(r.x+10,r.y+line,r.width-20,line),$"命中枪弹：{entry.Weapon} · {entry.Ammo}",new Color(1,.88f,.68f,alpha),font.Value);
-    InterfaceMenu.Label(new Rect(r.x+10,r.y+2*line,r.width-20,line),entry.AmmoStats+$" · 事件伤害 {entry.ImpactDamage:F1} / 穿 {entry.Penetration:F1}",new Color(1,.88f,.68f,alpha),font.Value);
+    InterfaceMenu.Label(new Rect(r.x+10,r.y+2*line,r.width-20,line),entry.AmmoStats+$" · 事件伤害 {entry.ImpactDamage:F1} / 穿 {entry.Penetration:F1}",entry.AmmoStats.EndsWith(" !",StringComparison.Ordinal)?new Color(1,0,0,alpha):new Color(1,.88f,.68f,alpha),font.Value);
    }
   }
  }

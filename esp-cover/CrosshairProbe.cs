@@ -8,17 +8,21 @@ internal enum CrosshairState { Empty, Target, Blocked, Overflow }
 internal readonly record struct CrosshairContact(CrosshairState State,Player? Actor,BodyPartCollider? Body,Vector3 Point,float Distance);
 internal static class CrosshairProbe {
  sealed record Entry(Player Actor,BodyPartCollider Body,Collider Collider);
+ sealed record ActorGroup(Player Actor,Entry[] Parts);
  static readonly Il2CppStructArray<RaycastHit> hits=new(512);
- static readonly Dictionary<IntPtr,Entry> bodies=new();static IntPtr world;static float nextRefresh,nextDiagnostic;static int bodyMask;static bool reported;
+ static readonly Dictionary<IntPtr,Entry> bodies=new();static readonly List<ActorGroup> actorGroups=new();
+ static IntPtr world,cachedWorld,cachedCamera,cachedLocal;static int cachedFrame=-1;static float nextRefresh,nextDiagnostic,cachedRange;static Vector3 cachedOrigin,cachedDirection;static CrosshairContact cachedContact;static int bodyMask;static bool reported;
  internal static string Diagnostic {get;private set;}="not scanned";
- internal static void Reset(){bodies.Clear();world=IntPtr.Zero;nextRefresh=nextDiagnostic=0;bodyMask=0;reported=false;Diagnostic="not scanned";}
+ internal static void Reset(){bodies.Clear();actorGroups.Clear();world=cachedWorld=cachedCamera=cachedLocal=IntPtr.Zero;cachedFrame=-1;cachedRange=0;cachedOrigin=cachedDirection=default;cachedContact=default;nextRefresh=nextDiagnostic=0;bodyMask=0;reported=false;Diagnostic="not scanned";}
  static void Refresh(GameWorld current){
   if(world!=current.Pointer){Reset();world=current.Pointer;}
-  if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.5f;bodies.Clear();bodyMask=0;
+  if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.5f;bodies.Clear();actorGroups.Clear();bodyMask=0;
   var all=current.AllAlivePlayersList;if(all==null)return;
   for(int i=0;i<all.Count;i++){
    var actor=all[i];if(actor==null||actor.HealthController?.IsAlive!=true||actor._hitColliders is not {} parts)continue;
-   for(int p=0;p<parts.Length;p++){var part=parts[p];var collider=part?.Collider;if(part==null||collider==null)continue;bodies[collider.Pointer]=new(actor,part,collider);int layer=collider.gameObject.layer;if(layer is >=0 and <32)bodyMask|=1<<layer;}
+   var group=new List<Entry>(parts.Length);
+   for(int p=0;p<parts.Length;p++){var part=parts[p];var collider=part?.Collider;if(part==null||collider==null)continue;var entry=new Entry(actor,part,collider);bodies[collider.Pointer]=entry;group.Add(entry);int layer=collider.gameObject.layer;if(layer is >=0 and <32)bodyMask|=1<<layer;}
+   if(group.Count>0)actorGroups.Add(new(actor,group.ToArray()));
   }
   if(!reported&&bodies.Count>0){reported=true;Plugin.Self.Log.LogInfo($"Crosshair collider map ready: native body colliders={bodies.Count}, bodyMask={bodyMask}; native GunshotMask + body layers");}
  }
@@ -29,11 +33,21 @@ internal static class CrosshairProbe {
   return current.PlayersColliders?.TryGetValue(collider,out var registered)==true&&registered?.ProfileId==local.ProfileId;
  }
  internal static CrosshairContact Read(GameWorld current,Player local,Camera camera,float range){
-  if(!current||!local||!camera)return new(CrosshairState.Empty,null,null,default,0);
-  return Read(current,local,UnityCompat.ViewportPointToRay(camera,new Vector3(.5f,.5f)),range);
+  if(!current||!local||!camera||!float.IsFinite(range)||range<=0)return new(CrosshairState.Empty,null,null,default,0);
+  int frame=Time.frameCount;var ray=UnityCompat.ViewportPointToRay(camera,new Vector3(.5f,.5f));
+  // Reuse only an identical view in this frame. Overflow at a longer range says
+  // nothing about a shorter query, whose environment hits may fit the buffer.
+  if(cachedWorld==current.Pointer&&cachedCamera==camera.Pointer&&cachedLocal==local.Pointer&&frame==cachedFrame&&range<=cachedRange&&(ray.origin-cachedOrigin).sqrMagnitude==0f&&(ray.direction-cachedDirection).sqrMagnitude==0f&&(cachedContact.State!=CrosshairState.Overflow||range==cachedRange)){
+   if(cachedContact.State is CrosshairState.Target or CrosshairState.Blocked&&cachedContact.Distance>range)return new(CrosshairState.Empty,null,null,default,0);
+   return cachedContact;
+  }
+  var contact=Read(current,local,ray,range);
+  cachedWorld=current.Pointer;cachedCamera=camera.Pointer;cachedLocal=local.Pointer;cachedFrame=frame;cachedOrigin=ray.origin;cachedDirection=ray.direction;cachedRange=range;cachedContact=contact;
+  if(contact.State is CrosshairState.Target or CrosshairState.Blocked&&contact.Distance>range)return new(CrosshairState.Empty,null,null,default,0);
+  return contact;
  }
  internal static CrosshairContact Read(GameWorld current,Player local,Ray ray,float range,bool ignoreEnvironment=false){
-  if(!current||!local||local.Destroyed)return new(CrosshairState.Empty,null,null,default,0);
+  if(!current||!local||local.Destroyed||!float.IsFinite(range)||range<=0)return new(CrosshairState.Empty,null,null,default,0);
   Refresh(current);
   int nativeMask=EFTHardSettings.Instance!=null?(int)EFTHardSettings.Instance.GunshotMask:0;int mask=nativeMask|bodyMask|LayerMask.GetMask("HighPolyCollider","Terrain","LowPolyCollider");if(mask==0)mask=~0;
   // Opt-in laser mode still tests exact native player shapes below. Other callers
@@ -42,18 +56,28 @@ internal static class CrosshairProbe {
   if(count>=hits.Length)return new(CrosshairState.Overflow,null,null,default,0);
   float nearest=float.MaxValue;CrosshairContact result=new(CrosshairState.Empty,null,null,default,0);
   Collider? nearestCollider=null;int exactHits=0,proxies=0;
-  // Query the native hit shapes directly. Their owning player comes from the
-  // world's hit-collider roster, independently of component/proxy lookup and
-  // the global physics mask. The broad-phase bounds check avoids shape casts
-  // against bodies which are nowhere near the crosshair.
-  foreach(var entry in bodies.Values){
-   var actor=entry.Actor;var collider=entry.Collider;
-   if(actor.Pointer==local.Pointer||actor.IsYourPlayer||actor.HealthController?.IsAlive!=true||collider==null||!collider.enabled||!collider.gameObject.activeInHierarchy)continue;
-   if(!collider.bounds.IntersectRay(ray,out float boundDistance)||boundDistance>range||boundDistance>nearest)continue;
-   if(!collider.Raycast(ray,out var hit,Math.Min(range,nearest)))continue;
-   exactHits++;nearest=hit.distance;nearestCollider=collider;
-   bool ai=actor.IsAI||actor.AIData?.BotOwner!=null;
-   result=ai?new(CrosshairState.Target,actor,entry.Body,hit.point,hit.distance):new(CrosshairState.Blocked,null,null,hit.point,hit.distance);
+  var rayOrigin=ray.origin;var rayDir=ray.direction;
+  // Reject distant actors against the ray segment in XZ only. Ignoring height
+  // keeps prone and slope poses eligible; native body shapes decide the hit.
+  for(int g=0;g<actorGroups.Count;g++){
+   var group=actorGroups[g];var actor=group.Actor;
+   if(!actor||actor.Pointer==local.Pointer||actor.IsYourPlayer||actor.HealthController?.IsAlive!=true)continue;
+   var pos=actor.Position;float maxReach=Math.Min(range,nearest);
+   float dx=pos.x-rayOrigin.x,dz=pos.z-rayOrigin.z;
+   float horizontalSq=rayDir.x*rayDir.x+rayDir.z*rayDir.z;
+   float along=horizontalSq>0f?Math.Clamp((dx*rayDir.x+dz*rayDir.z)/horizontalSq,0,maxReach):0;
+   float sideX=dx-rayDir.x*along,sideZ=dz-rayDir.z*along;
+   if(sideX*sideX+sideZ*sideZ>9f)continue;
+   var parts=group.Parts;
+   for(int p=0;p<parts.Length;p++){
+    var entry=parts[p];var collider=entry.Collider;
+    if(collider==null||!collider.enabled||!collider.gameObject.activeInHierarchy)continue;
+    if(!collider.bounds.IntersectRay(ray,out float boundDistance)||boundDistance>range||boundDistance>nearest)continue;
+    if(!collider.Raycast(ray,out var hit,Math.Min(range,nearest)))continue;
+    exactHits++;nearest=hit.distance;nearestCollider=collider;
+    bool ai=actor.IsAI||actor.AIData?.BotOwner!=null;
+    result=ai?new(CrosshairState.Target,actor,entry.Body,hit.point,hit.distance):new(CrosshairState.Blocked,null,null,hit.point,hit.distance);
+   }
   }
   for(int i=0;i<count;i++){
    var hit=hits[i];var collider=hit.collider;if(collider==null||hit.distance>=nearest||LocalCollider(current,local,collider))continue;

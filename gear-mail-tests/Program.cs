@@ -22,6 +22,7 @@ if(args.Contains("--flea-prices-only")){
 }
 if(args.Contains("--online-offers")){OnlineOfferItemsChecks.Run();return;}
 if(args.Contains("--inventory-json")){InventoryJsonChecks.Run();return;}
+if(args.Contains("--raid-debug")){RaidDebugAndBuildChecks.Run();return;}
 if(args.Contains("--hook-router")){PersistentHarmonyRouterChecks.Run();return;}
 if(args.Contains("--btr-delivery")){BtrDeliveryChecks.Run();return;}
 if(args.Contains("--legacy-numeric")){LegacyNumericChecks.Run();return;}

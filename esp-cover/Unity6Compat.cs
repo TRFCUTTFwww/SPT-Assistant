@@ -9,7 +9,7 @@ namespace LocalSpt5Esp;
 internal static partial class UnityCompat {
  static Vector2 rootMouse;
  static bool guiFrame;
- internal static void BeginGuiFrame(){rootMouse=Event.current.mousePosition;guiFrame=true;nextName="";}
+ internal static void BeginGuiFrame(){rootMouse=Event.current.mousePosition;guiFrame=true;nextName="";fieldOccurrences.Clear();previousFieldOrder.Clear();previousFieldOrder.AddRange(fieldOrder);fieldOrder.Clear();}
  static Vector2 RootPoint(Vector2 point){var delta=point-Event.current.mousePosition;var m=GUI.matrix;return rootMouse+new Vector2(m.m00*delta.x+m.m01*delta.y,m.m10*delta.x+m.m11*delta.y);}
  static Vector2 LocalPoint(Vector2 point){var delta=point-rootMouse;var m=GUI.matrix.inverse;return Event.current.mousePosition+new Vector2(m.m00*delta.x+m.m01*delta.y,m.m10*delta.x+m.m11*delta.y);}
  internal static void RotateAroundPivot(float angle,Vector2 pivot){
@@ -24,13 +24,45 @@ internal static partial class UnityCompat {
  }
  static string nextName="",focusName="";
  static readonly Dictionary<string,int> controlIds=new();
+ // Read-only overlays do not issue the same native controls on Layout and
+ // Repaint. Native sequence IDs therefore cannot own editable state here.
+ static readonly Dictionary<(string Scope,Rect Rect,int Occurrence),int> fieldIds=new();
+ static readonly Dictionary<(string Scope,Rect Rect),int> fieldOccurrences=new();
+ static readonly List<int> fieldOrder=new(),previousFieldOrder=new();
+ static int FieldId(Rect rect,string name){
+  if(name.Length>0){if(!controlIds.TryGetValue(name,out int named))controlIds[name]=named=GUIUtility.GetPermanentControlID();return named;}
+  var location=(InterfaceMenu.TextControlScope,rect);int occurrence=fieldOccurrences.GetValueOrDefault(location);fieldOccurrences[location]=occurrence+1;
+  var key=(location.Item1,rect,occurrence);
+  if(!fieldIds.TryGetValue(key,out int id))fieldIds[key]=id=GUIUtility.GetPermanentControlID();
+  return id;
+ }
  internal static void SetNextControlName(string name){nextName=name??"";}
  internal static void FocusControl(string? name){if(string.IsNullOrEmpty(name)){GUIUtility.keyboardControl=0;focusName="";return;}focusName=name;if(controlIds.TryGetValue(name,out var id))GUIUtility.keyboardControl=id;}
  internal static string GetNameOfFocusedControl(){int id=GUIUtility.keyboardControl;foreach(var pair in controlIds)if(pair.Value==id)return pair.Key;return "";}
+ internal static void PrepareTextEditor(TextEditor editor,int id,Rect rect,string text,GUIStyle style,bool multiline){
+  // A reused IMGUI control can retain a selection from a longer value. Unity 6
+  // converts that selection through its shaped text before Insert/Paste, so
+  // synchronise the handle and bound both ends before it processes the event.
+  editor.controlID=id;editor.style=style;editor.isMultiline=multiline;editor.position=rect;editor.text=text;
+  editor.UpdateTextHandle();
+  editor.cursorIndex=Math.Clamp(editor.cursorIndex,0,text.Length);
+  editor.selectIndex=Math.Clamp(editor.selectIndex,0,text.Length);
+ }
  static string NamedField(Rect rect,string text,int max,GUIStyle style,bool multiline){
-  if(nextName.Length==0)return multiline?GUI.TextArea(rect,text,max,style):GUI.TextField(rect,text,max,style);
-  string name=nextName;nextName="";int id=GUIUtility.GetControlID(name.GetHashCode(),FocusType.Keyboard,rect);controlIds[name]=id;
-  if(focusName==name){GUIUtility.keyboardControl=id;focusName="";}
+  text??="";
+  if(max>=0&&text.Length>max)text=text[..max];
+  string name=nextName;nextName="";int id=FieldId(rect,name);
+  if(GUI.enabled)fieldOrder.Add(id);
+  if(name.Length>0){controlIds[name]=id;if(focusName==name){GUIUtility.keyboardControl=id;focusName="";}}
+  var ev=Event.current;
+  if(GUI.enabled&&GUIUtility.keyboardControl==id&&ev.type==EventType.KeyDown&&ev.keyCode==KeyCode.Tab&&!ev.control&&!ev.alt){
+   int index=previousFieldOrder.IndexOf(id);
+   if(index>=0&&previousFieldOrder.Count>0){GUIUtility.keyboardControl=previousFieldOrder[(index+(ev.shift?-1:1)+previousFieldOrder.Count)%previousFieldOrder.Count];ev.Use();}
+  }
+  if(GUIUtility.keyboardControl==id){
+   var editor=GUIUtility.GetStateObject(Il2CppInterop.Runtime.Il2CppType.Of<TextEditor>(),id).Cast<TextEditor>();
+   PrepareTextEditor(editor,id,rect,text,style,multiline);
+  }
   var content=new GUIContent(text);GUI.DoTextField(rect,id,content,multiline,max,style);return content.text;
  }
  internal static string TextField(Rect r,string t)=>NamedField(r,t,-1,GUI.skin.textField,false);

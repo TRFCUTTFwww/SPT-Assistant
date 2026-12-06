@@ -25,6 +25,7 @@ internal static class BtrInstantDelivery {
  }
  internal static HashSet<string> Receipts(SptProfile profile)=>profile.ExtensionData?.TryGetValue(Key,out var value)==true?JsonSerializer.Deserialize<HashSet<string>>(JsonSerializer.Serialize(value))??[]:[];
  internal static void FilterSettlement(MongoId __0,EndLocalRaidRequestData __1){
+  if(DebugRaidSettlement.Find(__0,__1)!=null)return;
   var gate=GearMailService.SessionLock(__0);gate.Wait();try{
    var profile=saves.GetProfile(__0);var receipts=Receipts(profile);FilterTransfers(__1,receipts);
    // If an HTTP request failed or arrived after settlement, this same receipt
@@ -84,6 +85,7 @@ internal static class BtrInstantDelivery {
   var raw=request.StashItems??throw new ArgumentException("缺少 BTR 托运物品。");
   var normalized=RaidStashJson.Normalize(raw.GetRawText(),out _,out _);
   var source=json.Deserialize<List<Item>>(normalized.ToJsonString())??throw new ArgumentException("BTR 托运物品格式无效。");
+  if(DebugRaidSettlement.Active(session))return http.GetBody(new{ok=true,delivered=0,acknowledged=source.Select(i=>i.Id.ToString()).ToArray()});
   var receipts=Receipts(profile);var items=Prepare(source,receipts,templates);
   if(items.Count>0)Deliver(session,profile,items,mail,receipts);
   // A failed disk write keeps the mail and receipt together in memory. Retrying

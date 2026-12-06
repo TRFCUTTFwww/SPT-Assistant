@@ -45,6 +45,14 @@ internal static class EditorTargetHighlight {
   }
   foreach(var key in layers.Where(pair=>pair.Value.Source==null).Select(pair=>pair.Key).ToArray())layers.Remove(key);
  }
+ internal static void Focus(GameObject value){
+  if(target!=value){Clear();target=value;}
+  if(target==null)return;
+  foreach(var source in target.GetComponentsInChildren<Renderer>(true)){
+   if(source==null||source.TryCast<SkinnedMeshRenderer>()?.sharedMesh==null&&source.GetComponent<MeshFilter>()?.sharedMesh==null)continue;
+   Apply(source);
+  }
+ }
  static bool MaterialReady(){
   if(material!=null)return true;
   var shader=new[]{"Hidden/Internal-Colored","Sprites/Default","Unlit/Color"}.Select(Shader.Find).FirstOrDefault(value=>value!=null&&value.isSupported);

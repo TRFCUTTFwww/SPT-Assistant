@@ -4,18 +4,24 @@ using EFT;
 using EFT.InventoryLogic;
 namespace LocalSpt5Esp;
 
-// Read native templates directly. Never create an item or read the database in a hit hook.
+// Overlay active victim-specific overrides on native data; never mutate combat state here.
 internal static class BallisticReadout {
- internal readonly record struct Round(string Id,string Name,int Damage,int Penetration,int ArmorDamage,int Projectiles){
-  internal string Stats=>$"基伤 {Damage} / 穿 {Penetration} / 甲伤 {ArmorDamage}%"+(Projectiles>1?$" · {Projectiles} 弹丸（单丸）":"");
+ internal readonly record struct Round(string Id,string Name,float Damage,float Penetration,int ArmorDamage,int Projectiles,float Ricochet,bool Modified){
+  internal string Stats=>FormattableString.Invariant($"基伤 {Damage:G9} / 穿 {Penetration:G9} / 甲伤 {ArmorDamage}% / 跳弹 {(double)Ricochet*100:G6}%")+(Projectiles>1?$" · {Projectiles} 弹丸（单丸）":"")+(Modified?" !":"");
+  internal string CompactStats=>new AmmoPreview(Damage,Penetration,Ricochet,Modified).CompactStats;
  }
- internal static Round? Current(Player player){var ammo=MagazineDisplay.CurrentAmmo(player);return ammo==null?null:Resolve(ammo.StringTemplateId);}
- internal static Round? Resolve(string? id){
+ internal static Round? Current(Player player,Player? victim=null){var ammo=MagazineDisplay.CurrentAmmo(player);return ammo==null?null:FromAmmo(ammo,victim==null?null:FikaTeams.IsAi(victim)?AmmoAudience.Ai:AmmoAudience.Player);}
+ internal static Round FromAmmo(Ammo ammo,AmmoAudience? target=null)=>Make(ammo.StringTemplateId,ammo.Damage,ammo.PenetrationPower,ammo.AmmoTemplate.ArmorDamage,ammo.AmmoTemplate.ProjectileCount,ammo.AmmoTemplate.RicochetChance,target);
+ static Round Make(string id,float damage,float penetration,int armorDamage,int projectiles,float ricochet,AmmoAudience? target){
+  var values=AmmoTuning.Preview(id,damage,penetration,ricochet,target);
+  return new(id,LootDisplay.TemplateName(id),values.Damage,values.Penetration,armorDamage,projectiles,values.Ricochet,values.Modified);
+ }
+ internal static Round? Resolve(string? id,AmmoAudience? target=null){
   if(string.IsNullOrEmpty(id)||id.Length!=24)return null;
   foreach(char c in id)if(!Uri.IsHexDigit(c))return null;
   var templates=Singleton<ItemFactory>.Instance?.ItemTemplates;
   if(templates==null||!templates.TryGetValue(new MongoID(id),out var template)||template?.TryCast<AmmoTemplate>() is not {} ammo)return null;
-  return new(id,LootDisplay.TemplateName(id),ammo.Damage,ammo.PenetrationPower,ammo.ArmorDamage,ammo.ProjectileCount);
+  return Make(id,ammo.Damage,ammo.PenetrationPower,ammo.ArmorDamage,ammo.ProjectileCount,ammo.RicochetChance,target);
  }
  internal readonly record struct ProtectionInfo(string Text,int Defense=0,int Offense=0){
   internal int Advantage(bool defending)=>defending?Defense:Offense;

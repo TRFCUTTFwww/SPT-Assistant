@@ -72,12 +72,15 @@ internal static class ItemCatalog {
    AmmoStats? ammo=r.HasAmmo?new(r.Id,r.Caliber,r.Dmg,r.Pen,r.ArmorDmg,r.Speed,r.Recoil,r.Proj):null;
    result[r.Id]=new(r.Parent,r.Name,r.Quest,ammo);
   }
-  foreach(var caliber in result.Values.Select(node=>node.Ammo).OfType<AmmoStats>().GroupBy(round=>round.Caliber)){
-   var tiers=caliber.OrderBy(round=>round.Penetration).ThenBy(round=>round.Damage)
-    .ThenBy(round=>round.Id,StringComparer.Ordinal).GroupBy(round=>(round.Penetration,round.Damage)).ToArray();
-   for(int i=0;i<tiers.Length;i++){
-    var pair=new AmmoNeighbors(i>0?tiers[i-1].First():null,i+1<tiers.Length?tiers[i+1].First():null);
-    foreach(var round in tiers[i])ammoNeighbors[round.Id]=pair;
+  lock(ammoNeighbors){
+   ammoNeighbors.Clear();
+   foreach(var caliber in result.Values.Select(node=>node.Ammo).OfType<AmmoStats>().GroupBy(round=>round.Caliber)){
+    var tiers=caliber.OrderBy(round=>round.Penetration).ThenBy(round=>round.Damage)
+     .ThenBy(round=>round.Id,StringComparer.Ordinal).GroupBy(round=>(round.Penetration,round.Damage)).ToArray();
+    for(int i=0;i<tiers.Length;i++){
+     var pair=new AmmoNeighbors(i>0?tiers[i-1].First():null,i+1<tiers.Length?tiers[i+1].First():null);
+     foreach(var round in tiers[i])ammoNeighbors[round.Id]=pair;
+    }
    }
   }
   return result;

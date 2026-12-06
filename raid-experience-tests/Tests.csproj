@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><UseAppHost>false</UseAppHost><GameRoot Condition="'$(GameRoot)'==''">D:/build</GameRoot></PropertyGroup>
+ <ItemGroup><Compile Include="../shared/RaidExperienceRules.cs" Link="RaidExperienceRules.cs"/><Compile Include="../esp-cover/RaidExperienceOverride.cs" Link="RaidExperienceOverride.cs"/><Reference Include="$(GameRoot)/SPT_Runtime/SPTarkov*.dll"/></ItemGroup>
+</Project>
