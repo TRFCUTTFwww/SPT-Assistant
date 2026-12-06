@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory=$true)][string]$EntryType,
     [Parameter(Mandatory=$true)][string]$Version,
     [string]$Name='',
-    [string]$HostRoot='D:/SPT-5.0.0-48558/BepInEx/plugins/UniversalModHost',
+    [Parameter(Mandatory=$true)][string]$HostRoot,
     [string]$AssetsDirectory='',
     [string[]]$PrivateLibraries=@(),
     [switch]$Disabled

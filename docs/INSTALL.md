@@ -4,7 +4,7 @@
 
 ## 最简单的安装方法
 
-1. 打开 [Releases](https://github.com/TRFCUTTFwww/SPT-Assistant/releases)，在 **Assets（资源）** 中下载 `SPT-Assistant-2.4-Setup.exe`。
+1. 打开 [Releases](https://github.com/TRFCUTTFwww/SPT-Assistant/releases)，在 **Assets（资源）** 中下载 `SPT-Assistant-2.4.2-Setup.exe`。
 2. 双击 EXE，不需要先解压，也不需要安装 .NET SDK。安装器使用 Windows 自带的 .NET Framework 和 PowerShell，全部模组资源都在 EXE 内。
 3. 选择 **SPT 目录里的 EscapeFromTarkov.exe**。可以拖入游戏文件夹或 EXE；误选 `SPT_Runtime` 等子目录时会尝试定位上一级的游戏。
 4. 单人 / 房主用默认模式；连接朋友的服务器时选择“仅安装客户端”。Fika 仍需另行安装。
@@ -32,7 +32,7 @@
 
 ## English quick start
 
-Download **SPT-Assistant-2.4-Setup.exe** from release **Assets**, double-click it, select the SPT game's **EscapeFromTarkov.exe**, close the game/server and click **Install now**. Use the default mode for single-player/hosting, or client only when joining a friend. In game, press **Right Shift**. Setup is offline and uses Windows components; the .NET SDK is not needed.
+Download **SPT-Assistant-2.4.2-Setup.exe** from release **Assets**, double-click it, select the SPT game's **EscapeFromTarkov.exe**, close the game/server and click **Install now**. Use the default mode for single-player/hosting, or client only when joining a friend. In game, press **Right Shift**. Setup is offline and uses Windows components; the .NET SDK is not needed.
 
 Setup displays Chinese and English together. Its language selector sets the in-game Assistant language. For an existing installation, load `Local.Spt5.ESP.Core.module` from Settings & Hotkeys → Version Update; use the full package for server or resource updates.
 
@@ -40,7 +40,7 @@ Wrong version: use SPT 5.0 BE / EFT 48558. Missing dependencies: complete SPT in
 
 ## 命令行与源码构建（可选）
 
-旧 ZIP 安装方式继续保留。解压 `SPT-Assistant-2.4-experimental.zip` 后，可执行：
+旧 ZIP 安装方式继续保留。解压 `SPT-Assistant-2.4.2-experimental.zip` 后，可执行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -GameRoot "D:\SPT" -Language ch

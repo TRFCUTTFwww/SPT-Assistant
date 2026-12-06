@@ -3,7 +3,6 @@
     <AssistantBuildNumber Condition="'$(AssistantBuildNumber)' == ''">$([System.DateTime]::UtcNow.AddHours(8).ToString('yyyy-MM-dd HH:mm:ss')) UTC+08:00</AssistantBuildNumber>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../probe/ScopeStickerGpu.Integration.cs" Link="ScopeStickerGpu.Integration.cs" Condition="'$(ScopeStickerGpuChecks)' == 'true'" />
     <Reference Update="$(GameRoot)/BepInEx/core/MonoMod.Iced.dll" Aliases="MonoModIced" />
     <AssemblyMetadata Include="AssistantBuildNumber" Value="$(AssistantBuildNumber)" />
     <Compile Include="../shared/Nw11Contact.cs" Link="Nw11Contact.cs" />

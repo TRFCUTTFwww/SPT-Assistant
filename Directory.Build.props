@@ -1,1 +1,11 @@
-<Project><PropertyGroup><GameRoot Condition="'$(GameRoot)' == ''">D:/build</GameRoot><EftBuild Condition="'$(EftBuild)' == ''">48982</EftBuild><LangVersion Condition="'$(EftBuild)' == '48982'">preview</LangVersion><DefineConstants Condition="'$(EftBuild)' == '48558'">$(DefineConstants);EFT_48558</DefineConstants><DefineConstants Condition="'$(EftBuild)' == '48982'">$(DefineConstants);EFT_48982</DefineConstants></PropertyGroup></Project>
+<Project>
+  <PropertyGroup>
+    <EftBuild Condition="'$(EftBuild)' == ''">48982</EftBuild>
+    <LangVersion>preview</LangVersion>
+    <DefineConstants Condition="'$(EftBuild)' == '48982'">$(DefineConstants);EFT_48982</DefineConstants>
+    <DefineConstants Condition="'$(EftBuild)' == '48558'">$(DefineConstants);EFT_48558</DefineConstants>
+  </PropertyGroup>
+  <Target Name="RequireGameRoot" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(GameRoot)' == ''" Text="Set GameRoot to your local SPT 48982 installation (-p:GameRoot=...)." />
+  </Target>
+</Project>

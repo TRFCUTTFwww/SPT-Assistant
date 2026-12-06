@@ -67,12 +67,15 @@ internal static partial class InterfaceMenu {
  static void DrawGlobalResults(Rect content){
   FindGlobalResults();Label(new Rect(content.x,content.y,content.width,28),$"全局搜索 · {searchResults.Length} 项结果",Accent,16);
   var view=new Rect(content.x,content.y+38,content.width,Math.Max(30,content.height-38));int columns=view.width>=760?2:1;float width=(view.width-24-12*(columns-1))/columns;const float rowHeight=136;
-  searchScroll=GUI.BeginScrollView(view,searchScroll,new Rect(0,0,view.width-20,Math.Max(view.height-1,MathF.Ceiling(searchResults.Length/(float)columns)*rowHeight)));
+  var playerEsp=searchResults.FirstOrDefault(item=>item.Entry!=null&&PlayerEspPrimary(item.Entry));
+  var grid=searchResults.Where(item=>item!=playerEsp).ToArray();float top=playerEsp!=null?PlayerEspHeight(view.width-28)+12:0;
+  searchScroll=GUI.BeginScrollView(view,searchScroll,new Rect(0,0,view.width-20,Math.Max(view.height-1,top+MathF.Ceiling(grid.Length/(float)columns)*rowHeight)));
+  if(playerEsp?.Entry!=null)DrawPlayerEspViews(playerEsp.Entry,new Rect(4,0,view.width-28,top-12));
   SearchItem? navigate=null;
   if(searchResults.Length==0)Paragraph(new Rect(8,8,view.width-36,70),"没有匹配的功能。试试更短的关键词，或清空搜索返回当前页面。",null,13);
-  int first=Math.Max(0,(int)(searchScroll.y/rowHeight)*columns-columns),last=Math.Min(searchResults.Length,((int)((searchScroll.y+view.height)/rowHeight)+2)*columns);
+  int first=Math.Max(0,(int)(Math.Max(0,searchScroll.y-top)/rowHeight)*columns-columns),last=Math.Min(grid.Length,((int)(Math.Max(0,searchScroll.y+view.height-top)/rowHeight)+2)*columns);
   for(int i=first;i<last;i++){
-   var item=searchResults[i];var rect=new Rect(4+i%columns*(width+12),i/columns*rowHeight,width,124);
+   var item=grid[i];var rect=new Rect(4+i%columns*(width+12),top+i/columns*rowHeight,width,124);
    if(item.Entry!=null){DrawEntry(item.Entry,new Rect(rect.x,rect.y,rect.width,92));Label(new Rect(rect.x+8,rect.y+96,rect.width-16,24),MenuSections.DisplayName(item.Section)+" / "+I18n.Text(Category(item.Entry)),Color.Lerp(Text,Background,.4f),11);}
    else if(WrappedButton(rect,I18n.Text(item.Title)+"\n"+I18n.Text(MenuSections.DisplayName(item.Section))+" / "+I18n.Text(item.Page)+"  ›"))navigate=item;
   }

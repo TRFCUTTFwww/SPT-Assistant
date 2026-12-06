@@ -16,10 +16,10 @@ internal static class PlayerEspViews {
   bool direct=FeatureConfig.Bind("1. ESP","Player ESP direct view","旧人物 ESP 直视",true).Value;
   bool aiming=FeatureConfig.Bind("1. ESP","Player ESP aiming view","旧人物 ESP 开镜",true).Value;
   bool tintScope=FeatureConfig.Bind("7. Character colors","Only inside optical scope","旧人物上色瞄具限制",false).Value;
-  boxes=FeatureConfig.Bind("1. ESP","Player ESP boxes","人物 ESP（方框 / 骨骼 / 上色 / 直视 / 开镜）",true,"方框、骨骼、上色各自拥有独立开关及直视 / 开镜按钮。每行可同时选择两种视角；开镜包含机瞄、红点和光学瞄具。");
+  boxes=FeatureConfig.Bind("1. ESP","Player ESP boxes","人物 ESP（方框 / 骨骼 / 上色 / 直视 / 开镜）",true);
   ViewModes Bind(string id,string label,bool normal,bool ads)=>new(
-   FeatureConfig.Bind("1. ESP","Player ESP "+id+" direct view",label+" · 直视",normal,"仅控制"+label+"在未开镜时的显示，不影响其他行。"),
-   FeatureConfig.Bind("1. ESP","Player ESP "+id+" aiming view",label+" · 开镜",ads,"仅控制"+label+"在开镜时的显示，不影响其他行。"));
+   FeatureConfig.Bind("1. ESP","Player ESP "+id+" direct view",label+" · 直视",normal),
+   FeatureConfig.Bind("1. ESP","Player ESP "+id+" aiming view",label+" · 开镜",ads));
   BoxModes=Bind("boxes","方框",direct,aiming);
   SkeletonModes=Bind("skeleton","骨骼",direct,aiming);
   TintModes=Bind("tint","上色",direct&&!tintScope,aiming);
