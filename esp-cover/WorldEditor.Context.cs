@@ -28,6 +28,7 @@ internal static partial class WorldEditor {
   Add("create",true,BeginCreate,ShortcutLabel(EditorShortcut.Create));Add("move",selected&&kind!=SelectionKind.Doors,BeginMove,ShortcutLabel(EditorShortcut.Move));Add("copy",selected&&kind!=SelectionKind.Doors,Copy,ShortcutLabel(EditorShortcut.Copy));Add("paste",clipboard.Length>0,Paste,ShortcutLabel(EditorShortcut.Paste));Add("duplicate",selected&&kind!=SelectionKind.Doors,()=>ApplyShortcut(EditorShortcut.Duplicate,selectionKind),ShortcutLabel(EditorShortcut.Duplicate));
   if(kind==SelectionKind.Ai&&selected){
    Add("rename",true,BeginRename,ShortcutLabel(EditorShortcut.Rename));Add("kill",true,Kill,ShortcutLabel(EditorShortcut.Kill));
+   Add("stand",true,()=>ContextPose(ScenePose.Standing));Add("crouch",true,()=>ContextPose(ScenePose.Crouched));
    if(SelectedActors().Any(AiFreePlacement.Pinned))Add("release-air",true,ReleaseAir,ShortcutLabel(EditorShortcut.ReleaseAir));
    Add("remove-weapons",!AiEquipmentRemoval.Busy&&!AiSceneEquipment.Busy,ContextRemoveWeapons);
    Add("team-a",true,()=>ContextTeam(1));Add("team-b",true,()=>ContextTeam(2));Add("team-clear",true,()=>ContextTeam(0));

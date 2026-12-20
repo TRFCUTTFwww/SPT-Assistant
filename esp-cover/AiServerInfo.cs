@@ -46,7 +46,7 @@ internal static class AiServerInfo {
   int columns=Math.Max(1,(int)(w/145));float cell=(w-(columns-1)*6)/columns;
   for(int i=0;i<AiSpawnInfoRows.Groups.Length;i++)if(InterfaceMenu.Button(new(x+i%columns*(cell+6),y+i/columns*32,cell,28),AiSpawnInfoRows.Groups[i],group==i)){group=i;wave=0;scroll=Vector2.zero;}
   y+=((AiSpawnInfoRows.Groups.Length+columns-1)/columns)*32+6;
-  if(snapshot==null){InterfaceMenu.Paragraph(new(x,y,w,Math.Max(40,rect.yMax-y)),world==IntPtr.Zero?"此页只读配置。暂停生成等操作仍在「全局控制」。":"尚未取得服务端数据。成功读取后会显示参数值和作用说明。",null,13);return;}
+  if(snapshot==null){InterfaceMenu.Paragraph(new(x,y,w,Math.Max(40,rect.yMax-y)),world==IntPtr.Zero?"未进入战局。":"尚未取得服务端数据。",null,13);return;}
   string waveRoot=group==4?"mapAi.Waves":group==5?"mapAi.BossLocationSpawn":"";
   bool browseWave=waveRoot.Length>0&&string.IsNullOrWhiteSpace(search);
   if(browseWave){
@@ -69,7 +69,7 @@ internal static class AiServerInfo {
   }
   float viewport=Math.Max(30,rect.yMax-y);scroll=GUI.BeginScrollView(new(x,y,w,viewport),scroll,new Rect(0,0,width,Math.Max(viewport-1,contentHeight)));
   try{
-   if(visible.Length==0)InterfaceMenu.Paragraph(new(8,8,width-16,60),"没有匹配参数。可搜索中文含义、英文参数名、角色代号或数值。",null,12);
+   if(visible.Length==0)InterfaceMenu.Paragraph(new(8,8,width-16,60),"没有匹配参数。",null,12);
    for(int i=0;i<visible.Length;i++){float top=tops[i],height=heights[i];if(top+height<scroll.y||top>scroll.y+viewport)continue;var row=visible[i];InterfaceMenu.Surface(new(0,top,width,height),new Color(.2f,.25f,.3f,.16f),6);InterfaceMenu.Paragraph(new(10,top+6,width-20,titles[i]),row.Name+"  ·  "+row.Value,InterfaceMenu.Accent,12);float pathHeight=Math.Max(20,measure!.CalcHeight(new GUIContent(row.Path),width-20));InterfaceMenu.Paragraph(new(10,top+6+titles[i],width-20,height-titles[i]-pathHeight-18),row.Help,null,12);InterfaceMenu.Paragraph(new(10,top+height-pathHeight-6,width-20,pathHeight),row.Path,Color.Lerp(InterfaceMenu.Text,InterfaceMenu.Background,.35f),11);}
   }finally{GUI.EndScrollView();}
  }

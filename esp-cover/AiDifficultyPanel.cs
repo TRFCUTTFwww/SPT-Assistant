@@ -78,7 +78,7 @@ internal static class AiDifficultyPanel {
   int columns=width<620?3:4;int rows=(AiDifficultyRules.Groups.Length+1+columns-1)/columns;
   float height=rows*42+355+AiDifficultyRules.Fields.Length*90;
   scroll=GUI.BeginScrollView(viewport,scroll,new Rect(0,0,w-20,height));float top=8,left=4;
-  if(Plugin.Self.IgnoreAI.Value){InterfaceMenu.Paragraph(new Rect(left,top,width,48),"“AI 忽略玩家”已开启，关闭后可体验交战难度。",InterfaceMenu.Accent,12);top+=58;}
+  if(Plugin.Self.IgnoreAI.Value){InterfaceMenu.Paragraph(new Rect(left,top,width,48),"AI 忽略玩家 · 已开启",InterfaceMenu.Accent,12);top+=58;}
   InterfaceMenu.Label(new Rect(left,top,width,26),"选择 AI 类别",null,15);top+=34;
   float cell=(width-(columns-1)*8)/columns;
   for(int i=0;i<=AiDifficultyRules.Groups.Length;i++){
@@ -89,7 +89,7 @@ internal static class AiDifficultyPanel {
   if(selected>0){
    if(InterfaceMenu.Button(new Rect(left,top,width,34),Inherited?"跟随全部 AI 设置":"此类别单独设置",!Inherited))Change(()=>{if(Inherited)EditableProfile();else draft.Groups.Remove(Group);ClearSelectedInputs();});top+=46;
   }
-  InterfaceMenu.Paragraph(new Rect(left,top,width,48),"数值为原有难度的倍数，1.00× 保持原有表现。各类别可单独设置；未单独设置的类别跟随全部 AI。",null,12);top+=60;
+
   bool wasEnabled=GUI.enabled;
   InterfaceMenu.Label(new Rect(left,top,width,26),"难度预设",null,15);top+=34;
   float presetWidth=(width-32)/5;
@@ -108,6 +108,6 @@ internal static class AiDifficultyPanel {
   GUI.enabled=wasEnabled;
   if(InterfaceMenu.Button(new Rect(x+button+10,bottom,button,34),"重新读取"))Load();
   if(InterfaceMenu.Button(new Rect(x+2*(button+10),bottom,button,34),"恢复全部默认")){draft=new();inputs.Clear();unreadable=false;notice="已恢复原有难度，点击保存后生效。";}
-  InterfaceMenu.Paragraph(new Rect(x,bottom+44,w,54),notice.Length>0?notice:AiDifficultyControl.Error.Length>0?AiDifficultyControl.Error:"关闭自定义难度并保存，可恢复 AI 原有表现。",InterfaceMenu.Accent,12);
+  InterfaceMenu.Paragraph(new Rect(x,bottom+44,w,54),notice.Length>0?notice:AiDifficultyControl.Error,InterfaceMenu.Accent,12);
  }
 }

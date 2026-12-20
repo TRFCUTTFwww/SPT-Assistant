@@ -41,5 +41,6 @@ internal static partial class InterfaceMenu {
   Label(new(rect.x+36,rect.y,rect.width-72,26),slot.Name,null,12);
   DrawEntry(slot.Layer,new(rect.x,rect.y+32,rect.width,76),"层级（数值越大越靠前）");
   bool chosen=GUI.Toggle(new(rect.x+8,rect.y+116,rect.width-16,28),slot.Topmost.Value,I18n.Text("置顶（允许覆盖原生 Tab 页面）"));if(chosen!=slot.Topmost.Value)slot.Topmost.Value=chosen;
+  if(slot.AutoSize is {} automatic&&Button(new(rect.x,rect.y+150,rect.width,30),AutoSizeLabel(pair.Key,automatic.Value),automatic.Value))automatic.Value=!automatic.Value;
  }
 }

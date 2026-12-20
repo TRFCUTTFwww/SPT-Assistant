@@ -87,8 +87,8 @@ internal static class RaidLoot {
   if(InterfaceMenu.Button(new Rect(rect.x,rect.y+82,col,30),favoritesOnly.Value?"只看收藏 · 开":"只看收藏",favoritesOnly.Value))favoritesOnly.Value=!favoritesOnly.Value;
   if(InterfaceMenu.Button(new Rect(rect.x+col+12,rect.y+82,col,30),needsOnly.Value?"只看需求 · 开":"只看需求",needsOnly.Value))needsOnly.Value=!needsOnly.Value;
   if(InterfaceMenu.Button(new Rect(rect.x+(col+12)*2,rect.y+82,col,30),trackFilter?"正在定位筛选结果":"定位筛选结果",trackFilter)){trackFilter=!trackFilter;TrackNeeds=false;trackedTemplates.Clear();selected="";}
-  InterfaceMenu.Label(new Rect(rect.x,rect.y+124,78,28),"最低总价",null,12);minDraft=InterfaceMenu.Field(new Rect(rect.x+82,rect.y+124,90,28),minDraft);InterfaceMenu.Label(new Rect(rect.x+186,rect.y+124,88,28),"最低每格价",null,12);cellDraft=InterfaceMenu.Field(new Rect(rect.x+278,rect.y+124,90,28),cellDraft);
-  if(InterfaceMenu.Button(new Rect(rect.x+380,rect.y+124,70,28),"应用"))try{minimum.Value=ItemSpawnRules.Integer(minDraft,0,1000000000,"最低总价");minimumCell.Value=ItemSpawnRules.Integer(cellDraft,0,1000000000,"最低每格价");}catch(Exception e){status=e.Message;}
+  InterfaceMenu.Label(new Rect(rect.x,rect.y+124,78,28),"最低总价",null,12);string nextMin=InterfaceMenu.Field(new Rect(rect.x+82,rect.y+124,100,28),minDraft);if(nextMin!=minDraft){minDraft=nextMin;if(string.IsNullOrWhiteSpace(minDraft)){minimum.Value=0;status="";}else if(int.TryParse(minDraft,out var v)&&v>=0&&v<=1000000000){minimum.Value=v;status="";}}InterfaceMenu.Label(new Rect(rect.x+196,rect.y+124,88,28),"最低每格价",null,12);string nextCell=InterfaceMenu.Field(new Rect(rect.x+288,rect.y+124,100,28),cellDraft);if(nextCell!=cellDraft){cellDraft=nextCell;if(string.IsNullOrWhiteSpace(cellDraft)){minimumCell.Value=0;status="";}else if(int.TryParse(cellDraft,out var v)&&v>=0&&v<=1000000000){minimumCell.Value=v;status="";}}
+
   if(InterfaceMenu.Button(new Rect(rect.xMax-120,rect.y+124,120,28),"清除定位"))ClearTracking();
   var origin=Comfort.Common.Singleton<GameWorld>.Instance?.MainPlayer?.Position??Vector3.zero;
   var rows=entries.Where(Matches).OrderBy(e=>Vector3.Distance(e.Position,origin)).ToList();var view=new Rect(rect.x,rect.y+168,rect.width,Math.Max(60,rect.height-245));scroll=GUI.BeginScrollView(view,scroll,new Rect(0,0,view.width-18,Math.Max(40,rows.Count*88)));int first=Math.Max(0,(int)(scroll.y/88)),end=Math.Min(rows.Count,first+(int)(view.height/88)+2);ReadFavorites();
@@ -99,7 +99,7 @@ internal static class RaidLoot {
    if(InterfaceMenu.Button(new Rect(view.width-154,y+49,126,31),favorite?"已收藏":"收藏",favorite)){if(favorite)favoriteSet.Remove(id);else favoriteSet.Add(id);favorites.Value=string.Join(";",favoriteSet.OrderBy(x=>x));favoritesRaw=favorites.Value;}
   }
   if(rows.Count==0)InterfaceMenu.Paragraph(new Rect(0,0,view.width-24,65),!RaidClock.Active?"请进入战局后查看物品。":scanner!=null?"正在扫描已加载物品…":"没有匹配物品，可清空搜索或调整筛选。",null,13);GUI.EndScrollView();
-  InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-67,rect.width,64),(scanner!=null?"扫描中 · ":"匹配 "+rows.Count+" · ")+"物品被拿走后自动移除；容器内物品定位到所在箱体，尸体内物品定位到尸体。\n"+status,null,12);
+  InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-67,rect.width,64),(scanner!=null?"扫描中 · ":"匹配 "+rows.Count+" · ")+status,null,12);
  }
  internal static void DrawMarkers(Camera? camera,Player? player){if(camera==null||player==null||!enabled.Value||!RaidClock.Active)return;try{
   var visible=entries.Where(e=>e.Key==selected||(TrackNeeds&&TaskNeeds.Needed(e.Template))||(trackFilter&&Matches(e))||trackedTemplates.Any(t=>ItemCatalog.IsChildOf(e.Template,t))).OrderBy(e=>Vector3.Distance(e.Position,player.Position));

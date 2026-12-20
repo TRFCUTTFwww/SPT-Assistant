@@ -8,6 +8,9 @@ public sealed class RaidSettings {
  public bool LiveBitcoinEnabled {get;set;}
  public bool ItemWeightsEnabled {get;set;}
  public Dictionary<string,double> ItemWeights {get;set;}=new();
+ public bool CategoryWeightsEnabled {get;set;}
+ public Dictionary<string,double> CategoryWeights {get;set;}=new();
+ public Dictionary<string,double> CategoryHighValueWeights {get;set;}=new();
  public bool KeepOnDeath {get;set;}
  public bool TraderRepairNoLoss {get;set;}=true;
  public bool AllowContainerNesting {get;set;}=true;
@@ -17,7 +20,7 @@ public sealed class RaidSettings {
  public System.Collections.Generic.Dictionary<string,double> FactionMultipliers {get;set;}=new();
  public double SpawnMultiplier(string? role)=>NoAi?0:AiEnabled?FactionMultipliers.GetValueOrDefault(RaidSpawnRules.Faction(role),1):1;
  public void RestoreAiDefaults(){NoAi=false;NoLoot=false;AiEnabled=false;FactionMultipliers.Clear();}
- public void RestoreLootDefaults(){LootEnabled=false;LooseMultiplier=ContainerMultiplier=HighValueMultiplier=1;ValueThreshold=100000;}
+ public void RestoreLootDefaults(){LootEnabled=false;LooseMultiplier=ContainerMultiplier=HighValueMultiplier=1;ValueThreshold=100000;CategoryWeightsEnabled=false;CategoryWeights.Clear();CategoryHighValueWeights.Clear();}
  public bool LootEnabled {get;set;}
  public double LooseMultiplier {get;set;}=1;
  public double ContainerMultiplier {get;set;}=1;
@@ -30,6 +33,12 @@ public sealed class RaidSettings {
   if(!double.IsFinite(NextRaidMinutes)||NextRaidMinutes<0)throw new ArgumentException("战局时间须为非负有限数字。");
   if(FactionMultipliers==null)throw new ArgumentException("阵营设置无效。");foreach(var pair in FactionMultipliers){if(Array.IndexOf(RaidSpawnRules.Factions,pair.Key)<0)throw new ArgumentException("未知阵营："+pair.Key);Nonnegative(pair.Value,"阵营刷新倍率");}
   if(ItemWeights==null)throw new ArgumentException("单物品权重设置无效。");foreach(var pair in ItemWeights){if(pair.Key.Length!=24)throw new ArgumentException("物品编号无效。");foreach(char c in pair.Key)if(!Uri.IsHexDigit(c))throw new ArgumentException("物品编号无效。");Nonnegative(pair.Value,"单物品权重");}
+  if(CategoryWeights==null)throw new ArgumentException("物品种类权重设置无效。");foreach(var pair in CategoryWeights){if(!LootCategoryRules.IsKnown(pair.Key))throw new ArgumentException("未知物品种类："+pair.Key);Nonnegative(pair.Value,"物品种类权重");}
+  if(CategoryHighValueWeights==null)throw new ArgumentException("物品种类高级倍率设置无效。");
+  foreach(var pair in CategoryHighValueWeights){
+   if(!LootCategoryRules.IsKnown(pair.Key))throw new ArgumentException("未知物品种类："+pair.Key);
+   Nonnegative(pair.Value,"物品种类高级倍率");
+  }
   Nonnegative(LooseMultiplier,"散落物倍率");Nonnegative(ContainerMultiplier,"容器物资倍率");Nonnegative(HighValueMultiplier,"高价值权重倍率");if(HighValueMultiplier==0)throw new ArgumentException("高价值权重倍率须大于 0，候选概率池必须保留正权重。");Nonnegative(ValueThreshold,"高价值门槛");if(Array.IndexOf(new[]{"random","mixed","weaponArmor","foodMedical","barter"},AirdropType)<0||AirdropQuality<0||AirdropQuality>2)throw new ArgumentException("空投类型或品质无效。");}
  public double Weight(double original,double price)=>price>=ValueThreshold?original*HighValueMultiplier:original;
  // Preserve normal weights exactly; normalize the whole pool together before float/sum overflow.
@@ -38,8 +47,68 @@ public sealed class RaidSettings {
   if(!normalize)return result;double peak=double.NegativeInfinity;for(int i=0;i<result.Length;i++){var c=candidates[i];double log=c.Weight==0||c.Price>=ValueThreshold&&HighValueMultiplier==0?double.NegativeInfinity:Math.Log(c.Weight)+(c.Price>=ValueThreshold?Math.Log(HighValueMultiplier):0);result[i]=log;peak=Math.Max(peak,log);}for(int i=0;i<result.Length;i++)result[i]=double.IsNegativeInfinity(peak)?0:Math.Exp(result[i]-peak);return result;
  }
  public bool HasItemWeights=>ItemWeightsEnabled&&ItemWeights.Count>0;
- public double ItemFactor(string template,double price)=>HasItemWeights&&ItemWeights.TryGetValue(template,out var factor)?factor:LootEnabled&&price>=ValueThreshold?HighValueMultiplier:1;
+ public bool HasCategoryWeights=>CategoryWeightsEnabled&&CategoryWeights.Count>0;
+ public double CategoryFactor(string? category)=>HasCategoryWeights&&!string.IsNullOrEmpty(category)&&CategoryWeights.TryGetValue(category,out var factor)?factor:1;
+ public bool HasCategoryHighValueWeights=>CategoryWeightsEnabled&&CategoryHighValueWeights.Count>0;
+ public double? CategoryHighValueFactor(string? category)=>
+  HasCategoryHighValueWeights&&category!=null&&CategoryHighValueWeights.TryGetValue(category,out var factor)?factor:null;
+ public double ItemFactor(string template,double price)=>ItemFactor(template,price,null);
+ public double ItemFactor(string template,double price,string? category){
+  if(HasItemWeights&&ItemWeights.TryGetValue(template,out var factor))return factor;
+  double cat=CategoryFactor(category);
+  if(cat==0)return 0;
+  double high=price>=ValueThreshold?(CategoryHighValueFactor(category)??(LootEnabled?HighValueMultiplier:1)):1;
+  double product=cat*high;
+  return double.IsPositiveInfinity(product)?double.MaxValue:product;
+ }
  public int AirdropWeight=>AirdropQuality==0?1:AirdropQuality==1?3:8;
+}
+
+public static class LootCategoryRules {
+ public const string Other="other";
+ public static readonly string[] Categories={
+  "weapon","ammo","mod","armor","equipment","medical","stimulator","food",
+  "key","keycard","jewelry","electronics","barter","info","money","container",Other
+ };
+ public static bool IsKnown(string key)=>Array.IndexOf(Categories,key)>=0;
+ public static string Name(string key)=>key switch{
+  "weapon"=>"武器",
+  "ammo"=>"弹药／投掷物",
+  "mod"=>"武器配件",
+  "armor"=>"护甲／防弹板",
+  "equipment"=>"装备／背包／胸挂",
+  "medical"=>"医疗物品",
+  "stimulator"=>"针剂",
+  "food"=>"食物饮料",
+  "key"=>"机械钥匙",
+  "keycard"=>"钥匙卡",
+  "jewelry"=>"贵重品／珠宝",
+  "electronics"=>"电子产品",
+  "barter"=>"交易材料／工具",
+  "info"=>"情报／文档",
+  "money"=>"货币",
+  "container"=>"容器／箱子",
+  _=>"其他"
+ };
+ public static string? ClassifyNodeName(string? nodeName)=>nodeName switch{
+  "Weapon"=>"weapon",
+  "Ammo" or "AmmoBox" or "ThrowWeap"=>"ammo",
+  "Mod"=>"mod",
+  "Armor" or "ArmoredEquipment" or "ArmorPlate"=>"armor",
+  "Headwear" or "Headphones" or "Backpack" or "Vest" or "Equipment"=>"equipment",
+  "Stimulator"=>"stimulator",
+  "Medical" or "MedKit" or "Drugs" or "MedicalSupplies"=>"medical",
+  "Food" or "Drink" or "FoodDrink"=>"food",
+  "Keycard"=>"keycard",
+  "KeyMechanical" or "Key"=>"key",
+  "Jewelry"=>"jewelry",
+  "Electronics" or "Battery"=>"electronics",
+  "Info"=>"info",
+  "Money"=>"money",
+  "SimpleContainer" or "LockableContainer" or "MobContainer" or "CommonContainer"=>"container",
+  "BarterItem" or "Fuel" or "BuildingMaterial" or "HouseholdGoods" or "Lubricant" or "Tool" or "Other"=>"barter",
+  _=>null
+ };
 }
 
 public static class LootWeightMath {

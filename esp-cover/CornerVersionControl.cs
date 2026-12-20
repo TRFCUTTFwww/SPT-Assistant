@@ -7,12 +7,11 @@ using System.Threading.Tasks;
 using BepInEx.Configuration;
 using EFT.UI;
 using HarmonyLib;
-using TMPro;
 using UnityEngine;
 namespace LocalSpt5Esp;
 internal static partial class CornerVersionControl {
  static ConfigEntry<bool> enabled=null!;static ConfigEntry<string> text=null!;static PreloaderUI? preloader;static LocalizedText? label;static string original="",written="",draft="";static bool restoring;static float next;
- static readonly Dictionary<long,(TextMeshProUGUI Label,bool Rich)> formats=new();
+ static readonly Dictionary<long,CornerLabelLayout> formats=new();
  static ConfigEntry<bool> dynamic=null!;static ConfigEntry<string> script=null!,displayExpression=null!;static ConfigEntry<double> interval=null!;static ConfigEntry<CornerScriptTimeUnit> intervalUnit=null!;
  static string scriptDraft="",expressionDraft="",intervalDraft="30",dynamicText="",scriptStatus="尚未运行",presetName="";static Task<string>? work;static CancellationTokenSource? cancellation;static double nextScript;static GUIStyle? codeStyle;static bool presetsLoaded;
  static Task<string?>? fileDialog;static string fileDialogMode="";
@@ -47,7 +46,7 @@ internal static partial class CornerVersionControl {
   text=FeatureConfig.Bind("24. Interface","Corner version text","左下角版本文字","", "留空或关闭开关时恢复原始显示。");draft=text.Value;
   plugin.Patches.Patch(AccessTools.Method(typeof(PreloaderUI),nameof(PreloaderUI.RefreshCornerLabel)),postfix:new HarmonyMethod(typeof(CornerVersionControl),nameof(Refreshed)));
  }
- static string Clean(string value){string result=new(value.Where(c=>!char.IsControl(c)).ToArray());return result.Trim();}
+ static string Clean(string value)=>CornerTextRules.Normalize(value);
  static void Refreshed(PreloaderUI __instance){if(restoring)return;preloader=__instance;var current=__instance._alphaVersionLabel;if(current==null)return;if(label?.Pointer!=current.Pointer){Restore();label=current;written="";}original=current.FormattedText;Apply();}
  static void Apply(){
   if(restoring||preloader==null)return;var current=preloader._alphaVersionLabel;if(current==null)return;
@@ -55,10 +54,13 @@ internal static partial class CornerVersionControl {
   string value=enabled.Value?Clean(dynamic.Value&&dynamicText.Length>0?dynamicText:text.Value):"";
   if(value.Length==0){if(written.Length>0){Restore();restoring=true;try{preloader.RefreshCornerLabel();}finally{restoring=false;}original=current.FormattedText;}return;}
   if(current.FormattedText!=written&&written.Length>0)original=current.FormattedText;
-  if(current._labels is {} labels)foreach(var child in labels){if(child==null)continue;long pointer=child.Pointer.ToInt64();if(!formats.ContainsKey(pointer))formats[pointer]=(child,child.richText);child.richText=false;}
-  if(current.FormattedText!=value)current.SetLabelText(value);written=value;
+  if(current._labels is {} labels)foreach(var child in labels){if(child==null)continue;long pointer=child.Pointer.ToInt64();if(!formats.TryGetValue(pointer,out var format))formats[pointer]=format=new(child);format.Prepare();}
+  string display=CornerTextRules.Display(value);
+  if(current.FormattedText!=display)current.SetLabelText(display);
+  foreach(var format in formats.Values)if(format.Label!=null)format.Resize(display);
+  written=display;
  }
- static void Restore(){if(label!=null&&written.Length>0)label.SetLabelText(original);foreach(var entry in formats.Values)if(entry.Label!=null)entry.Label.richText=entry.Rich;formats.Clear();written="";}
+ static void Restore(){if(label!=null&&written.Length>0)label.SetLabelText(original);foreach(var entry in formats.Values)entry.Restore();formats.Clear();written="";}
  static void CancelScript(){cancellation?.Cancel();cancellation?.Dispose();cancellation=null;if(work is {} pending)_=pending.ContinueWith(t=>{_=t.Exception;},TaskContinuationOptions.OnlyOnFaulted);work=null;}
  static CornerScript.LiveObjects LiveObjects(){
   var world=Comfort.Common.Singleton<EFT.GameWorld>.Instance;
@@ -118,8 +120,7 @@ internal static partial class CornerVersionControl {
    string logs=res.Logs.Length>0?string.Join("\n",res.Logs):"";
    if(res.Ok){
     testOutput=logs.Length>0?$"{logs}\n{I18n.Text("--- 返回值 ---")}\n{res.Value}":res.Value;
-    string preview=Clean(res.Value);
-    testStatus=preview==res.Value?$"测试成功 · {ms} ms · {DateTime.Now:HH:mm:ss.fff}":$"测试成功 · {ms} ms · {DateTime.Now:HH:mm:ss.fff}（左下角将截取并过滤为 {preview.Length} 字）";
+    testStatus=$"测试成功 · {ms} ms · {DateTime.Now:HH:mm:ss.fff}";
    }else{
     string errorLabel=I18n.Text("[错误]");
     testOutput=logs.Length>0?$"{logs}\n{errorLabel} {res.Error}":errorLabel+" "+res.Error;
@@ -134,8 +135,8 @@ internal static partial class CornerVersionControl {
  internal static void Draw(Rect r){
   InterfaceMenu.Label(new(r.x,r.y,r.width,28),"左下角版本文字",InterfaceMenu.Accent,17);
   if(InterfaceMenu.Button(new(r.x,r.y+34,Math.Min(340,r.width),32),I18n.Text("自定义左下角版本")+" · "+I18n.Text(enabled.Value?"开启":"关闭"),enabled.Value)){enabled.Value=!enabled.Value;Apply();}
-  draft=InterfaceMenu.Field(new(r.x,r.y+78,Math.Max(100,r.width-204),32),draft);
-  if(InterfaceMenu.Button(new(r.xMax-194,r.y+78,86,32),"应用")){text.Value=Clean(draft);draft=text.Value;enabled.Value=text.Value.Length>0;dynamic.Value=false;CancelScript();dynamicText="";Apply();}
+  string nextDraft=InterfaceMenu.Field(new(r.x,r.y+78,Math.Max(100,r.width-108),32),draft);
+  if(nextDraft!=draft){draft=nextDraft;text.Value=Clean(draft);enabled.Value=text.Value.Length>0;dynamic.Value=false;CancelScript();dynamicText="";Apply();}
   if(InterfaceMenu.Button(new(r.xMax-98,r.y+78,98,32),"恢复原始")){enabled.Value=false;text.Value=draft="";CancelScript();dynamicText="";Apply();}
   if(InterfaceMenu.Button(new(r.x,r.y+120,r.width,32),"JavaScript · "+(dynamic.Value&&enabled.Value?"运行中":"打开编辑器")))InterfaceMenu.Navigate(MenuSections.Personalization,"JavaScript");
  }
@@ -217,7 +218,7 @@ internal static partial class CornerVersionControl {
   boxScroll=GUI.BeginScrollView(viewport,boxScroll,new Rect(0,0,width,height),false,true,GUIStyle.none,bar);
   try{
    UnityCompat.SetNextControlName(control);
-   string nextText=UnityCompat.TextArea(new Rect(0,0,width,height),content,editable?16384:Math.Max(16384,content.Length),style);
+   string nextText=UnityCompat.TextArea(new Rect(0,0,width,height),content,int.MaxValue,style);
    if(revealCaret){
     var editor=FocusedEditor();
     if(editor!=null){

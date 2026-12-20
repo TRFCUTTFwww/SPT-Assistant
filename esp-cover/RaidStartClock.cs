@@ -15,7 +15,7 @@ internal static class RaidStartClock {
   if(parts.Length!=3)throw new ArgumentException("保存的游戏时刻无效。");
   return RaidRules.TimeOfDay(parts[0],parts[1],parts[2]);
  }
- internal static void Save(string value,bool on=true){var parts=value.Split(':');if(parts.Length!=3)throw new ArgumentException("时刻格式为 HH:MM:SS。");int seconds=RaidRules.TimeOfDay(parts[0],parts[1],parts[2]);clock.Value=TimeSpan.FromSeconds(seconds).ToString("hh\\:mm\\:ss");enabled.Value=on;RaidSelectionClock.ResetSelection();notice="下次行动的地图时刻已保存："+clock.Value;}
+ internal static void Save(string value,bool on=true){var parts=value.Split(':');if(parts.Length!=3)throw new ArgumentException("时刻格式为 HH:MM:SS。");int seconds=RaidRules.TimeOfDay(parts[0],parts[1],parts[2]);clock.Value=TimeSpan.FromSeconds(seconds).ToString("hh\\:mm\\:ss");enabled.Value=on;RaidSelectionClock.ResetSelection();notice="已保存："+clock.Value;}
  internal static void Tick(){
   if(!RaidClock.Active){SessionOverride=false;lastWorld=lastGame=lastDate=IntPtr.Zero;AppDomain.CurrentDomain.SetData(Marker,null);return;}
   var world=Singleton<GameWorld>.Instance;var date=world?.GameDateTime;var game=Singleton<AbstractGame>.Instance;if(world==null||date==null||game==null)return;
@@ -30,5 +30,13 @@ internal static class RaidStartClock {
  }
  internal static void Disable(){enabled.Value=false;RaidSelectionClock.ResetSelection();}
  internal static void AllowSystemSync(){SessionOverride=false;AppDomain.CurrentDomain.SetData(Marker+".Sync",false);}
- internal static void Draw(Rect r){InterfaceMenu.Label(new(r.x,r.y,r.width,28),"行动前设置地图游戏时刻",InterfaceMenu.Accent,17);InterfaceMenu.Paragraph(new(r.x,r.y+34,r.width,38),"控制下一次行动的昼夜时刻。",null,12);float cell=Math.Min(110,(r.width-160)/3);string Field(float x,string value,string label){InterfaceMenu.Label(new(x,r.y+80,22,32),label,null,12);return InterfaceMenu.Field(new(x+24,r.y+80,cell-28,34),value);}h=Field(r.x,h,"时");m=Field(r.x+cell,m,"分");s=Field(r.x+cell*2,s,"秒");if(InterfaceMenu.Button(new(r.x+cell*3+8,r.y+80,140,34),"保存下次游戏时刻"))try{Save(h+":"+m+":"+s);}catch(Exception e){notice=e.Message;}if(InterfaceMenu.Button(new(r.x,r.y+126,140,30),enabled.Value?"已启用 · 停用":"已停用 · 启用",enabled.Value)){if(enabled.Value)Disable();else{enabled.Value=true;RaidSelectionClock.ResetSelection();}}InterfaceMenu.Label(new(r.x+154,r.y+128,r.width-154,30),notice,null,12);}
+ internal static void Draw(Rect r){
+  InterfaceMenu.Label(new(r.x,r.y,r.width,26),"下局游戏时刻",InterfaceMenu.Accent,17);
+  float cell=(r.width-72)/3;
+  string Field(float x,string value,string label){InterfaceMenu.Label(new(x,r.y+38,18,32),label,null,12);return InterfaceMenu.Field(new(x+20,r.y+38,cell-24,32),value);}
+  h=Field(r.x,h,"时");m=Field(r.x+cell,m,"分");s=Field(r.x+cell*2,s,"秒");
+  if(InterfaceMenu.Button(new(r.xMax-64,r.y+38,64,32),"保存"))try{Save(h+":"+m+":"+s);}catch(Exception e){notice=e.Message;}
+  if(InterfaceMenu.Button(new(r.x,r.y+82,r.width,30),enabled.Value?"已启用 · 停用":"已停用 · 启用",enabled.Value)){if(enabled.Value)Disable();else{enabled.Value=true;RaidSelectionClock.ResetSelection();}}
+  if(notice.Length>0)InterfaceMenu.Label(new(r.x,r.y+118,r.width,24),notice,null,12);
+ }
 }

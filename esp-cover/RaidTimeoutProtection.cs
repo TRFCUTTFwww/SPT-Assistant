@@ -4,7 +4,7 @@ using EFT;
 namespace LocalSpt5Esp;
 internal static partial class RaidClock {
  const string TimeoutHandoff="LocalSpt5Esp.RaidTimeout.Handoff.v1";
- static bool TimeoutProtected=>PreventTimeout?.Value==true||PauseRemaining?.Value==true;
+ static bool TimeoutProtected=>PreventTimeout?.Value==true||PauseRemaining?.Value==true||WorldPause.Active;
  static bool OwnLivingPlayer(AbstractGame game,string profile){
   var current=Singleton<AbstractGame>.Instance;var player=Singleton<GameWorld>.Instance?.MainPlayer;
   return current!=null&&game.Pointer==current.Pointer&&game.TryCast<LocalGame>()!=null&&player?.IsYourPlayer==true&&player.HealthController?.IsAlive==true&&profile==player.ProfileId;
@@ -14,6 +14,7 @@ internal static partial class RaidClock {
  static bool BeforeStop(AbstractGame __instance,string __0,ExitStatus __1){
   try{
    if(!AllowAutomaticEnd(__instance,__0,__1)){BlockedTimeout("Stop");return false;}
+   if(Singleton<AbstractGame>.Instance?.Pointer==__instance.Pointer&&Singleton<GameWorld>.Instance?.MainPlayer?.ProfileId==__0)WorldPause.BeforeStop();
    RaidEnd.ObserveNativeStop(__instance,__0);
    return true;
   }catch(Exception e){Warn(e);return true;}

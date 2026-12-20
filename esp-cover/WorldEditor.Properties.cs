@@ -35,7 +35,7 @@ internal static partial class WorldEditor {
    try{float y=0,w=content.width-30;switch(propertyPage){case 0:DrawAiBasic(target,w,ref y);break;case 1:DrawAiHealth(w,ref y);break;case 2:DrawAiBehavior(w,ref y);break;case 3:DrawAiCombat(target,w,ref y);break;}}
    finally{GUI.EndScrollView();}
   }
-  InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-36,rect.width,36),notice.Length>0?notice:"各页独立应用；翻页保留草稿，关闭窗口放弃未应用修改。",InterfaceMenu.Accent,12);
+  InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-36,rect.width,36),notice,InterfaceMenu.Accent,12);
  }
  static string PropertyField(float w,ref float y,string label,string value){InterfaceMenu.Label(new Rect(0,y,w,24),label,null,13);y+=26;string result=InterfaceMenu.Field(new Rect(0,y,w,30),value);y+=42;return result;}
  static bool PropertyToggle(float w,ref float y,string label,bool value){if(InterfaceMenu.Button(new Rect(0,y,w,32),I18n.Text(label)+" · "+I18n.Text(value?"开启":"关闭"),value))value=!value;y+=42;return value;}
@@ -67,10 +67,10 @@ internal static partial class WorldEditor {
  }
  static void DrawAiCombat(Player target,float w,ref float y){
   invincible=PropertyToggle(w,ref y,"AI 无敌",invincible);damageFactor=PropertyField(w,ref y,"承受玩家伤害倍率",damageFactor);
-  InterfaceMenu.Paragraph(new Rect(0,y,w,52),"倍率仅影响本地玩家对该 AI 的伤害；0 免疫，1 正常。全局 AI 无敌仍然生效。",null,12);y+=62;
+
   if(InterfaceMenu.Button(new Rect(0,y,w,34),"应用战斗属性"))Run(()=>{AiActorControl.ApplyEditorState(Current(),Actor(),invincible,ItemSpawnRules.Number(damageFactor,0,float.MaxValue,"承受玩家伤害倍率"));Applied();});y+=46;
   InterfaceMenu.Label(new Rect(0,y,w,26),AiActorControl.Team(target.AIData.BotOwner)+" · "+I18n.Text(AiActorControl.EditorSide(target)),null,12);y+=34;
   float third=(w-16)/3;if(InterfaceMenu.Button(new Rect(0,y,third,32),"标记为 A 队"))Run(()=>{AiActorControl.MarkEditorSide(Current(),Actor(),1);Applied();});if(InterfaceMenu.Button(new Rect(third+8,y,third,32),"标记为 B 队"))Run(()=>{AiActorControl.MarkEditorSide(Current(),Actor(),2);Applied();});if(InterfaceMenu.Button(new Rect(2*(third+8),y,third,32),"清除队伍标记"))Run(()=>{AiActorControl.MarkEditorSide(Current(),Actor(),0);Applied();});y+=42;
-  InterfaceMenu.Paragraph(new Rect(0,y,w,54),"A/B 标记用于 AI 关系双方；可在全局控制中设置双方敌对或中立。",null,12);
+
  }
 }

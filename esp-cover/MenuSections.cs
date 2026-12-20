@@ -8,7 +8,7 @@ internal static class MenuSections {
  internal static string Lane(string category)=>category is "AI 工作台" or "枪械编辑" or "模型与镜头" or "玩具枪工具" or "内存编辑" or "开发工具"?"开发工具":category is "设置与热键" or Personalization?"设置":"常用辅助";
  internal static string DisplayName(string category)=>category switch{"战斗与枪械"=>"射击","人物与移动"=>"人物","镜头与画面"=>"视觉","传送与导航"=>"导航","战局与物资"=>"战局","载具与空投"=>"载具","物品与装备"=>"物品","AI 工作台"=>"AI 开发","玩具枪工具"=>"玩具枪开发","设置与热键"=>"设置与热键",_=>category};
  internal static int Number(string section){int dot=section.IndexOf('.');return dot>=0&&int.TryParse(section.AsSpan(0,dot),out int value)?value:0;}
- internal static string Group(string section)=>Number(section) switch{69=>"数据",8 or 9 or 10 or 28 or 39 or 40 or 53 or 54=>"战斗与枪械",45=>"枪械编辑",2 or 4 or 17 or 19 or 20 or 29=>"人物与移动",43=>"模型与镜头",61 or 65=>"趣味功能",34 or 49=>"AI 工作台",50 or 46=>"玩具枪工具",63 or 64=>"开发工具",1 or 6 or 7 or 11 or 12 or 16 or 21 or 22 or 23 or 35 or 48 or 52 or 58 or 62 or 71 or 73 or 74 or 75 or 78=>"镜头与画面",55 or 57 or 59 or 77 or 79=>"战局与物资",56 or 76=>"物品与装备",13 or 26 or 27 or 30 or 31 or 37 or 42=>"战局与物资",18 or 38=>"载具与空投",14 or 15 or 33 or 41 or 60=>"传送与导航",_=>"设置与热键"};
+ internal static string Group(string section)=>Number(section) switch{69=>"数据",8 or 9 or 10 or 28 or 39 or 40 or 53 or 54=>"战斗与枪械",45=>"枪械编辑",2 or 4 or 17 or 19 or 20 or 29=>"人物与移动",43=>"模型与镜头",61 or 65=>"趣味功能",34 or 49=>"AI 工作台",50 or 46=>"玩具枪工具",63 or 64=>"开发工具",1 or 6 or 7 or 11 or 12 or 16 or 21 or 22 or 23 or 35 or 48 or 52 or 58 or 62 or 71 or 73 or 74 or 75 or 78 or 80=>"镜头与画面",55 or 57 or 59 or 77 or 79=>"战局与物资",56 or 76=>"物品与装备",13 or 26 or 27 or 30 or 31 or 37 or 42=>"战局与物资",18 or 38=>"载具与空投",14 or 15 or 33 or 41 or 60=>"传送与导航",_=>"设置与热键"};
  internal static bool ThirdPersonKey(string key)=>key.Contains("Third person",StringComparison.OrdinalIgnoreCase)||key.StartsWith("Camera ",StringComparison.OrdinalIgnoreCase)||key=="First person when aiming";
  internal static bool ExfilControlKey(string key)=>key=="Pre-exfil task reminder"||key.Contains("Force",StringComparison.OrdinalIgnoreCase)||key.Contains("Ignore",StringComparison.OrdinalIgnoreCase)||key.StartsWith("Free vehicle",StringComparison.OrdinalIgnoreCase)||key.StartsWith("Solo coop",StringComparison.OrdinalIgnoreCase)||key.StartsWith("Fast exfil",StringComparison.OrdinalIgnoreCase);
  internal static string Group(string section,string key)=>PersonalizationPage(section,key)!=null?Personalization:Number(section)==18&&key.StartsWith("Stop marker",StringComparison.Ordinal)?"镜头与画面":Number(section)==3&&key=="AI ignore toggle"?"人物与移动":Number(section)==43&&ThirdPersonKey(key)?"镜头与画面":Number(section)==43&&key.StartsWith("Selected AI",StringComparison.OrdinalIgnoreCase)?"AI 工作台":Number(section)==43&&key.Contains("Crouch",StringComparison.OrdinalIgnoreCase)?"人物与移动":Group(section);
@@ -35,7 +35,7 @@ internal static class MenuSections {
   "开发工具"=>new[]{"编辑模式","右键菜单","坐标读取","命令控制台","聊天与命令"},
   "AI 工作台"=>new[]{"AI 列表","换武器","生成 AI","动作与路线","装备与 Buff","位置传送","AI 模板","地图场景","尸体清理","全局控制","本局 AI 信息"},
   "玩具枪工具"=>new[]{"生成与模板","命中操作","子弹与射速","出生参数","普通枪弹着点"},
-  "镜头与画面"=>new[]{"人物显示","夜视","瞄准镜贴纸","物品显示","AI 路线","BTR 站点","战斗信息","地雷高亮","第三人称","性能监测","声音可视化"},
+  "镜头与画面"=>new[]{"人物显示","渲染","夜视","瞄准镜贴纸","物品显示","AI 路线","BTR 站点","战斗信息","地雷高亮","第三人称","性能监测","声音可视化"},
   "战局与物资"=>new[]{"时间与环境","结算经验","本局物资","范围拾取","容器自动拾取","AI 难度","刷新规则","活动控制","任务物资","战局信息","战局显示","地图模式"},
   "载具与空投"=>new[]{"BTR 控制","装甲列车","空投控制"},
   "传送与导航"=>new[]{"撤离定位","撤离控制","地图过图","任务定位","路面导航","角色传送"},
@@ -67,6 +67,7 @@ internal static class MenuSections {
   ("镜头与画面","物品显示")=>n==6||n==1&&key is "Items" or "Containers" or "Loot range" or "Container range" or "Maximum loot labels",
   ("镜头与画面","AI 路线")=>n==71,
   ("镜头与画面","夜视")=>n is 16 or 75,
+  ("镜头与画面","渲染")=>n==80,
   ("镜头与画面","瞄准镜贴纸")=>n is 73 or 74,
   ("镜头与画面","BTR 站点")=>n==18&&key.StartsWith("Stop marker",StringComparison.Ordinal)||n==14&&key=="Markers in view only",
   ("镜头与画面","战斗信息")=>n is 11 or 21 or 22 or 23 or 35 or 52,

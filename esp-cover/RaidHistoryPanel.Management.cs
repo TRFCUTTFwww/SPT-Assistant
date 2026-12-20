@@ -41,7 +41,7 @@ internal static partial class RaidHistoryPanel {
   InterfaceMenu.Label(new(x+126,y,w-126,32),"保留与清理",InterfaceMenu.Accent,20);y+=48;
   var view=new Rect(x,y,w,Math.Max(40,rect.yMax-y));managementScroll=GUI.BeginScrollView(view,managementScroll,new(0,0,w-20,56+44+(retentionMode=="all"?0:42)+44+48+(historyStorage.ValueKind==JsonValueKind.Object?78:0)+(cleanupToken.Length>0?120:0)),false,true);
   try{x=0;y=0;w-=28;
-  InterfaceMenu.Paragraph(new(x,y,w,46),"保留设置仅作用于当前角色的已结算战局；未结算记录可在列表中手动选择删除。",null,13);y+=56;
+
   var modes=new[]{"all","count","days"};var labels=new[]{"保留全部","保留最近场数","保留最近天数"};
   for(int i=0;i<modes.Length;i++)if(InterfaceMenu.Button(new(x+i*w/3,y,w/3-8,32),labels[i],retentionMode==modes[i])){retentionMode=modes[i];cleanupToken="";}
   y+=44;

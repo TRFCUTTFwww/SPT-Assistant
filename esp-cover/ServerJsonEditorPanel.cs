@@ -252,8 +252,7 @@ internal static class ServerJsonEditorPanel
         if (InterfaceMenu.Button(new(x + w - 160, y, 76, 28), "刷新备份")) Begin("serverJsonBackups");
         if (InterfaceMenu.Button(new(x + w - 78, y, 78, 28), "返回编辑")) { showingBackups = false; confirmRestore = ""; return; }
         y += 34;
-        InterfaceMenu.Paragraph(new(x, y, w, 38), "每次保存前都会完整备份原文件。还原时也会自动将当前磁盘内容另存备份。", Muted, 12);
-        y += 42;
+
         var view = new Rect(x, y, w, Math.Max(40, r.yMax - y - 10));
         backupScroll = GUI.BeginScrollView(view, backupScroll, new(0, 0, w - 18, Math.Max(view.height, backups.Length * 58)));
         string? restoreId = null;

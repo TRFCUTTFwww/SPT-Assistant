@@ -22,9 +22,9 @@ internal static partial class WorldEditor {
  static void PlaceAirdrop(AirdropCopy copy,Vector3 position)=>AirdropControl.EditorCreate(Current(),CloneItem(copy.Contents),copy.Type,copy.View,position,copy.Rotation);
  static AirdropMove CaptureAirdropMove(AirdropReference reference){var drop=reference.Resolve();var body=AirdropControl.EditorServer(drop)?.SyncObjectRigidbody;bool kinematic=body?.isKinematic??true;return new(reference,drop.transform.position,drop.transform.rotation,body,kinematic,!kinematic,body?.velocity??Vector3.zero,body?.angularVelocity??Vector3.zero);}
  static void FreezeAirdrop(AirdropMove value){if(value.Body!=null){value.Body.isKinematic=true;value.Body.useGravity=false;}}
- static void MoveAirdrop(AirdropMove value,Vector3 position){var drop=value.Reference.Resolve();AirdropControl.EditorPosition(drop,position,value.Rotation);}
- static void FinishAirdropMove(AirdropMove value,Vector3 position,bool cancel){
-  try{var drop=value.Reference.Resolve();if(cancel)AirdropControl.EditorPosition(drop,value.Origin,value.Rotation);else AirdropControl.EditorPlace(drop,position);}
+ static void MoveAirdrop(AirdropMove value,Vector3 position,Quaternion? rotation=null){var drop=value.Reference.Resolve();AirdropControl.EditorPosition(drop,position,rotation??value.Rotation);}
+ static void FinishAirdropMove(AirdropMove value,Vector3 position,bool cancel,Quaternion? rotation=null){
+  try{var drop=value.Reference.Resolve();if(cancel)AirdropControl.EditorPosition(drop,value.Origin,value.Rotation);else{AirdropControl.EditorPosition(drop,position,rotation??value.Rotation);AirdropControl.EditorPlace(drop,position);}}
   finally{if(value.Body!=null){value.Body.isKinematic=value.Kinematic;value.Body.useGravity=value.Gravity;if(!value.Kinematic){value.Body.velocity=cancel?value.Velocity:Vector3.zero;value.Body.angularVelocity=cancel?value.Angular:Vector3.zero;}}}
  }
 }

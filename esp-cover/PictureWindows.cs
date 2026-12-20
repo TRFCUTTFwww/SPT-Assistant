@@ -47,7 +47,7 @@ internal static class PictureWindows {
  internal static void Toolbar(Rect rect){
   float x=rect.x,y=rect.y,width=rect.width;
   if(InterfaceMenu.Button(new(x,y,width,28),picking==null?"添加图片悬浮窗":"正在选择图片…")&&picking==null)BeginImport();y+=34;
-  if(windows.Count==0){InterfaceMenu.Paragraph(new(x,y,width,52),"可添加多个图片窗。GIF 保留动画；HEIF 使用 Windows 图像扩展。",null,11);return;}
+  if(windows.Count==0){return;}
   selected=Math.Clamp(selected,0,windows.Count-1);
   if(InterfaceMenu.Button(new(x,y,32,26),"‹")){selected=(selected+windows.Count-1)%windows.Count;InterfaceMenu.SelectLayoutSlot(Key(windows[selected]));}
   if(InterfaceMenu.Button(new(x+width-32,y,32,26),"›")){selected=(selected+1)%windows.Count;InterfaceMenu.SelectLayoutSlot(Key(windows[selected]));}

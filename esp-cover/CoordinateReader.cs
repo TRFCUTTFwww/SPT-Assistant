@@ -27,8 +27,8 @@ internal static class CoordinateReader {
  static string Json()=>JsonSerializer.Serialize(new{label,coordinates=Current()},json);
  static void Save(){var value=Json();Directory.CreateDirectory(Home);string name=string.Concat(label.Select(c=>Path.GetInvalidFileNameChars().Contains(c)?'_':c));if(name.Length==0)name="point";if(name.Length>50)name=name[..50];string file=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name+".json";File.WriteAllText(Path.Combine(Home,file),value);File.WriteAllText(Path.Combine(Home,"latest.json"),value);notice="已保存："+file;}
  internal static void Draw(Rect rect){
-  Tick();scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,Math.Max(rect.height-1,550+(snapshot?.Hits.Length??0)*70)));float x=8,y=8,w=rect.width-40;
-  InterfaceMenu.Label(new Rect(x,y,w,30),"坐标读取",InterfaceMenu.Accent,21);y+=44;InterfaceMenu.Paragraph(new Rect(x,y,w,46),"先对准目标，再打开此页；Y 为高度，准星命中点可用于精确绑定交互位置。",null,13);y+=60;
+  Tick();scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,Math.Max(rect.height-1,490+(snapshot?.Hits.Length??0)*70)));float x=8,y=8,w=rect.width-40;
+  InterfaceMenu.Label(new Rect(x,y,w,30),"坐标读取",InterfaceMenu.Accent,21);y+=44;
   if(InterfaceMenu.Button(new Rect(x,y,(w-12)/2,36),live?"实时刷新：开启":"实时刷新：关闭",live)){live=!live;nextRead=0;}
   if(InterfaceMenu.Button(new Rect(x+(w+12)/2,y,(w-12)/2,36),"读取并固定"))Action(()=>{snapshot=Capture();live=false;notice="坐标已固定，可复制或保存。";});y+=54;
   label=InterfaceMenu.Field(new Rect(x,y,w,34),label);y+=50;
@@ -40,7 +40,7 @@ internal static class CoordinateReader {
    foreach(var hit in snapshot.Hits){InterfaceMenu.Paragraph(new Rect(x,y,w-108,56),hit.Object+" · "+hit.Distance.ToString("F2")+" 米\n"+hit.Position.Line,null,12);if(InterfaceMenu.Button(new Rect(x+w-100,y+5,100,30),"复制命中点"))Action(()=>{Current();GUIUtility.systemCopyBuffer=JsonSerializer.Serialize(hit,json);notice="命中点已复制。";});y+=70;}
    if(snapshot.Hits.Length==0){InterfaceMenu.Label(new Rect(x,y,w,26),"准星前方 12 米内未命中场景物体。",null,12);y+=38;}
   }
-  InterfaceMenu.Paragraph(new Rect(x,y,w,66),notice.Length>0?notice:"记录保存在辅助 mod 的 coordinates 文件夹，latest.json 为最近一次保存。",InterfaceMenu.Accent,12);GUI.EndScrollView();
+  InterfaceMenu.Paragraph(new Rect(x,y,w,66),notice,InterfaceMenu.Accent,12);GUI.EndScrollView();
  }
  internal static object Diagnostics(){try{return new{available=true,coordinates=Capture()};}catch(Exception error){return new{available=false,error=error.Message};}}
 }

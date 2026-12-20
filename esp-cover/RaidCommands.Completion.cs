@@ -40,7 +40,7 @@ internal static partial class RaidCommands {
    case "nexttime":Add("06:00:00","12:00:00","18:00:00","00:00:00","off");break;
    case "ricochet":Add("on","off");break;
    case "fir":if(at==0)foreach(var item in ItemFirContext.Items()){candidates.Add(item.Id);details[item.Id]=(item.Name,"库存物品实例");}else Add("on","off");break;
-   case "train":if(at==0)Add("status","arrival","departure");else Add("now","00:01:00","00:05:00");break;
+   case "train":if(at==0)Add("status","pause","resume","arrival","departure");else if(Arg(0) is "arrival" or "departure")Add("now","00:01:00","00:05:00");break;
    case "btr":if(at==0)Add("status","route","stop");break;
    case "edit":Add("on","off");break;
    case "marker":if(at==0)Add("set","remove","list");else if(at==1)candidates.AddRange(markers.Keys);else if(Arg(0)=="set")Add("~","^");break;

@@ -121,12 +121,10 @@ internal static class QuestLocations {
   if(InterfaceMenu.Button(new Rect(rect.x,rect.y+38,col,32),enabled.Value?"任务地点 · 开启":"任务地点 · 关闭",enabled.Value))enabled.Value=!enabled.Value;
   if(InterfaceMenu.Button(new Rect(rect.x+col+12,rect.y+38,col,32),"刷新任务地点")){nextIndex=nextRead=0;}
   filter=InterfaceMenu.Field(new Rect(rect.x+(col+12)*2,rect.y+38,col,32),filter);
-  InterfaceMenu.Label(new Rect(rect.x,rect.y+86,96,24),"显示距离（米）",null,12);rangeDraft=InterfaceMenu.Field(new Rect(rect.x+100,rect.y+80,Math.Max(45,col-100),32),rangeDraft);
-  InterfaceMenu.Label(new Rect(rect.x+col+12,rect.y+86,84,24),"最多标签",null,12);labelsDraft=InterfaceMenu.Field(new Rect(rect.x+col+100,rect.y+80,Math.Max(45,col-88),32),labelsDraft);
-  if(InterfaceMenu.Button(new Rect(rect.x+(col+12)*2,rect.y+80,col,32),"应用显示设置")){
-   if(float.TryParse(rangeDraft,NumberStyles.Float,CultureInfo.InvariantCulture,out var distance)&&float.IsFinite(distance)&&distance>=10&&int.TryParse(labelsDraft,out var labels)&&labels>=1&&labels<=60){range.Value=distance;maxLabels.Value=labels;settingsError="";}
-   else settingsError="距离至少 10 米，标签数量为 1 至 60。";
-  }
+  InterfaceMenu.Label(new Rect(rect.x,rect.y+86,96,24),"显示距离（米）",null,12);string nextRange=InterfaceMenu.Field(new Rect(rect.x+100,rect.y+80,Math.Max(60,col*1.2f-100),32),rangeDraft);
+  if(nextRange!=rangeDraft){rangeDraft=nextRange;if(float.TryParse(rangeDraft,NumberStyles.Float,CultureInfo.InvariantCulture,out var distance)&&float.IsFinite(distance)&&distance>=10){range.Value=distance;settingsError="";}}
+  InterfaceMenu.Label(new Rect(rect.x+col*1.2f+16,rect.y+86,84,24),"最多标签",null,12);string nextLabels=InterfaceMenu.Field(new Rect(rect.x+col*1.2f+104,rect.y+80,Math.Max(60,col*1.2f-104),32),labelsDraft);
+  if(nextLabels!=labelsDraft){labelsDraft=nextLabels;if(int.TryParse(labelsDraft,out var labels)&&labels>=1&&labels<=60){maxLabels.Value=labels;settingsError="";}}
   InterfaceMenu.Paragraph(new Rect(rect.x,rect.y+122,rect.width,48),settingsError.Length>0?settingsError:!RaidClock.Active?"进入战局后读取已接任务的地点。":!indexed?"正在索引当前地图的任务地点…":status,null,12);
   var local=Singleton<GameWorld>.Instance?.MainPlayer;var visible=rows.Where(row=>RaidRules.Match(row.Quest+" "+row.Objective,"",filter)).OrderBy(row=>local==null?0:(row.Position-local.Position).sqrMagnitude).ToArray();
   var view=new Rect(rect.x,rect.y+180,rect.width,Math.Max(40,rect.height-235));scroll=GUI.BeginScrollView(view,scroll,new Rect(0,0,view.width-18,Math.Max(view.height,visible.Length*86)));
@@ -137,7 +135,7 @@ internal static class QuestLocations {
    bool navigating=GroundNavigation.IsQuestTarget(row.Key);
    if(InterfaceMenu.Button(new Rect(view.width-145,y+22,117,33),navigating?"当前目标":"导航到这里",navigating))GroundNavigation.ToQuest(row.Key);
   }
-  GUI.EndScrollView();InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-42,rect.width,40),"仅显示当前地图中能匹配原生坐标的未完成目标；任务物品可在「任务物资」中高亮。",null,12);
+  GUI.EndScrollView();
  }
  internal static object Diagnostics()=>new{enabled=enabled.Value,indexed,indexing=scanner!=null,zones=anchors.Count,spatial,matched,markers=rows.Count,status};
 }

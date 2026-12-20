@@ -25,7 +25,7 @@ internal static class RaidSpawnControl {
  internal static void Initialize(Plugin plugin){
   try{Configure(NextRaidLoot.Read().NoAi);}catch(Exception e){plugin.Log.LogWarning("No-AI settings: "+e.Message);}
   void Hook(MethodInfo method,string prefix){try{plugin.Patches.Patch(method,prefix:new HarmonyMethod(typeof(RaidSpawnControl),prefix));}catch(Exception e){plugin.Log.LogError("No-AI hook "+method.DeclaringType?.Name+"."+method.Name+": "+e);}}
-  try{plugin.Patches.Patch(AccessTools.Method(typeof(LocalGame),"Create"),postfix:new HarmonyMethod(typeof(RaidSpawnControl),nameof(Created)));plugin.Patches.Patch(AccessTools.Method(typeof(LocalGame),"CleanUp"),postfix:new HarmonyMethod(typeof(RaidSpawnControl),nameof(Cleaned)));}catch(Exception e){plugin.Log.LogError("No-AI raid lifecycle: "+e);}
+  try{plugin.Patches.Patch(AccessTools.Method(typeof(LocalGame),"Create"),prefix:new HarmonyMethod(typeof(RaidSpawnControl),nameof(BeforeCreate)),postfix:new HarmonyMethod(typeof(RaidSpawnControl),nameof(Created)));plugin.Patches.Patch(AccessTools.Method(typeof(LocalGame),"CleanUp"),postfix:new HarmonyMethod(typeof(RaidSpawnControl),nameof(Cleaned)));}catch(Exception e){plugin.Log.LogError("No-AI raid lifecycle: "+e);}
   Hook(AccessTools.Method(typeof(BotSpawner),"ActivateBots"),nameof(Activate));Hook(AccessTools.Method(typeof(BotSpawner),"SpawnBotBTR"),nameof(Btr));
   Hook(AccessTools.Method(typeof(BotSpawner),nameof(BotSpawner.TrySpawnFreeAndDelay)),nameof(BeforeDelayedSpawn));
   Hook(AccessTools.Method(typeof(BotSpawner),nameof(BotSpawner.TryToSpawnInZoneAndDelay)),nameof(BeforeDelayedSpawn));
@@ -34,6 +34,16 @@ internal static class RaidSpawnControl {
    var parameters=method.GetParameters();if(parameters.Length==0)continue;if(parameters[0].ParameterType==typeof(BotCreationData))Hook(method,nameof(CreatorData));else if(parameters[0].ParameterType==typeof(Profile))Hook(method,nameof(CreatorProfile));
   }
   plugin.Log.LogInfo("No-AI guard ready: concrete creator interception, persistent manual profile allowlist, world reconciliation");
+ }
+ static void BeforeCreate(ref JsonType.LocationSettings.Location __6,ref Il2CppSystem.TimeSpan __14,LocalRaidSettings? __17){
+  try{
+   var generated=__17?.selectedLocation;
+   if(generated==null||generated.IsHideout||string.IsNullOrEmpty(generated.Id))return;
+   if(__6!=null&&!string.IsNullOrEmpty(__6.Id)&&!string.Equals(generated.Id,__6.Id,StringComparison.OrdinalIgnoreCase))return;
+   if(generated.EscapeTimeLimit>0&&(__6==null||generated.EscapeTimeLimit!=__6.EscapeTimeLimit))__14=Il2CppSystem.TimeSpan.FromSeconds(generated.EscapeTimeLimit*60d);
+   __6=generated;
+   Plugin.Self.Log.LogInfo($"Raid location synced from /local/start: {generated.Id}; waves={generated.waves?.Length??0}, bosses={generated.BossLocationSpawn?.Length??0}, botMax={generated.BotMax}, time={generated.EscapeTimeLimit}m");
+  }catch(Exception e){Plugin.Self.Log.LogWarning("Raid location sync: "+e);}
  }
  static void Created(LocalGame __result){Reset();if(__result==null)return;game=__result.Pointer;try{Configure(NextRaidLoot.GeneratedNoAi());Plugin.Self.Log.LogInfo("No-AI raid captured: "+noAi);}catch(Exception e){Plugin.Self.Log.LogWarning("No-AI raid settings: "+e.Message);}}
  static void Cleaned(LocalGame __instance){if(game==__instance.Pointer)Reset();}

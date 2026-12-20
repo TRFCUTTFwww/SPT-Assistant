@@ -19,6 +19,8 @@ internal static partial class InterfaceMenu {
    string extra=(section,page) switch{
     ("镜头与画面","声音可视化")=>"脚步 枪声 音源 方向 颜色 距离 footsteps gunshots sound direction color distance",
     ("镜头与画面","夜视")=>"全屏 开镜 镜内 光源 屏蔽 自定义 颜色 噪点 Nw11 绿 蓝 Nw11昼 night vision optic ADS green blue day gain contrast",
+    ("镜头与画面","渲染")=>"黑暗 补光 反色 颜色反转 曝光 伽马 亮度 对比度 色温 色调 饱和度 暗部 黑场 白场 RGB rendering fill light inversion exposure gamma brightness contrast temperature saturation shadows",
+    ("战局与物资","时间与环境")=>"季节 夏 秋 深秋 冬 早春 春 season summer autumn winter spring time weather",
     ("镜头与画面","瞄准镜贴纸")=>"倍镜 贴纸 图片 倍率 变倍 测距 归零 optic scope sticker image zoom rangefinder zeroing",
     ("趣味功能","像素剑")=>"格挡 子弹 减伤 大小 AllTheModium sword blocking bullets damage reduction size",
     ("趣味功能","ProjectE")=>"转换桌 EMC 卢布 暗物质 红物质 拳剑 MC 生命 饱食度 水分 经验 等级 快捷栏 transmutation minecraft HUD hotbar",
@@ -27,7 +29,7 @@ internal static partial class InterfaceMenu {
     ("服务端","业力与信誉")=>"Fence 声望 好感 信誉 业力 reputation standing karma",
     ("服务端","JSON 编辑")=>"配置 文件 字段 说明 手雷 AI 数据库 搜索 JSON config database grenade field editor",
     ("数据","子弹")=>"弹头 弹药 口径 等级 伤害 穿甲 穿透 跳弹 全局 玩家 AI bullet ammunition caliber damage penetration ricochet",
-    ("数据","角色管理")=>"藏身处 等级 经验 名称 阵营 hideout level experience profile",
+    ("数据","角色管理")=>"藏身处 等级 经验 名称 阵营 一键解锁全地图 一键商人99好感 一键藏身处满级 hideout level experience profile unlock maps traders standing max",
     ("数据","JSON 编辑")=>"存档 JSON 编辑器 字段 说明 路径 树 节点 导入 导出 修改 profile json editor field schema tree node import export",
     ("战局与物资","本局物资")=>"仓库 战局仓库 stash inventory loot",
     ("战局与物资","结算经验")=>"战后 经验 等级 结算 修改 保存 PMC Scav raid settlement earned experience XP level",

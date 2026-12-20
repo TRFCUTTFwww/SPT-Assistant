@@ -51,15 +51,15 @@ internal static class SeasonalEventControls {
   if(seasonal==null)Action(Load);float w=rect.width-24;scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,w,850));float y=4;
   InterfaceMenu.Label(new Rect(4,y,w,30),"活动控制",InterfaceMenu.Accent,19);y+=40;
   string current=seasonal?["enableSeasonalEventDetection"]?.GetValue<bool>()==true?"按服务端活动日期启用":"自动检测关闭";
-  InterfaceMenu.Paragraph(new Rect(4,y,w,52),"当前磁盘配置："+current+"。以下为下次启动配置；保存后需重启服务端和客户端。",null,13);y+=64;
+  InterfaceMenu.Paragraph(new Rect(4,y,w,52),"当前配置："+current+" · 重启生效",null,13);y+=64;
   var names=new[]{"保持当前设置","关闭季节活动","按原始活动日期","手动万圣节","手动圣诞节"};int columns=Math.Min(names.Length,MenuWorkspaceLayout.Columns(w,140));float cell=(w-8*(columns-1))/columns;
   for(int i=0;i<names.Length;i++)if(InterfaceMenu.Button(new Rect(4+i%columns*(cell+8),y+i/columns*42,cell,34),names[i],mode==(EventMode)i))mode=(EventMode)i;y+=MathF.Ceiling(names.Length/(float)columns)*42+20;
   InterfaceMenu.Label(new Rect(4,y,w,26),"万圣节内容",InterfaceMenu.Accent,16);y+=38;
   bool old=GUI.enabled;GUI.enabled=old&&mode is EventMode.Halloween or EventMode.Calendar;
   summon=Toggle(new Rect(4,y,w,34),"邪教徒召唤事件",summon);y+=44;zombies=Toggle(new Rect(4,y,w,34),"僵尸感染",zombies);y+=44;bool hasCult=seasonal?["eventBossSpawns"]?["halloweennightcult"] is JsonObject;GUI.enabled=GUI.enabled&&hasCult;cult=Toggle(new Rect(4,y,w,34),hasCult?"夜间特殊邪教徒":"当前版本没有独立夜间邪教徒活动",cult);y+=44;GUI.enabled=old;
-  InterfaceMenu.Paragraph(new Rect(4,y,w,62),"三个子活动可分别开启或关闭。",null,12);y+=76;
+
   division=Toggle(new Rect(4,y,w,36),"暗实验室黑色军团刷新",division);y+=46;
-  InterfaceMenu.Paragraph(new Rect(4,y,w,48),"控制暗实验室中的 Wedge 与军团波次。",null,12);y+=62;
+
   float half=(w-12)/2;if(InterfaceMenu.Button(new Rect(4,y,half,34),"重新读取"))Action(()=>{Load();status="已重新读取磁盘配置。";});
   if(InterfaceMenu.Button(new Rect(16+half,y,half,34),"检查万圣节数据"))Action(()=>{if(seasonal==null)Load();var next=EventConfigRules.Seasonal(seasonal!,originalSeasonal!,mode,summon,zombies,cult);bool enabled=next["enableSeasonalEventDetection"]?.GetValue<bool>()==true&&next["events"]!.AsArray().Any(e=>e?["type"]?.ToString()=="HALLOWEEN"&&e["enabled"]?.GetValue<bool>()==true);var problems=Audit(next);status=!enabled?"当前模式未开启万圣节，无万圣节数据需要检查。":problems.Length==0?"检查通过。":string.Join("\n",problems.Take(10));});y+=48;
   GUI.enabled=old&&!RaidClock.Active&&seasonal!=null;

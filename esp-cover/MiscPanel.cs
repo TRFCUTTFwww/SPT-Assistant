@@ -30,6 +30,7 @@ internal static class MiscPanel {
   ("GoodBrother","背叛者","Scav 出战时，攻击或击杀 Scav、BOSS 造成的 Fence 好感扣分改为等额加分。"),
   ("DiplomaticImmunity","外交豁免权","Scav 出战时，普通 Scav 与 BOSS（含保镖）将你视为中立，攻击或击杀后也不转为敌对。"),
   ("Connections","关系户","允许玩家 Scav 进入实验室、迷宫和破冰船。"),
+  (nameof(MiscSettings.Deception),"欺骗","PMC 与玩家 Scav 可使用对方阵营的撤离点，仍须满足撤离条件；按本次出战的真实身份结算。"),
   (nameof(MiscSettings.UnrestrictedMapEntry),"无条件入图","免地图入场钥匙卡、维修套等物品，不检查或扣除入场物品；解除已开放地图的等级、任务和阵营入场限制。"),
   (nameof(MiscSettings.DirectLabyrinth),"直接选择迷宫","在正常选图页显示并开放迷宫，可直接开始本地战局；配合无条件入图可免入场物品。重新打开选图页生效。"),
   ("ScavNoCooldown","随叫随到 · Scav 无冷却","解除当前与后续玩家 Scav 出击冷却。"),

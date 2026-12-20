@@ -65,7 +65,7 @@ internal static class ProfileBackupPanel {
  internal static void Draw(Rect rect){
   Tick();if(!loaded){loaded=true;Begin("backupList");}float w=rect.width-26;var area=new Rect(rect.x,rect.y,rect.width,Math.Max(50,rect.height-68));float height=796+rows.Length*74;scroll=GUI.BeginScrollView(area,scroll,new Rect(0,0,rect.width-20,height));bool enabled=GUI.enabled;GUI.enabled=enabled&&request==null&&dialogTask==null&&!ItemSpawner.InRaid()&&!restored;
   try{float y=0;InterfaceMenu.Label(new(0,y,w,30),"SQLite 存档备份与还原",InterfaceMenu.Accent,19);y+=40;
-   InterfaceMenu.Paragraph(new(0,y,w,42),"备份保存在 LocalGearMail/backups/profiles.sqlite，支持整档或按类别跨角色还原。",null,12);y+=50;
+
    label=InterfaceMenu.Field(new(0,y,w-270,32),label);if(InterfaceMenu.Button(new(w-258,y,148,32),"备份当前角色"))Begin("backupCreate");if(InterfaceMenu.Button(new(w-100,y,100,32),"刷新列表"))Begin("backupList");y+=44;
    float half=(w-12)/2;
    if(InterfaceMenu.Button(new(0,y,half,32),autoPreRaid?$"进图前自动备份 · 开启（保留 {autoKeep} 份）":"进图前自动备份 · 关闭",autoPreRaid))Begin("backupSettings",new(){{"settings",new Dictionary<string,object?>{{"autoPreRaid",!autoPreRaid},{"autoKeep",autoKeep}}}});
@@ -78,7 +78,7 @@ internal static class ProfileBackupPanel {
    if(InterfaceMenu.Button(new(0,y,half,32),"导出选中到文件夹")){dialogMode="export";dialogTask=WindowsDialogs.PickFolder("选择存档备份导出目录");}
    if(InterfaceMenu.Button(new(half+12,y,half,32),confirmDelete==picked&&picked.Length>0?"再次点击确认删除":"删除选中备份",confirmDelete==picked&&picked.Length>0)){if(confirmDelete==picked)Begin("backupDelete");else{confirmDelete=picked;notice="请再次点击以永久删除该历史备份。";}}
    GUI.enabled=old;y+=44;
-   InterfaceMenu.Paragraph(new(0,y,w,58),previewText.Length>0?previewText:"选择下方备份后点击预览还原，还原后请重新登录客户端。",null,12);y+=68;
+   InterfaceMenu.Paragraph(new(0,y,w,58),previewText,null,12);y+=68;
    foreach(var row in rows){string time=DateTime.TryParse(row.Created,out var stamp)?stamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"):row.Created;if(InterfaceMenu.Button(new(0,y,w,64),row.Name+" · "+row.Label+"\n"+time+" · "+(row.Bytes/1024)+" KB · "+row.Id[..8],picked==row.Id)){picked=row.Id;Invalidate();}y+=74;}
    if(rows.Length==0)InterfaceMenu.Paragraph(new(0,y,w,45),"还没有备份。点击“备份当前角色”创建第一份。",null,13);
   }finally{GUI.enabled=enabled;GUI.EndScrollView();}

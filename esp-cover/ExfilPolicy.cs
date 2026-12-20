@@ -4,6 +4,7 @@ using NVector=System.Numerics.Vector3;
 namespace LocalSpt5Esp;
 [Flags]
 internal enum ExfilFaction { Unknown=0, Pmc=1, Scav=2, Both=Pmc|Scav }
+internal enum ScavGrantAction { None, RegisterId, NativeAssign }
 internal static class ExfilPolicy {
  internal static bool EntryAssigned(IEnumerable<string>? assigned,string? entry,float chance){
   if(!(chance>0)||string.IsNullOrEmpty(entry)||assigned==null)return false;
@@ -15,6 +16,19 @@ internal static class ExfilPolicy {
  internal static string FactionLabel(ExfilFaction faction)=>faction switch{ExfilFaction.Pmc=>"PMC",ExfilFaction.Scav=>"Scav",ExfilFaction.Both=>"PMC／Scav",_=>"阵营未知"};
  internal static bool SameFaction(bool playerScav,bool scavExit)=>playerScav==scavExit;
  internal static bool MatchingExitFaction(bool playerScav,bool scavSubType,bool sharedSubType)=>sharedSubType||SameFaction(playerScav,scavSubType);
+ internal static bool CrossFaction(bool enabled,bool local,bool alive,bool playerScav,bool scavExit,bool shared,float chance,bool secret)=>
+  enabled&&local&&alive&&!shared&&!secret&&!SameFaction(playerScav,scavExit)&&float.IsFinite(chance)&&chance>0;
+ // Pure Scav exits wait in Pending until AssignScavIdToPoint grants a profile.
+ // That native method also sets RegularMode, so never run it over a live
+ // countdown, a scheduled opening or a native requirement-controlled state.
+ internal static ScavGrantAction ScavGrant(bool eligible,bool hasId,string status,float minTime,float maxTime,bool controlled){
+  if(!eligible)return ScavGrantAction.None;
+  if(status=="Pending"&&minTime==0&&maxTime==0&&!controlled)return ScavGrantAction.NativeAssign;
+  if(hasId)return ScavGrantAction.None;
+  return status=="RegularMode"?ScavGrantAction.NativeAssign:ScavGrantAction.RegisterId;
+ }
+ internal static bool RestoreScavStatus(string before,string applied,string current,bool entered,int remainingIds)=>
+  !entered&&remainingIds==0&&before!=applied&&current==applied;
  // Chance zero denotes an exit disabled by the map, rather than a missed roll.
  internal static bool CanForce(bool playerScav,bool scavExit,float chance,bool secret,bool money,bool train)=>
   SameFaction(playerScav,scavExit)&&float.IsFinite(chance)&&chance>0&&!secret&&!money&&!train;

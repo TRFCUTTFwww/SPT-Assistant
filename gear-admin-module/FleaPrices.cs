@@ -100,7 +100,8 @@ internal static class FleaPrices
         // #2 Bypass character level & EFT 1.3 category/item level locks
         Patch(typeof(RagfairLevelService), nameof(RagfairLevelService.IsLocked), prefix: nameof(UnlockOfferItems));
         Patch(typeof(RagfairLevelService), nameof(RagfairLevelService.IsTemplateLocked), prefix: nameof(UnlockTemplate));
-        Patch(typeof(RagfairCategoriesService), nameof(RagfairCategoriesService.GetCategoriesFromOffers), prefix: nameof(UnlockCategories));
+        if (AccessTools.Method(typeof(RagfairCategoriesService), nameof(RagfairCategoriesService.GetCategoriesFromOffers))?.GetParameters().Length >= 3)
+            Patch(typeof(RagfairCategoriesService), nameof(RagfairCategoriesService.GetCategoriesFromOffers), prefix: nameof(UnlockCategories));
 
         // #6 Flea purchases Found-In-Raid
         Patch(typeof(TradeHelper), nameof(TradeHelper.BuyItem), prefix: nameof(ApplyPurchaseFir));

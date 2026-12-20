@@ -63,7 +63,7 @@ internal static class FunModuleManager {
   var current=panels.FirstOrDefault(p=>p.Id==selected);
   if(selected!="modules"&&current!=null){try{if(current.Api.GetProperty("Active")?.GetValue(null) is true){current.Draw(right,(entry,area,title)=>InterfaceMenu.DrawEntry(entry,area,title),(area,title)=>InterfaceMenu.Button(area,title));return;}}catch(Exception e){message=e.GetBaseException().Message;}selected="modules";}
   if(picker==null&&importing==null&&InterfaceMenu.Button(new(right.x,right.y,180,34),"载入 .module"))picker=WindowsDialogs.PickOpenFile("载入子 mod","Module (*.module)\0*.module\0\0");
-  InterfaceMenu.Paragraph(new(right.x,right.y+42,right.width,50),message.Length>0?message:"删除模块会保留配置与存档，再次载入后可继续使用。",null,13);
+  InterfaceMenu.Paragraph(new(right.x,right.y+42,right.width,50),message,null,13);
   var body=new Rect(right.x,right.y+100,right.width,Math.Max(40,right.height-100));manageScroll=GUI.BeginScrollView(body,manageScroll,new Rect(0,0,body.width-22,installed.Count*90));
   try{int i=0;foreach(var module in installed){float y=i++*90;InterfaceMenu.Label(new(0,y,body.width-210,28),module.Name,InterfaceMenu.Accent,17);InterfaceMenu.Paragraph(new(0,y+32,body.width-28,46),module.Status,null,12);
     if(module.Removing){InterfaceMenu.Label(new(body.width-192,y,164,30),"正在卸载…",null,13);continue;}

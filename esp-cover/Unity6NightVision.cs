@@ -25,7 +25,11 @@ internal static class Unity6NightVision {
  internal static void Initialize(Plugin plugin)=>plugin.Patches.Patch(AccessTools.Method(typeof(Effects),nameof(Effects.Render)),prefix:new HarmonyMethod(typeof(Unity6NightVision),nameof(BeforeEffects)));
  static void BeforeEffects(Effects __instance){try{
   var list=__instance._imageEffects;if(list==null)return;
-  for(int i=0;i<list.Count;i++){var value=list[i].TryCast<NativeNight>();if(value==null)continue;if(!leases.TryGetValue(value.Pointer,out var lease))leases[value.Pointer]=lease=new(value);lease.Apply();}
+  for(int i=0;i<list.Count;i++){
+   var effect=list[i];var grade=effect.TryCast<RenderStackStructure.ImageEffects.GradingPostFxStructure.GradingPostFx>();
+   if(grade!=null){Nw11Vision.ObserveGrade(__instance.Context.Camera,grade);RenderingControl.ObserveGrade(__instance.Context.Camera,grade);}
+   var value=effect.TryCast<NativeNight>();if(value==null)continue;if(!leases.TryGetValue(value.Pointer,out var lease))leases[value.Pointer]=lease=new(value);lease.Apply();
+  }
  }catch(Exception e){Warn(e);}}
  internal static void Tick(){foreach(var lease in leases.Values)try{lease.Apply();}catch(Exception e){Warn(e);}}
  static void Warn(Exception e){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+10;Plugin.Self.Log.LogWarning("RenderStack night vision: "+e);}

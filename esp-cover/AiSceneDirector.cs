@@ -53,6 +53,20 @@ internal static class AiSceneDirector {
  internal static ActorScenePreset For(Player player,bool portable=true){if(!Try(player,out var entry))return new(){Enabled=true,SetFacing=false,InitializeFacing=true,Pose=player.IsInPronePose?ScenePose.Prone:player.PoseLevel<.5f?ScenePose.Crouched:ScenePose.Standing,Yaw=player.Rotation.x,Pitch=Math.Clamp(Mathf.DeltaAngle(0,player.Rotation.y),-89,89)};return entry.Settings with{InitializeFacing=true,Yaw=entry.Settings.SetFacing?entry.Settings.Yaw:player.Rotation.x,Pitch=entry.Settings.SetFacing?entry.Settings.Pitch:player.Rotation.y};}
  internal static bool OriginalPaused(Player player)=>Try(player,out var entry)?entry.WasPaused:ModelPoseLock.PreviousPaused(player);
  internal static bool Owns(Player player)=>Try(player,out _);
+ internal sealed record EditorPoseSnapshot(ActorScenePreset? Settings,float Level,bool Prone);
+ internal static EditorPoseSnapshot CaptureEditorPose(Player player)=>new(Try(player,out var entry)?entry.Settings:null,player.PoseLevel,player.IsInPronePose);
+ internal static void SetEditorPose(GameWorld current,Player player,ScenePose stance){
+  if(Try(player,out var entry)){entry.Settings=entry.Settings with{Pose=stance};SetPose(player,stance);}
+  else Apply(current,player,new(){Enabled=true,SetFacing=false,Pose=stance});
+ }
+ internal static void RestoreEditorPose(GameWorld current,Player player,EditorPoseSnapshot saved){
+  if(saved.Settings==null)Remove(player);
+  else if(Try(player,out var entry))entry.Settings=saved.Settings;
+  else Apply(current,player,saved.Settings);
+  if(player.IsInPronePose!=saved.Prone)player.ToggleProne();player.MovementContext.SetPoseLevel(saved.Level,true);
+ }
+ internal static float? FixedYaw(Player player)=>Try(player,out var entry)&&entry.Settings.SetFacing?entry.Settings.Yaw:null;
+ internal static void SetEditorYaw(Player player,float? value){if(value.HasValue&&Try(player,out var entry)&&entry.Settings.SetFacing)entry.Settings=entry.Settings with{Yaw=value.Value};}
  internal static void Apply(GameWorld current,Player player,ActorScenePreset value){
   value=DirectorRules.Validate(value);if(!value.Enabled){Remove(player);return;}new LiveActorReference(current,player).Resolve();if(player.IsYourPlayer)throw new ArgumentException("请选择 AI。");
   Remove(player);if(value.SetFacing||value.InitializeFacing)player.Rotation=new Vector2(value.Yaw,value.Pitch);var bot=player.AIData?.BotOwner??throw new ArgumentException("AI 未就绪。");
@@ -65,7 +79,7 @@ internal static class AiSceneDirector {
  static void SetPose(Player player,ScenePose stance){if(stance==ScenePose.Original)return;bool prone=stance==ScenePose.Prone;if(player.IsInPronePose!=prone)player.ToggleProne();if(!prone)player.MovementContext.SetPoseLevel(stance==ScenePose.Crouched?0:1,true);}
  internal static void Remove(Player player){if(!actors.Remove(player.Pointer,out var entry))return;try{entry.Reference.Resolve();foreach(var medicine in entry.MedicineTimes)if(medicine.Key._nextPosibleUseTime==float.MaxValue)medicine.Key._nextPosibleUseTime=medicine.Value;Move(player,Vector2.zero);if(DirectorRules.OwnsLocomotion(entry.Settings))AiTestControl.SetPaused(new[]{player},entry.WasPaused);if(player.IsInPronePose!=entry.OldProne)player.ToggleProne();player.MovementContext.SetPoseLevel(entry.OldPose,true);}catch{}}
  static void Move(Player player,Vector2 input){try{driving=true;player.Move(input);}finally{driving=false;}}
- internal static void Tick(GameWorld? current){if(current==null||!RaidClock.Active){Reset();return;}if(world!=IntPtr.Zero&&world!=current.Pointer)Reset();world=current.Pointer;if(!InterfaceMenu.InputBlocked){if(removeKey.Value!=KeyCode.None&&Input.GetKeyDown(removeKey.Value)){AiTestControl.ResumeChecked();}else if(applyKey.Value!=KeyCode.None&&Input.GetKeyDown(applyKey.Value)){var settings=Snapshot() with{Enabled=true};foreach(var selected in AiTestControl.PoseSelection)try{Apply(current,selected,settings);}catch(Exception e){notice=e.Message;}}}foreach(var entry in actors.Values.ToArray())try{var player=entry.Reference.Resolve();if(player.HealthController?.IsAlive!=true){Remove(player);continue;}if(WorldEditor.Holding(player)||AiFreePlacement.Pinned(player)||SceneTemplates.IsStaging(player)||ModelPoseLock.Locked(player)){Move(player,Vector2.zero);continue;}var settings=entry.Settings;if(settings.NoHealing)StopMedicine(entry);SetPose(player,settings.Pose);
+ internal static void Tick(GameWorld? current){if(current==null||!RaidClock.Active){Reset();return;}if(world!=IntPtr.Zero&&world!=current.Pointer)Reset();world=current.Pointer;if(WorldPause.Active)return;if(!InterfaceMenu.InputBlocked){if(removeKey.Value!=KeyCode.None&&Input.GetKeyDown(removeKey.Value)){AiTestControl.ResumeChecked();}else if(applyKey.Value!=KeyCode.None&&Input.GetKeyDown(applyKey.Value)){var settings=Snapshot() with{Enabled=true};foreach(var selected in AiTestControl.PoseSelection)try{Apply(current,selected,settings);}catch(Exception e){notice=e.Message;}}}foreach(var entry in actors.Values.ToArray())try{var player=entry.Reference.Resolve();if(player.HealthController?.IsAlive!=true){Remove(player);continue;}if(WorldEditor.Holding(player)||AiFreePlacement.Pinned(player)||SceneTemplates.IsStaging(player)||ModelPoseLock.Locked(player)){Move(player,Vector2.zero);continue;}var settings=entry.Settings;if(settings.NoHealing)StopMedicine(entry);SetPose(player,settings.Pose);
    var rotation=player.Rotation;if(settings.SetFacing)rotation=new(settings.Yaw,settings.Pitch);
    if(settings.Actions.HasFlag(SceneActions.LookAtPlayer)&&current.MainPlayer is {} local){var delta=(local.PlayerBones?.Head?.Original?.position??local.Position+Vector3.up*1.5f)-(player.PlayerBones?.Head?.Original?.position??player.Position+Vector3.up*1.5f);var look=DirectorRules.Look(new(delta.x,delta.y,delta.z),rotation.x);rotation=new(look.X,look.Y);}
    rotation.y=Math.Clamp(rotation.y,-89,89);player.Rotation=rotation;
@@ -85,5 +99,5 @@ internal static class AiSceneDirector {
   if(InterfaceMenu.Button(new Rect(x+half+12,y,half,36),"恢复列表勾选 AI 行动"))AiTestControl.ResumeChecked();y+=48;
   if(InterfaceMenu.Button(new Rect(x,y,w,32),"读取玩家朝向与抬头角度"))Action(()=>{var player=Singleton<GameWorld>.Instance!.MainPlayer;yaw.Value=(player.Rotation.x%360+360)%360;pitch.Value=Math.Clamp(Mathf.DeltaAngle(0,player.Rotation.y),-89,89);facing.Value=true;});y+=44;
   var fields=new ConfigEntryBase[]{enabled,pose,facing,yaw,pitch,noDoors,noHeal,noMove,look,follow,followDistance,speed};for(int i=0;i<fields.Length;i++){InterfaceMenu.DrawEntry(fields[i],new Rect(x+i%2*(half+12),y+i/2*88,half,80));}y+=(fields.Length+1)/2*88+20;
-  InterfaceMenu.Paragraph(new Rect(x,y,w,80),notice+"\n跟随通过导航寻路；走不通时停止。禁止移动优先于跟随，跟随会接管 AI 行动。",InterfaceMenu.Accent,12);GUI.EndScrollView();}
+  InterfaceMenu.Paragraph(new Rect(x,y,w,80),notice,InterfaceMenu.Accent,12);GUI.EndScrollView();}
 }

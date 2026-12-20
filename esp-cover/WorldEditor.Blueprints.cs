@@ -84,7 +84,7 @@ internal static partial class WorldEditor {
   LoadBlueprints();PollBlueprintDialog();
   float x=rect.x,y=rect.y,w=rect.width;
   if(back!=null){if(InterfaceMenu.Button(new(x,y,140,30),"返回设置"))back();InterfaceMenu.Label(new(x+152,y,w-152,30),"场景蓝图（容器 · 物品 · AI）",InterfaceMenu.Accent,17);y+=38;}
-  InterfaceMenu.Paragraph(new(x,y,w,40),"保存当前战局内已放置容器、已生成物品与可编辑 AI；支持导出到 Windows 文件夹或从文件导入。",null,12);y+=44;
+
   blueprintName=InterfaceMenu.Field(new(x,y,Math.Max(120,w-248),30),blueprintName);
   if(InterfaceMenu.Button(new(x+w-240,y,116,30),"保存当前战局"))Run(()=>{var doc=CaptureCurrentBlueprint(blueprintName);blueprints.Add(doc);SaveBlueprints();blueprintName="";blueprintStatus=$"已保存：{doc.Name}";});
   if(InterfaceMenu.Button(new(x+w-116,y,116,30),blueprintPick!=null?"选择中…":"导入文件"))BeginImportBlueprint();y+=38;

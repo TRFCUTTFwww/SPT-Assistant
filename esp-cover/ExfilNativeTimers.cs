@@ -73,10 +73,10 @@ internal static partial class ExfilDisplay {
   var game=Singleton<AbstractGame>.Instance;
   var owner=game?.GameUi?.TimerPanel;
   var controller=ExfiltrationController.Instance;
-  bool wantsTimers=Force.Value||ExfilControl.HasForcedOrSecretOverrides||retainedExits.Count>0;
+  bool wantsTimers=Force.Value||ExfilControl.HasForcedOrSecretOverrides||retainedExits.Count>0||DeceptionActive||deceptionGrants.Count>0;
   var candidates=new List<ExfiltrationPoint>();
   if(wantsTimers&&controller!=null){
-   if(Force.Value||ExfilControl.HasSingleForced)candidates.AddRange(EligibleForPlayer(controller,player));
+   if(Force.Value||ExfilControl.HasSingleForced||DeceptionActive||deceptionGrants.Count>0)candidates.AddRange(EligibleForPlayer(controller,player));
    if(ExfilControl.HasUnlockedSecrets)foreach(var s in SecretEligible(controller,player))if(s!=null&&ExfilControl.IsSecretUnlocked(s))candidates.Add(s);
    foreach(var retained in retainedExits.Values)if(retained.Point!=null&&EnteredLocally(retained.Point))candidates.Add(retained.Point);
   }

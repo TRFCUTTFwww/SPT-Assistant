@@ -92,7 +92,7 @@ internal static class WarehouseTargets {
   if(InterfaceMenu.Button(new(r.x+2*(third+8),y,third,30),IncludeHideout.Value?"藏身处目标 · 开":"藏身处目标 · 关",IncludeHideout.Value))IncludeHideout.Value=!IncludeHideout.Value;y+=38;
   if(InterfaceMenu.Button(new(r.x,y,third,30),"悬浮窗："+display.Value)){display.Value=(DisplayMode)(((int)display.Value+1)%4);toggled=false;}
   InterfaceMenu.DrawEntry(key,new(r.x+third+8,y,third,65));if(InterfaceMenu.Button(new(r.x+2*(third+8),y,third,30),showCompleted.Value?"显示已达标":"隐藏已达标",showCompleted.Value))showCompleted.Value=!showCompleted.Value;y+=72;
-  InterfaceMenu.Paragraph(new(r.x,y,r.width,42),"目标按仓库数量计算；本局新增物资计为待带回。手动目标优先于藏身处合计。黑名单与主动放回规则优先。",null,12);y+=48;
+
   InterfaceMenu.Label(new(r.x,y,Math.Max(90,r.width-330),24),"物品模板 ID",null,11);InterfaceMenu.Label(new(r.xMax-320,y,190,24),"目标仓库数量 · 0 删除",null,11);y+=25;
   selected=InterfaceMenu.Field(new(r.x,y,Math.Max(90,r.width-330),30),selected);amount=InterfaceMenu.Field(new(r.xMax-320,y,120,30),amount);
   bool enabled=GUI.enabled;GUI.enabled=enabled&&Ready&&request==null;

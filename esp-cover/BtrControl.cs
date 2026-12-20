@@ -25,6 +25,7 @@ internal static partial class BtrControl {
  internal static bool KeepFriendly=>keepFriendly!=null&&keepFriendly.Value;
 
  internal static void Initialize(Plugin plugin){
+  InitializePause(plugin);
   BtrServices.Initialize(plugin);
   const string section="18. BTR";
   disabled=FeatureConfig.Bind(section,"Disable BTR","关闭 BTR",false,"隐藏并停用本局 BTR 车辆与射手。");
@@ -69,7 +70,7 @@ internal static partial class BtrControl {
  static bool BeforeProcessBeingHit(IPlayer __0)=>!IsProtectedLocal(__0);
  static bool BeforeAddBetrayer(IPlayer __0)=>!IsProtectedLocal(__0);
 
- static bool AllowUpdate()=>!Disabled;
+ static bool AllowUpdate()=>!Disabled&&!Paused;
  static void Arrived(BtrController __instance){if(!Disabled&&customWait.Value&&RaidClock.Active&&Singleton<GameWorld>.Instance?.BtrController?.Pointer==__instance.Pointer)__instance.BtrVehicle?.MovePauseOn(wait.Value);}
  static void RouteArrived(VehicleBase __instance){
   var controller=Singleton<GameWorld>.Instance?.BtrController;
@@ -152,7 +153,8 @@ internal static partial class BtrControl {
  }
 
  internal static void Tick(GameWorld? current){
-  if(current==null){Reset();return;}if(world!=current.Pointer){Reset();world=current.Pointer;}
+  if(current==null){if(pauseBtr!=null)pauseBtr.Value=false;Reset();return;}if(world!=current.Pointer){if(world!=IntPtr.Zero)pauseBtr.Value=false;Reset();world=current.Pointer;}
+  TickPause(current);
   if(!InterfaceMenu.InputBlocked&&key.Value!=KeyCode.None&&Input.GetKeyDown(key.Value))disabled.Value=!disabled.Value;
   if(!Disabled){
    Restore();
@@ -165,7 +167,7 @@ internal static partial class BtrControl {
   pendingRoute.Clear();requestedStop="";
   var btr=current.BtrController;if(btr==null)return;var vehicle=btr.BtrVehicle;if(vehicle!=null&&stopped==null){stopped=vehicle;wasMoving=vehicle._moveByPath;vehicle.MoveDisable();}if(vehicle?.Passengers?.Count>0){if(!extracting){extracting=true;vehicle.ExtractPassengers();}notice="正在让 BTR 乘客下车，随后停用车辆。";return;}Hide(vehicle?.gameObject);Hide(btr.BtrView?.gameObject);Hide(btr.BotShooterBtr?.gameObject);
  }
- internal static void Reset(){Restore();world=IntPtr.Zero;selected="";pendingRoute.Clear();requestedStop="";nextFriendlyCheck=0;}
+ internal static void Reset(){RestorePause();Restore();world=IntPtr.Zero;selected="";pendingRoute.Clear();requestedStop="";nextFriendlyCheck=0;}
  static void Action(Action action){try{notice="";action();if(notice.Length==0)notice="已提交 BTR 操作。";}catch(Exception e){CancelRoute();notice=e.Message;}}
  internal static void RequestDestination(GameWorld current,string target){
   if(!RaidClock.Active||Disabled||current.Pointer!=Singleton<GameWorld>.Instance?.Pointer)throw new ArgumentException("请在启用 BTR 的战局中设置站点。");
@@ -208,6 +210,7 @@ internal static partial class BtrControl {
   scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,1400+(stops?.Count??0)*44));float x=8,y=8,w=rect.width-36,half=(w-12)/2;
   InterfaceMenu.Label(new Rect(x,y,w,32),"BTR 管理",InterfaceMenu.Accent,21);y+=46;
   InterfaceMenu.DrawEntry(disabled,new Rect(x,y,half,84));InterfaceMenu.DrawEntry(key,new Rect(x+half+12,y,half,84));y+=96;
+  InterfaceMenu.DrawEntry(pauseBtr,new Rect(x,y,half,84));InterfaceMenu.DrawEntry(pauseKey,new Rect(x+half+12,y,half,84));y+=96;
   InterfaceMenu.DrawEntry(BtrDisplay.Esp,new Rect(x,y,half,84));InterfaceMenu.DrawEntry(keepFriendly,new Rect(x+half+12,y,half,84));y+=96;
   bool enabled=GUI.enabled;
   GUI.enabled=enabled&&RaidClock.Active&&!Disabled&&current?.MainPlayer!=null;

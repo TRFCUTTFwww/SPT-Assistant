@@ -54,7 +54,7 @@ internal static class EventRaidLauncher {
  internal static void Draw(Rect rect){if(ClientEventVersion.Native){NativeEventControl.Draw(rect);return;}if(!ClientEventVersion.LegacyPort){InterfaceMenu.Paragraph(rect,"该客户端版本没有已验证的活动控制路径："+ClientEventVersion.Version);return;}scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,1020));DrawBody(new Rect(4,4,rect.width-32,1000));GUI.EndScrollView();}
  static void DrawBody(Rect rect){
   Read();float x=rect.x,y=rect.y,w=rect.width;InterfaceMenu.Label(new Rect(x,y,w,30),"实验室",InterfaceMenu.Accent,20);y+=44;
-  InterfaceMenu.Paragraph(new Rect(x,y,w,48),"选择模式后，按游戏原流程准备实验室战局。开局前会应用所选地图与配置。",null,13);y+=62;
+
   bool enabled=GUI.enabled;GUI.enabled=enabled&&ready&&!RaidClock.Active&&!preparing;float half=(w-12)/2;
   for(int i=0;i<modes.Length;i++){int selected=i;if(InterfaceMenu.Button(new Rect(x+i%2*(half+12),y+i/2*54,half,42),names[i],mode==modes[i]))Action(()=>{Save("LaboratoryMode",modes[selected]);mode=modes[selected];notice="已选择："+names[selected]+"。正常准备实验室战局即可。";});}y+=122;GUI.enabled=enabled;
   string description=mode switch{"dark"=>"断电实验室与黑色军团。","halloween2024"=>"旧实验室感染区与僵尸。","event"=>"2026 活动实验室；沿用 2024 僵尸生成表，并加入感染大锤。",_=>"常规实验室。"};InterfaceMenu.Paragraph(new Rect(x,y,w,46),description,null,13);y+=64;

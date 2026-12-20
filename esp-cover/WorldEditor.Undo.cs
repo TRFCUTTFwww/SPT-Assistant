@@ -20,17 +20,17 @@ internal static partial class WorldEditor {
  static Action? CaptureMoveUndo(){
   if(moveActors.Count+moveItems.Count+moveCorpses.Count+moveAirdrops.Count+moveContainers.Count+moveMines.Count==0)return null;
   var mines=moveMines.ToArray();
-  var actors=moveActors.Select(v=>(v.Reference,v.Origin,v.Paused,v.Pinned)).ToArray();
+  var actors=moveActors.Select(v=>(v.Reference,v.Origin,v.Rotation,v.FixedYaw,v.Paused,v.Pinned)).ToArray();
   var items=moveItems.Select(v=>(v.Reference,v.Origin,v.Rotation)).ToArray();
-  var corpses=moveCorpses.Select(v=>(v.Reference,v.Origin)).ToArray();
+  var corpses=moveCorpses.ToArray();
   var drops=moveAirdrops.Select(v=>(v.Reference,v.Origin,v.Rotation)).ToArray();
   var containers=moveContainers.Select(v=>(v.Reference,v.Origin,v.Rotation)).ToArray();
   return ()=>{
    var worldNow=Current();
    foreach(var entry in mines){var current=CaptureMineMove(entry.Reference);FreezeMine(current);try{entry.Reference.Resolve().transform.SetPositionAndRotation(entry.Origin,entry.Rotation);}finally{ThawMine(current);}}
-   foreach(var entry in actors)try{var target=entry.Reference.Resolve();AiFreePlacement.Place(worldNow,target,entry.Origin,entry.Paused,entry.Pinned);}catch{}
-   foreach(var entry in items)try{var item=entry.Reference.Resolve();item.transform.SetPositionAndRotation(entry.Origin,entry.Rotation);if(item.RigidBody!=null){item.RigidBody.position=entry.Origin;item.RigidBody.velocity=Vector3.zero;item.RigidBody.angularVelocity=Vector3.zero;}}catch{}
-   foreach(var entry in corpses)try{var move=CaptureCorpseMove(entry.Reference);try{FreezeCorpse(move);MoveCorpse(move,entry.Origin);}finally{RestoreCorpsePhysics(move,true);}}catch{}
+   foreach(var entry in actors)try{var target=entry.Reference.Resolve();AiFreePlacement.Place(worldNow,target,entry.Origin,entry.Paused,entry.Pinned);target.Rotation=entry.Rotation;AiSceneDirector.SetEditorYaw(target,entry.FixedYaw);}catch{}
+   foreach(var entry in items)try{var item=entry.Reference.Resolve();item.transform.SetPositionAndRotation(entry.Origin,entry.Rotation);if(item.RigidBody!=null){item.RigidBody.position=entry.Origin;item.RigidBody.rotation=entry.Rotation;item.RigidBody.velocity=Vector3.zero;item.RigidBody.angularVelocity=Vector3.zero;}}catch{}
+   foreach(var entry in corpses)try{var move=CaptureCorpseMove(entry.Reference);try{FreezeCorpse(move);MoveCorpse(entry,entry.Origin);}finally{RestoreCorpsePhysics(move,true);}}catch{}
    foreach(var entry in drops)try{var drop=entry.Reference.Resolve();AirdropControl.EditorPosition(drop,entry.Origin,entry.Rotation);}catch{}
    foreach(var entry in containers)try{ContainerScene.Root(entry.Reference.Resolve()).SetPositionAndRotation(entry.Origin,entry.Rotation);}catch{}
   };

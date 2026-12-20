@@ -229,7 +229,7 @@ internal static class TransitDisplay {
     }
    }
   }finally{GUI.EndScrollView();}
-  InterfaceMenu.Paragraph(new Rect(x,rect.yMax-42,w,40),notice.Length>0?notice:"过图免条件仅作用于本地玩家，也可单点提前取消过图等待倒计时。",InterfaceMenu.Accent,12);
+  InterfaceMenu.Paragraph(new Rect(x,rect.yMax-42,w,40),notice,InterfaceMenu.Accent,12);
  }
 
  internal static void Draw(Camera camera,GUIStyle style){

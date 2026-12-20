@@ -7,6 +7,7 @@ public sealed record MiscSettings {
  public bool FunItemsEnabled {get;init;}=true;
  public bool GoodBrother {get;init;}
  public bool Connections {get;init;}
+ public bool Deception {get;init;}
  public bool UnrestrictedMapEntry {get;init;}
  public bool DirectLabyrinth {get;init;}
  public bool FreeInsurance {get;init;}

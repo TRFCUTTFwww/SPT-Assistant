@@ -113,12 +113,12 @@ internal static class MatchmakingTextControl {
   foreach(var id in labels.Keys.ToArray())if(!Alive(labels[id].Label))labels.Remove(id);
  }
  internal static void Draw(Rect content){
-  float width=Math.Max(1,content.width-24),height=370+(2+countdown.Count+stages.Count)*94;
+  float width=Math.Max(1,content.width-24),height=314+(2+countdown.Count+stages.Count)*94;
   scroll=GUI.BeginScrollView(content,scroll,new Rect(0,0,width,height));
   try{
    InterfaceMenu.Label(new(0,0,width,30),"匹配界面文字",InterfaceMenu.Accent,19);
-   InterfaceMenu.Paragraph(new(0,36,width,48),"每项独立保存，留空使用游戏原文。进度百分比、耗时和倒计时数字由游戏正常更新。",null,12);
-   float y=96;Row(preparation,width,ref y);Row(mode,width,ref y);
+
+   float y=40;Row(preparation,width,ref y);Row(mode,width,ref y);
    InterfaceMenu.Label(new(0,y,width,28),"进入战局倒计时",InterfaceMenu.Accent,16);y+=40;
    CountdownVisualControl.Draw(width,ref y);
    foreach(var option in countdown.Values)Row(option,width,ref y);
@@ -128,9 +128,9 @@ internal static class MatchmakingTextControl {
  }
  static void Row(Option option,float width,ref float y){
   InterfaceMenu.Label(new(0,y,width,26),option.Label,null,13);
-  string draft=drafts.GetValueOrDefault(option.Entry,option.Entry.Value);
-  draft=InterfaceMenu.Field(new(0,y+32,Math.Max(1,width-184),32),draft);drafts[option.Entry]=draft;
-  if(InterfaceMenu.Button(new(width-174,y+32,72,32),"应用"))option.Entry.Value=draft;
+  string prior=drafts.GetValueOrDefault(option.Entry,option.Entry.Value);
+  string draft=InterfaceMenu.Field(new(0,y+32,Math.Max(1,width-104),32),prior);
+  if(draft!=prior){drafts[option.Entry]=draft;option.Entry.Value=draft;}
   if(InterfaceMenu.Button(new(width-94,y+32,94,32),"恢复原始")){option.Entry.Value="";drafts.Remove(option.Entry);dirty=true;}
   y+=94;
  }

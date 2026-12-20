@@ -53,7 +53,7 @@ internal static partial class ScopeSticker
     {
         if (draft == null) return;
         float dynExtra = ComputeColorPanelHeight(draft.ColorMode, dynNotice.Length > 0);
-        float height = 442 + dynExtra + (draft.AutoContrast ? 40 : 0) + (draft.HitFlash ? 190 : 0) + (notice.Length > 0 ? 44 : 0) + (choosingImage ? 184 : 0);
+        float height = 366 + dynExtra + (draft.HitFlash ? 154 + (colorNotice.Length > 0 ? 36 : 0) : 0) + (notice.Length > 0 ? 44 : 0) + (choosingImage ? 184 : 0);
         controlsScroll = GUI.BeginScrollView(rect, controlsScroll, new Rect(0, 0, rect.width - 20, height));
         try
         {
@@ -78,18 +78,13 @@ internal static partial class ScopeSticker
             DrawDynamicColorControls(w, ref yPos);
             if (InterfaceMenu.Button(new Rect(0, yPos, w, 30), draft.AutoContrast ? "自动高对比度 · 开启" : "自动高对比度 · 关闭", draft.AutoContrast)) draft = draft with { AutoContrast = !draft.AutoContrast };
             yPos += 38;
-            if (draft.AutoContrast)
-            {
-                InterfaceMenu.Paragraph(new Rect(0, yPos, w, 38), "按背景逐处变黑或变白；保留原图透明度。", null, 12); yPos += 40;
-            }
             if (InterfaceMenu.Button(new Rect(0, yPos, w, 30), draft.HitFlash ? "命中闪色 · 开启" : "命中闪色 · 关闭", draft.HitFlash))
             {
                 draft = draft with { HitFlash = !draft.HitFlash }; if (!draft.HitFlash) ClearFlash();
             }
             yPos += 38;
             if (draft.HitFlash) DrawHitColor(w, ref yPos);
-            InterfaceMenu.Paragraph(new Rect(0, yPos, w, 44), "拖动镜片内贴纸；滚轮或右上角方块缩放。Enter 保存，Esc 取消。", null, 12); yPos += 48;
-            InterfaceMenu.Label(new Rect(0, yPos, w, 24), "同倍镜的每张图片分别保存布局", InterfaceMenu.Accent, 12); yPos += 28;
+
             if (notice.Length > 0) { InterfaceMenu.Paragraph(new Rect(0, yPos, w, 42), notice, null, 12); yPos += 44; }
             if (choosingImage) DrawImageChoices(new Rect(0, yPos, w, 176));
         }
@@ -262,7 +257,6 @@ internal static partial class ScopeSticker
             useMask = !useMask;
         yPos += 34;
 
-        const float applyW = 56;
         if (mode is 1 or 2 or 3)
         {
             float clampedSpeed = Math.Clamp(speed, .05f, 10f);
@@ -277,19 +271,18 @@ internal static partial class ScopeSticker
             }
 
             const float speedLabelW = 72;
-            float speedFieldW = Math.Max(50, w - speedLabelW - applyW - 8);
+            float speedFieldW = Math.Max(50, w - speedLabelW);
             InterfaceMenu.Label(new Rect(xPos, yPos, speedLabelW, 26), "精确速度", size: 12);
-            speedDraft = InterfaceMenu.Field(new Rect(xPos + speedLabelW, yPos, speedFieldW, 26), speedDraft);
-            if (InterfaceMenu.Button(new Rect(xPos + w - applyW, yPos, applyW, 26), "应用"))
+            string nextSpeedDraft = InterfaceMenu.Field(new Rect(xPos + speedLabelW, yPos, speedFieldW, 26), speedDraft);
+            if (nextSpeedDraft != speedDraft)
             {
+                speedDraft = nextSpeedDraft;
                 if (float.TryParse(speedDraft.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && float.IsFinite(parsed) && parsed > 0)
                 {
                     speed = parsed;
                     speedObs = speed;
-                    speedDraft = speed.ToString("0.##", CultureInfo.InvariantCulture);
                     localNotice = "";
                 }
-                else localNotice = "变色速度请输入大于 0 的有限数值。";
             }
             yPos += 32;
         }
@@ -330,36 +323,36 @@ internal static partial class ScopeSticker
 
             // Exact RGB numeric fields
             const float rgbLabel = 36;
-            float rgbInputW = Math.Max(60, w - rgbLabel - applyW - 6), rgbCell = rgbInputW / 3f;
+            float rgbInputW = Math.Max(60, w - rgbLabel), rgbCell = rgbInputW / 3f;
             InterfaceMenu.Label(new Rect(xPos, yPos, rgbLabel, 26), "RGB", size: 12);
-            priR = InterfaceMenu.Field(new Rect(xPos + rgbLabel, yPos, rgbCell - 4, 26), priR);
-            priG = InterfaceMenu.Field(new Rect(xPos + rgbLabel + rgbCell, yPos, rgbCell - 4, 26), priG);
-            priB = InterfaceMenu.Field(new Rect(xPos + rgbLabel + 2 * rgbCell, yPos, rgbCell, 26), priB);
-            if (InterfaceMenu.Button(new Rect(xPos + w - applyW, yPos, applyW, 26), "应用"))
+            string nextPriR = InterfaceMenu.Field(new Rect(xPos + rgbLabel, yPos, rgbCell - 4, 26), priR);
+            string nextPriG = InterfaceMenu.Field(new Rect(xPos + rgbLabel + rgbCell, yPos, rgbCell - 4, 26), priG);
+            string nextPriB = InterfaceMenu.Field(new Rect(xPos + rgbLabel + 2 * rgbCell, yPos, rgbCell, 26), priB);
+            if (nextPriR != priR || nextPriG != priG || nextPriB != priB)
             {
+                priR = nextPriR; priG = nextPriG; priB = nextPriB;
                 if (ScopeStickerRules.TryRgb(priR, priG, priB, out var nextRgb))
                 {
                     primary = nextRgb.Hex;
-                    SyncPrimaryFields(nextRgb, ref priObs, ref priHex, ref priR, ref priG, ref priB);
+                    priObs = priHex = nextRgb.Hex;
                     localNotice = "";
                 }
-                else localNotice = "RGB 各通道须为 0–255 的整数。";
             }
             yPos += 30;
 
             // Exact HEX input
             InterfaceMenu.Label(new Rect(xPos, yPos, 54, 26), mode == 2 ? "颜色 A" : "贴纸颜色", size: 12);
             InterfaceMenu.Surface(new Rect(xPos + 56, yPos + 2, 24, 22), new Color32(pRgb.R, pRgb.G, pRgb.B, 255), 4);
-            priHex = InterfaceMenu.Field(new Rect(xPos + 86, yPos, Math.Max(50, w - 86 - applyW - 6), 26), priHex);
-            if (InterfaceMenu.Button(new Rect(xPos + w - applyW, yPos, applyW, 26), "应用"))
+            string nextPriHex = InterfaceMenu.Field(new Rect(xPos + 86, yPos, Math.Max(50, w - 86), 26), priHex);
+            if (nextPriHex != priHex)
             {
+                priHex = nextPriHex;
                 if (ScopeStickerRules.TryHex(priHex, out var nextA))
                 {
                     primary = nextA.Hex;
                     SyncPrimaryFields(nextA, ref priObs, ref priHex, ref priR, ref priG, ref priB);
                     localNotice = "";
                 }
-                else localNotice = "HEX 请输入六位颜色值，例如 #00F0FF。";
             }
             yPos += 32;
         }
@@ -369,11 +362,11 @@ internal static partial class ScopeSticker
             if (!ScopeStickerRules.TryHex(secondary, out var sRgb)) sRgb = new(255, 56, 184);
             InterfaceMenu.Label(new Rect(xPos, yPos, 54, 26), "颜色 B", size: 12);
             InterfaceMenu.Surface(new Rect(xPos + 56, yPos + 2, 24, 22), new Color32(sRgb.R, sRgb.G, sRgb.B, 255), 4);
-            secHex = InterfaceMenu.Field(new Rect(xPos + 86, yPos, Math.Max(50, w - 86 - applyW - 6), 26), secHex);
-            if (InterfaceMenu.Button(new Rect(xPos + w - applyW, yPos, applyW, 26), "应用"))
+            string nextSecHex = InterfaceMenu.Field(new Rect(xPos + 86, yPos, Math.Max(50, w - 86), 26), secHex);
+            if (nextSecHex != secHex)
             {
+                secHex = nextSecHex;
                 if (ScopeStickerRules.TryHex(secHex, out var nextB)) { secondary = nextB.Hex; secObs = secHex = nextB.Hex; localNotice = ""; }
-                else localNotice = "HEX 请输入六位颜色值，例如 #FF38B8。";
             }
             yPos += 32;
         }
@@ -412,27 +405,27 @@ internal static partial class ScopeSticker
         ScopeStickerRules.TryHex(draft.HitColor, out var selected);
         InterfaceMenu.Label(new Rect(0, yPos, w - 40, 24), "命中闪烁颜色", InterfaceMenu.Accent, 13);
         InterfaceMenu.Surface(new Rect(w - 32, yPos, 32, 24), new Color32(selected.R, selected.G, selected.B, 255), 4); yPos += 28;
-        const float label = 32, apply = 56;
-        float inputWidth = Math.Max(60, w - label - apply - 6), cell = inputWidth / 3;
+        const float label = 32;
+        float inputWidth = Math.Max(60, w - label), cell = inputWidth / 3;
         InterfaceMenu.Label(new Rect(0, yPos, label, 26), "RGB", size: 12);
-        hitRed = InterfaceMenu.Field(new Rect(label, yPos, cell - 4, 26), hitRed);
-        hitGreen = InterfaceMenu.Field(new Rect(label + cell, yPos, cell - 4, 26), hitGreen);
-        hitBlue = InterfaceMenu.Field(new Rect(label + 2 * cell, yPos, cell, 26), hitBlue);
-        if (InterfaceMenu.Button(new Rect(w - apply, yPos, apply, 26), "应用"))
+        string nextHitR = InterfaceMenu.Field(new Rect(label, yPos, cell - 4, 26), hitRed);
+        string nextHitG = InterfaceMenu.Field(new Rect(label + cell, yPos, cell - 4, 26), hitGreen);
+        string nextHitB = InterfaceMenu.Field(new Rect(label + 2 * cell, yPos, cell, 26), hitBlue);
+        if (nextHitR != hitRed || nextHitG != hitGreen || nextHitB != hitBlue)
         {
-            if (ScopeStickerRules.TryRgb(hitRed, hitGreen, hitBlue, out var rgb)) { draft = draft with { HitColor = rgb.Hex }; SyncHitColor(rgb); }
-            else colorNotice = "RGB 各通道须为 0–255 的整数。";
+            hitRed = nextHitR; hitGreen = nextHitG; hitBlue = nextHitB;
+            if (ScopeStickerRules.TryRgb(hitRed, hitGreen, hitBlue, out var rgb)) { draft = draft with { HitColor = rgb.Hex }; colorObserved = hitHex = rgb.Hex; colorNotice = ""; }
         }
         yPos += 32;
         InterfaceMenu.Label(new Rect(0, yPos, label, 26), "HEX", size: 12);
-        hitHex = InterfaceMenu.Field(new Rect(label, yPos, inputWidth, 26), hitHex);
-        if (InterfaceMenu.Button(new Rect(w - apply, yPos, apply, 26), "应用"))
+        string nextHitHex = InterfaceMenu.Field(new Rect(label, yPos, inputWidth, 26), hitHex);
+        if (nextHitHex != hitHex)
         {
+            hitHex = nextHitHex;
             if (ScopeStickerRules.TryHex(hitHex, out var rgb)) { draft = draft with { HitColor = rgb.Hex }; SyncHitColor(rgb); }
-            else colorNotice = "HEX 请输入六位颜色值，例如 #C41528。";
         }
         yPos += 32;
-        InterfaceMenu.Paragraph(new Rect(0, yPos, w, 32), colorNotice.Length > 0 ? colorNotice : "确认命中角色时闪烁，随后恢复当前贴纸模式。", null, 12); yPos += 36;
+        if (colorNotice.Length > 0) { InterfaceMenu.Paragraph(new Rect(0, yPos, w, 32), colorNotice, null, 12); yPos += 36; }
         draft = draft with { HitSeconds = draft.HitSeconds <= float.MaxValue / 1000
             ? EditorSlider(0, ref yPos, w, "闪烁时长", draft.HitSeconds * 1000, 50, 1000, "ms") / 1000
             : EditorSlider(0, ref yPos, w, "闪烁时长", draft.HitSeconds, .05f, 1, "s") };

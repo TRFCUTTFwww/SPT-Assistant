@@ -1,0 +1,3238 @@
+{
+  "repository": "https://github.com/HatScripts/circle-flags",
+  "revision": "0f94d537e974943ed747e05f9f2c97b4320f85b4",
+  "renderer": "resvg-py 0.5.0",
+  "size": 128,
+  "flags": {
+    "ac.svg": {
+      "upstream": "5a15a5895697ad2ca0c23d6ce0b6f093bc776718d070169a344841ff237062bb",
+      "svg": "3acc0d1b3156debe149d1ea086c7eda3dfd5ecd7fd14b7a3e385ae63cd71ab64",
+      "png": "315dc84d5f07d3394abc394c167d29bde9a62c9a0e622f4b77d8f807b93dac20"
+    },
+    "ad.svg": {
+      "upstream": "fc4f87b1f8c57f2ad165916694b07539dff9fe12e1d167157cba83301bfa5a98",
+      "svg": "fc4f87b1f8c57f2ad165916694b07539dff9fe12e1d167157cba83301bfa5a98",
+      "png": "b675a0ab6b56e4d659d766fb48abf683d9d92fff7cc29749906c8e14388fc0fc"
+    },
+    "ae.svg": {
+      "upstream": "0f06b4c957bede126a408e1b94d8672a7b1084c190a9f5d41bc95252974fc246",
+      "svg": "0f06b4c957bede126a408e1b94d8672a7b1084c190a9f5d41bc95252974fc246",
+      "png": "7482f0509ad6233b8ea1e81dcd66c3d09e1299f9377765cb0ac9db07ceddfba5"
+    },
+    "af-emirate.svg": {
+      "upstream": "a4fcbe03f00063f891fa59de173215e46c6e1f87dc4171abeda20d95e84dc54c",
+      "svg": "a4fcbe03f00063f891fa59de173215e46c6e1f87dc4171abeda20d95e84dc54c",
+      "png": "77379edc6a03f64b1d43205d601ee8548026ee581b7d21b4492c00f25ea83973"
+    },
+    "af.svg": {
+      "upstream": "2e3631fedb5c4f8cd195ddd2d8f8f8eb6b107e3fd94f2ef1d619eedd4abddc9b",
+      "svg": "2e3631fedb5c4f8cd195ddd2d8f8f8eb6b107e3fd94f2ef1d619eedd4abddc9b",
+      "png": "c7d79dd6201590bf808233d7d391106780234c5c9e3078ca4224a226abf8b93f"
+    },
+    "ag.svg": {
+      "upstream": "ccb2e9bc8079c69d67432c2e4ee1d101ff5fb1b37c5863c5a8d4fedf520440e3",
+      "svg": "ccb2e9bc8079c69d67432c2e4ee1d101ff5fb1b37c5863c5a8d4fedf520440e3",
+      "png": "e0b6ee903a54b72fa1e36f3d0b26b290e8b9de83cdc47b6da1452932c8dd59d6"
+    },
+    "ai.svg": {
+      "upstream": "8148ff525d147d65fe976d999894e88d1b5e06b2e7f1e9026fbf082429cc3412",
+      "svg": "8148ff525d147d65fe976d999894e88d1b5e06b2e7f1e9026fbf082429cc3412",
+      "png": "aa3d5d9404ab409cb2d259729cd28c23244c658d7985551e047bd991b7c1bcff"
+    },
+    "al.svg": {
+      "upstream": "17eb797a77f9e77adf95f22e7031daa56dd10095142d3d7b59d0cef21dda2a9a",
+      "svg": "17eb797a77f9e77adf95f22e7031daa56dd10095142d3d7b59d0cef21dda2a9a",
+      "png": "5c3798105bd5e5f38653b34695aabec02fbfee1e836edbf7c108cedaa7e6857f"
+    },
+    "am.svg": {
+      "upstream": "7bbd356098b958bf8426f5174ccb5169f2105f4a6ee0d91e2fc6699ac192cfff",
+      "svg": "7bbd356098b958bf8426f5174ccb5169f2105f4a6ee0d91e2fc6699ac192cfff",
+      "png": "4380be40dee8645d365e7a9c1d94c864dead5edaea68a0c0f9db7928855099c9"
+    },
+    "an.svg": {
+      "upstream": "f89b66bcdd86681be1ce0820a183c3455dacef62dba8e7758d92b50a854ffa0f",
+      "svg": "f89b66bcdd86681be1ce0820a183c3455dacef62dba8e7758d92b50a854ffa0f",
+      "png": "932d1f226cd8513719cd00284749bc88a6d18100b46d34c05791aea773e32a8b"
+    },
+    "ao.svg": {
+      "upstream": "b238b6fa290104f4a4659001c26515b545701a88a659bb7e022e87d4546e001d",
+      "svg": "b238b6fa290104f4a4659001c26515b545701a88a659bb7e022e87d4546e001d",
+      "png": "980d35976c1ea6b3a15f08758499d0035acd42329886e6e44140973d740de199"
+    },
+    "aq-true_south.svg": {
+      "upstream": "f3db56e5db54f6016787fcf15d973a827af7e5d5e0de55217be051719133b6cf",
+      "svg": "f3db56e5db54f6016787fcf15d973a827af7e5d5e0de55217be051719133b6cf",
+      "png": "d0993200b2f651bbe070a93b2330ff43304a6c05123fb44ee7dc26b2050b6e84"
+    },
+    "aq.svg": {
+      "upstream": "4f9aebb443e96e312bcd69b790d7c4a98c68e7be4a49bb95b1673379b9d73c5f",
+      "svg": "4f9aebb443e96e312bcd69b790d7c4a98c68e7be4a49bb95b1673379b9d73c5f",
+      "png": "792b54c29a3c1ade8afc70b30ad53c37da579fbe9cea8869b128c3d45529174d"
+    },
+    "ar.svg": {
+      "upstream": "e5b242113ec0eb86a7df29fd9eba2e5a66d254d6c60ab25b8c58b105d27a4e20",
+      "svg": "e5b242113ec0eb86a7df29fd9eba2e5a66d254d6c60ab25b8c58b105d27a4e20",
+      "png": "489e64bdec5729b2e4d064df6102e658aea4f170b81a38f3e7a5768fe98db3fe"
+    },
+    "artsakh.svg": {
+      "upstream": "962d4d93016cbccf4bbef8945b8af560cc9a2a0f4fa9b7dfb508ca447939d188",
+      "svg": "962d4d93016cbccf4bbef8945b8af560cc9a2a0f4fa9b7dfb508ca447939d188",
+      "png": "bdaa74c94cdf87665c515a8b33c7fdcd1d067058f6da7160fad3cd8a3428acc7"
+    },
+    "as.svg": {
+      "upstream": "2fa24e675e51aaa8601d186c0ec15034d9b7ae6c327360f82e559aec20ec1d3c",
+      "svg": "2fa24e675e51aaa8601d186c0ec15034d9b7ae6c327360f82e559aec20ec1d3c",
+      "png": "7ce4ee033b56027766991218c15fc5217c8ac81eb863ccbae45f426b1c0f6bf5"
+    },
+    "at.svg": {
+      "upstream": "d19f21ede4e28fe449afb78dee099ab6a8dd002dcc19d0c195cdb40b2484bbf8",
+      "svg": "d19f21ede4e28fe449afb78dee099ab6a8dd002dcc19d0c195cdb40b2484bbf8",
+      "png": "c97c90219e0c82d8a74b2b074b00c561fff797197b86cb78bcbe6d2038f53419"
+    },
+    "au-aboriginal.svg": {
+      "upstream": "54be0f2f3aaf1c866abfe110d3848601466d21e30ae70a9e1af7e67546450b6a",
+      "svg": "54be0f2f3aaf1c866abfe110d3848601466d21e30ae70a9e1af7e67546450b6a",
+      "png": "fa31609f106c6df3596cb6518b833088407fdb9f82ea014c1d73dd932f296051"
+    },
+    "au-act.svg": {
+      "upstream": "1843d294dfd18bcbd16cbabc8545fa0b991f310456c35cd589a11f70fb8e67a5",
+      "svg": "1843d294dfd18bcbd16cbabc8545fa0b991f310456c35cd589a11f70fb8e67a5",
+      "png": "5daabb350ba0a6b59e53ada6660ca84d9bc78908c2d3ada3b15cdb6f2a1078da"
+    },
+    "au-nsw.svg": {
+      "upstream": "9a0dedfa85771e7e9f57adcfb1b7bbaf9b5382d3faf4810e2547e3ce77d153ae",
+      "svg": "9a0dedfa85771e7e9f57adcfb1b7bbaf9b5382d3faf4810e2547e3ce77d153ae",
+      "png": "63fbd58ceb449f7b9fb2b021b7a18da4e0af88d6abb0e989e02f8976c4fd617e"
+    },
+    "au-nt.svg": {
+      "upstream": "fb0d5ab8d137f6d9018d034d8b0588fcfc449dc3e368f8d6ee0ddf74e4fee13a",
+      "svg": "fb0d5ab8d137f6d9018d034d8b0588fcfc449dc3e368f8d6ee0ddf74e4fee13a",
+      "png": "54a175469b6e7eec58543622dfe87491116fd2265724bbe68e96d185fbbaaadf"
+    },
+    "au-qld.svg": {
+      "upstream": "b9ca72c4d117f578f17a39ad583dc497f98b041b5d1f0da3500da119c029cbbf",
+      "svg": "b9ca72c4d117f578f17a39ad583dc497f98b041b5d1f0da3500da119c029cbbf",
+      "png": "e6082b5d0ad95577251770408e8e21a275b94afb173771712fe0b7adf0c1e7c9"
+    },
+    "au-sa.svg": {
+      "upstream": "23f73f167aa393a9c0b874c337208f70ec8912c556f822076c72ca55cad3e8aa",
+      "svg": "23f73f167aa393a9c0b874c337208f70ec8912c556f822076c72ca55cad3e8aa",
+      "png": "09914f39149cb8615811c57cd2aeb04501c80cc710cc23251170b6c256b7b608"
+    },
+    "au-tas.svg": {
+      "upstream": "1c9bc6aba819e07bcca489202c5baa23c009b4ab035a8a9ccfc1064eae168670",
+      "svg": "1c9bc6aba819e07bcca489202c5baa23c009b4ab035a8a9ccfc1064eae168670",
+      "png": "94078af8bb41545a4a74d512fa7d40f9a587b997d27b43bbd8447fc786213b7a"
+    },
+    "au-torres_strait_islands.svg": {
+      "upstream": "f7e53ff13ad919dbff94fc930c306e7150ea38247b66a799b5e02000c73c6b3a",
+      "svg": "f7e53ff13ad919dbff94fc930c306e7150ea38247b66a799b5e02000c73c6b3a",
+      "png": "962f534fea8a8287de15277bd6a016e40c84712bef390e94942dc67f2562ec4b"
+    },
+    "au-vic.svg": {
+      "upstream": "141e720e195458b654c633a1290344f02c60662ec672972d6cb28a3aaf1cc22d",
+      "svg": "141e720e195458b654c633a1290344f02c60662ec672972d6cb28a3aaf1cc22d",
+      "png": "90d3a6ecb7cc2ccb4f4719a0d6d5dc0ba91ceed5dbb5e1c4c765bb1099bf8b99"
+    },
+    "au-wa.svg": {
+      "upstream": "af8b86f97fd7cf9fcd0ab070569fb5c484b0e49524c2c5f8880cca97c3f289a3",
+      "svg": "af8b86f97fd7cf9fcd0ab070569fb5c484b0e49524c2c5f8880cca97c3f289a3",
+      "png": "99e352f1e3f94e3fde19a8d5f5a9967bae650babc2726487819259ffb0290c9b"
+    },
+    "au.svg": {
+      "upstream": "2dca728e7e70fffba5efeb1d7f5230f9fad0a4851c5b4daeb187f84f775e845d",
+      "svg": "2dca728e7e70fffba5efeb1d7f5230f9fad0a4851c5b4daeb187f84f775e845d",
+      "png": "687b8ccf292f2cfd9c6a946095bb2af081072399f3ddac920b6335aed73aacd0"
+    },
+    "aw.svg": {
+      "upstream": "1ee6c2824ae7202cee8134e210a09ffcda86b85b2a589139b439ca4aa198edab",
+      "svg": "1ee6c2824ae7202cee8134e210a09ffcda86b85b2a589139b439ca4aa198edab",
+      "png": "65b0d941f6e265568acb702eb1e589e814dd02c1ca4b98bf0ad6e4c6c866f3a2"
+    },
+    "ax.svg": {
+      "upstream": "3d048141ed2acd72d83e87f61487118da2e6fbb88f386992f07ad48ecfeb82ea",
+      "svg": "3d048141ed2acd72d83e87f61487118da2e6fbb88f386992f07ad48ecfeb82ea",
+      "png": "95097398cf7f92b52363a4a75804ba4b553df6a6b172084771074ba97797f114"
+    },
+    "az.svg": {
+      "upstream": "3d1a779574cab86f4b0fab453954009a08a9d40726271aff6eca15a52b69c2f2",
+      "svg": "3d1a779574cab86f4b0fab453954009a08a9d40726271aff6eca15a52b69c2f2",
+      "png": "d1ba0730281eda840937c3872548f75504910d591d8a05ae19fa461fa821a82d"
+    },
+    "ba.svg": {
+      "upstream": "d3e3164d24ba5b8fecd80f08345fe0200cf6009f434876c532896618b8084413",
+      "svg": "d3e3164d24ba5b8fecd80f08345fe0200cf6009f434876c532896618b8084413",
+      "png": "9abcae3438283124134171619710f678e1fb947d6eeb90c6cf054c2d9369f5f1"
+    },
+    "bb.svg": {
+      "upstream": "f8a2c13ea9221524273555d51e39a9e984f6e91157e8d8d020cf306f8ee7dcfa",
+      "svg": "f8a2c13ea9221524273555d51e39a9e984f6e91157e8d8d020cf306f8ee7dcfa",
+      "png": "2a987cff26ab3c0470d1aeb36091554ba564677d683008dcf1480599887573f4"
+    },
+    "bd.svg": {
+      "upstream": "10a9a22007107755509020f476e5625d4a7d8d806f1fde30f2753bfc13a0035f",
+      "svg": "10a9a22007107755509020f476e5625d4a7d8d806f1fde30f2753bfc13a0035f",
+      "png": "40328058b8a903ae722db5f3d8dbc6487f8214c39dd061402d23f5003ed125ab"
+    },
+    "be.svg": {
+      "upstream": "b85dc31faa76653bed994e8f3c77ce63c93121356213230275e3f81fe1ef3907",
+      "svg": "b85dc31faa76653bed994e8f3c77ce63c93121356213230275e3f81fe1ef3907",
+      "png": "c219863e5e9683a2f2024d477d14f0334f2dcf4aae6419aa44371fad5570fd96"
+    },
+    "bf.svg": {
+      "upstream": "e2137f17900c1b2fbfee2d04e6c7a729a2395b2f6d837050f5c1d636cb22cb9d",
+      "svg": "e2137f17900c1b2fbfee2d04e6c7a729a2395b2f6d837050f5c1d636cb22cb9d",
+      "png": "e5416fa4364fc60613680d647f1f5b842359265d823f0c0a59c45ef8dd474d24"
+    },
+    "bg.svg": {
+      "upstream": "edd7977244a276509b29e47d6f375d43c593e129d13ce2a8fa2688315d15f818",
+      "svg": "edd7977244a276509b29e47d6f375d43c593e129d13ce2a8fa2688315d15f818",
+      "png": "2fc48c97ee463a7dd63654f753f2c726d2cca18c1cb811ae46389fc71d9b477d"
+    },
+    "bh.svg": {
+      "upstream": "d3496113366293a82a77fb84117caf4d56dd348a5bf83ca0afb95a012073201a",
+      "svg": "d3496113366293a82a77fb84117caf4d56dd348a5bf83ca0afb95a012073201a",
+      "png": "96184ae337f066ab94064819401f7081be65d116d0a87b654b2b1b8f0c63679e"
+    },
+    "bi.svg": {
+      "upstream": "b66fbf18032dce33ed03899afaeda2477f36bf169c26e4f0288d92b61b4fb6d1",
+      "svg": "b66fbf18032dce33ed03899afaeda2477f36bf169c26e4f0288d92b61b4fb6d1",
+      "png": "2af369a3909d27b1982044081b4079673f8b3c5a4d2e413c5a5736863de1bbcc"
+    },
+    "bj.svg": {
+      "upstream": "84d85fec9ce8322ee564b2717521e05bb6d54c256b87d0ccd3ca9201cf3056b2",
+      "svg": "84d85fec9ce8322ee564b2717521e05bb6d54c256b87d0ccd3ca9201cf3056b2",
+      "png": "0e1f5bc1c42fcbd1f5dc9f0905002d4ac91687eaca190dd626105666f258076b"
+    },
+    "bl.svg": {
+      "upstream": "70046c237c06c2f0efe135e540cd8446bcfa057014dbeaa2d0713e1689c322e3",
+      "svg": "70046c237c06c2f0efe135e540cd8446bcfa057014dbeaa2d0713e1689c322e3",
+      "png": "331ffbed047978594e08e5ea582faba66adbe0e6953921230331f3669a43c65b"
+    },
+    "bm.svg": {
+      "upstream": "f31cc6b7ec98acfaeea8aab5ae1bde5e36fca05add4a2851dc5efbc9af22d500",
+      "svg": "f31cc6b7ec98acfaeea8aab5ae1bde5e36fca05add4a2851dc5efbc9af22d500",
+      "png": "5f61da2e404377efef3f944c98d2e8b4d4b2ea5c711eda548ca76fb9160457fc"
+    },
+    "bn.svg": {
+      "upstream": "f1ee0ae2c8bf7bfaac5ccc6a2328083043a913d3ff12d45e18351da5d1eded7c",
+      "svg": "f1ee0ae2c8bf7bfaac5ccc6a2328083043a913d3ff12d45e18351da5d1eded7c",
+      "png": "dff774f2ba1a968eeed14b299eefa3fae4a323040cb4bb7f78620987e40d9957"
+    },
+    "bo.svg": {
+      "upstream": "fbff70d718745c370c18130ee56acfef0649293f0e89b34492c3034e5f29c889",
+      "svg": "fbff70d718745c370c18130ee56acfef0649293f0e89b34492c3034e5f29c889",
+      "png": "b7ac09889091f9e710507d15217cc4777d4bb22705c26dc571d2c489c8ef2978"
+    },
+    "bq-bo.svg": {
+      "upstream": "a9261a41bdd59682cf555e6f9b1501cc30ca29ccb4c707f7c7b9efba34759e5c",
+      "svg": "a9261a41bdd59682cf555e6f9b1501cc30ca29ccb4c707f7c7b9efba34759e5c",
+      "png": "e59441a64238ea847c76d6e6278de818c728e8b1e63e853cef1956f99105c11b"
+    },
+    "bq-sa.svg": {
+      "upstream": "77e0fc2fc46401b130fc940dbfbdc2e2b7b804de5d4619c1055d8a182a9ce15b",
+      "svg": "77e0fc2fc46401b130fc940dbfbdc2e2b7b804de5d4619c1055d8a182a9ce15b",
+      "png": "5f74a841948409d0eb58ae8dcd58de80855098753036b9c454f1f3ca12cdd44f"
+    },
+    "bq-se.svg": {
+      "upstream": "d715bc489d374df64f2252db7764e2b726f69edb014ce80881facb611938dd93",
+      "svg": "d715bc489d374df64f2252db7764e2b726f69edb014ce80881facb611938dd93",
+      "png": "b985f30c6e5a83e1b24a06d8ff138b0cb4c6444cdd16868e3052a45337df640b"
+    },
+    "bq.svg": {
+      "upstream": "d29bd5c914bdd078c86172226f9889bf749ebe6aba60cc409c28194c14c33de2",
+      "svg": "a9261a41bdd59682cf555e6f9b1501cc30ca29ccb4c707f7c7b9efba34759e5c",
+      "png": "e59441a64238ea847c76d6e6278de818c728e8b1e63e853cef1956f99105c11b"
+    },
+    "br.svg": {
+      "upstream": "2333b293cbc44e8b736565ac84d4bd03cb136f017e5194d321dcc8ca46aa0464",
+      "svg": "2333b293cbc44e8b736565ac84d4bd03cb136f017e5194d321dcc8ca46aa0464",
+      "png": "6b7f3bbbfb9a836c0bb61dd6b30f2f38f54dc8a9134aed82b4707d50f721872a"
+    },
+    "bs.svg": {
+      "upstream": "44d6437414de65b6263c812264147ba4ededb10f6b85e1575f2a4645906b4a40",
+      "svg": "44d6437414de65b6263c812264147ba4ededb10f6b85e1575f2a4645906b4a40",
+      "png": "e2ee2a0d152c42f3b2848d8e0557eb23acd01bf5d2cf32787cf085586ba07050"
+    },
+    "bt.svg": {
+      "upstream": "9b2916157566ca8181e9458ee5fc6eef75624818c83ea03ac6cb57a45bbdb171",
+      "svg": "9b2916157566ca8181e9458ee5fc6eef75624818c83ea03ac6cb57a45bbdb171",
+      "png": "bf6783469fdca036bb6d6b711d410f1ba8fc7399da835ca17a93e878793ad975"
+    },
+    "bv.svg": {
+      "upstream": "e7ab4e4d4eae3f3013f9b9baf7fd624547f03e809a22c24515ca7c0f585a26f0",
+      "svg": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "png": "6d41cc0b940999cac57d78a63849e935558b6ef3f8489d7faa8fb287f4a666bb"
+    },
+    "bw.svg": {
+      "upstream": "5876b4030c09f8b33c9f5ab764762769e5761583327c0b2c62079dc08ce5d075",
+      "svg": "5876b4030c09f8b33c9f5ab764762769e5761583327c0b2c62079dc08ce5d075",
+      "png": "87b2d966835f6943d773a0c8dc1322b850fa2eca0be28f1584f18f5b08cc43d2"
+    },
+    "by-historical.svg": {
+      "upstream": "83e41e5a4912ab0774106ce8c18b5f08474e14f64bceffae0cac7b1ba393a2ed",
+      "svg": "83e41e5a4912ab0774106ce8c18b5f08474e14f64bceffae0cac7b1ba393a2ed",
+      "png": "525890527e5d86607fa7ce0837e31aabf2f726cf614065fa30307dd1f9bfc16e"
+    },
+    "by.svg": {
+      "upstream": "17f35987237a3d9986baf3069e9bc4c729dd29f6a55927d4ff71a5fcb46ffb35",
+      "svg": "17f35987237a3d9986baf3069e9bc4c729dd29f6a55927d4ff71a5fcb46ffb35",
+      "png": "136d42e5ba5de3c3fc073001b84249a02dbe5ec4a32dfca4442c898c75fef63f"
+    },
+    "bz.svg": {
+      "upstream": "0417fb75bb953cce69e008a272b63538f2751cf43b0f8ad46f4e1c07ec12b823",
+      "svg": "0417fb75bb953cce69e008a272b63538f2751cf43b0f8ad46f4e1c07ec12b823",
+      "png": "b027e05250215c5c16e127edd8baa24ecc75c1dc7a445d9b69150aa95940f627"
+    },
+    "ca-bc.svg": {
+      "upstream": "f8418810993d5ddc36c5b80192070df982c23eecb35dc201d84532bd853ff71b",
+      "svg": "f8418810993d5ddc36c5b80192070df982c23eecb35dc201d84532bd853ff71b",
+      "png": "b42250c14323e3dcee613dcb627dc2cca3aafab49c1bdd0b1e07445762c1c09e"
+    },
+    "ca-qc.svg": {
+      "upstream": "61d47c0cb8ab7faf397ee86eb71b630b5de7ad66a3e6bd203581bd18bce65bf5",
+      "svg": "61d47c0cb8ab7faf397ee86eb71b630b5de7ad66a3e6bd203581bd18bce65bf5",
+      "png": "de035d072827e653b055f1302913f2517f8a033934924e84ec6c7e4efddc628f"
+    },
+    "ca.svg": {
+      "upstream": "be435f09cf3e411f2436202801a90d127800cc5f7b970fdd95aa4f177f8075a9",
+      "svg": "be435f09cf3e411f2436202801a90d127800cc5f7b970fdd95aa4f177f8075a9",
+      "png": "1f127dbe79c0b5e8fe2e7e5aa1a162bc6435d625bcd7daf61f191ad08468995d"
+    },
+    "cc.svg": {
+      "upstream": "74f382a6062cdb0cffe0d5041b0694175d498b35222fca3f1734d8f4a14cfd27",
+      "svg": "74f382a6062cdb0cffe0d5041b0694175d498b35222fca3f1734d8f4a14cfd27",
+      "png": "59de60460a8ca1f8287d996e2f401496824544d6b7bfa8af4099adb59cd23531"
+    },
+    "cd.svg": {
+      "upstream": "34588e3aeba28aef866421df625349791eaef361e5b39d9274b56b0a58163517",
+      "svg": "34588e3aeba28aef866421df625349791eaef361e5b39d9274b56b0a58163517",
+      "png": "1c84a8ce24da589ce96910b5e63416ad9dafab94fa9db4c428acb53909db5746"
+    },
+    "cf.svg": {
+      "upstream": "64800988f43683be4b4fbcbe1ab8f2723ecb2fd24aa25c5033798270e10ebd64",
+      "svg": "64800988f43683be4b4fbcbe1ab8f2723ecb2fd24aa25c5033798270e10ebd64",
+      "png": "e1d1545e86ab5a5adb4e266e6cf189d68368483c94f9cf3aa0b52149150b901e"
+    },
+    "cg.svg": {
+      "upstream": "eb08cc9989b6ed5e4aff5d2014f38fc56b99354f30f2d6738cccc4c05784c1dc",
+      "svg": "eb08cc9989b6ed5e4aff5d2014f38fc56b99354f30f2d6738cccc4c05784c1dc",
+      "png": "5ac30fdb7c55d72e080481cc0de6b88a1005af18b2250ef9540d6e039e85b0f4"
+    },
+    "ch-gr.svg": {
+      "upstream": "03b0ddd6df0e54c7afebc7608e1749de0c08f81dfc5402ce80320a84cca7c2c5",
+      "svg": "03b0ddd6df0e54c7afebc7608e1749de0c08f81dfc5402ce80320a84cca7c2c5",
+      "png": "15ab817f3cba12e55ce210d91647b1890e6b42386293a11504365e6eb6aacc11"
+    },
+    "ch.svg": {
+      "upstream": "ffc0339408d6d2f0132b059e59fc84a32af3f609b7d6651a6a13d17f9116a66b",
+      "svg": "ffc0339408d6d2f0132b059e59fc84a32af3f609b7d6651a6a13d17f9116a66b",
+      "png": "16b9a9e4594c1cfad4cb0327bac2da1f6e272a350cba3e77b2ea21fa5fa365b3"
+    },
+    "ci.svg": {
+      "upstream": "0de03bf6711094c6ce98cc89c069d452bf3848859bd36f6e3271074f6ac11b7c",
+      "svg": "0de03bf6711094c6ce98cc89c069d452bf3848859bd36f6e3271074f6ac11b7c",
+      "png": "1f7c7d192406167a495ed7d102bebdc2062323ff13d5830bf857796764a79e47"
+    },
+    "ck.svg": {
+      "upstream": "0d3c4d88b2e60ccaaaf728ec7eb2567e1851eb1a3e6b8dc651a2cd0e355f88bb",
+      "svg": "0d3c4d88b2e60ccaaaf728ec7eb2567e1851eb1a3e6b8dc651a2cd0e355f88bb",
+      "png": "807ec3d292bdf8a887b80c705a68cc70db11ff82002ea3df8db10a554f8d95c4"
+    },
+    "cl.svg": {
+      "upstream": "adc5239ae20b01235b9a6e62947c1b21f77d33adc21dae70b8cbb23f507b7fae",
+      "svg": "adc5239ae20b01235b9a6e62947c1b21f77d33adc21dae70b8cbb23f507b7fae",
+      "png": "d30176c3a83871bddf5a7dcf7325d8bed23ec8aaf86c25b2af9bbd6396fabbfb"
+    },
+    "cm.svg": {
+      "upstream": "99f3e751599a0429277112445ee00f31a3dbf3b0b07635a30ec2c0d884fe2a40",
+      "svg": "99f3e751599a0429277112445ee00f31a3dbf3b0b07635a30ec2c0d884fe2a40",
+      "png": "e1df494f6c2b14b4f1418a420025d69074cd7d4093e9bdf6c6855d3aaa89f88b"
+    },
+    "cn-hk.svg": {
+      "upstream": "ca9bd65460f3733c2fe2bc2e73792b6930612d897317f0e568edc11af3b6b9e6",
+      "svg": "050572c4702c51dd080efe7c0d3860163d6784e16216cb4df9cfb9b1d212d87d",
+      "png": "48eecc6a22a06937e0a3e4afc769c208a54ed12205d134140594bd1ff96a6f69"
+    },
+    "cn-xj.svg": {
+      "upstream": "7415cc5ea4f91d5c99d951e907a22a2844d39f8ebce6e0ce2efc83fbdf661613",
+      "svg": "7415cc5ea4f91d5c99d951e907a22a2844d39f8ebce6e0ce2efc83fbdf661613",
+      "png": "d5a19c5fb19e736364b0f5661da62907492c8bf6977ce401b2ae082ad12be32e"
+    },
+    "cn-xz.svg": {
+      "upstream": "176940ca6224c3323a68e801f454306d7af7400a35358a97290a9f707bd52b96",
+      "svg": "176940ca6224c3323a68e801f454306d7af7400a35358a97290a9f707bd52b96",
+      "png": "e0e26b284c6e8cb3007e152be46cfbaac4ac5eee653e0449b87a2e1357e5b573"
+    },
+    "cn.svg": {
+      "upstream": "73d72f59389845361b0d59623fc60b0e47ebd6c9623df706e8d8b079baa3af64",
+      "svg": "73d72f59389845361b0d59623fc60b0e47ebd6c9623df706e8d8b079baa3af64",
+      "png": "c321acaf4c8d4f432fbed6b19b8c3ddf09b685b34206d0582102801dd1dea528"
+    },
+    "co.svg": {
+      "upstream": "d390a4acd9ed3a2568311c5e45eb58c5a48bbd7bca7849106cf316d1c7d9fee3",
+      "svg": "d390a4acd9ed3a2568311c5e45eb58c5a48bbd7bca7849106cf316d1c7d9fee3",
+      "png": "6958e520422b0be0b5bdcde9fdf5f70c8fa7676a6a3b7394577c9eee2f7e61b5"
+    },
+    "cp.svg": {
+      "upstream": "6fe074d001578b580f5f5997e06d8f246b6543081d9e9dfddc78e1f752b36aae",
+      "svg": "e3fd06967039e11a53a1f8e5a12ae24964f66cc41115086e0df80e7ff7aa7066",
+      "png": "066c16e524be8b37469a6e7371d67720e6a6376ecf9d4f4e8258c23c68a9b2fc"
+    },
+    "cq.svg": {
+      "upstream": "7f96d76aaed44f26b959a9a5f0a0723548db59983620762109b431ba8f8a7049",
+      "svg": "7f96d76aaed44f26b959a9a5f0a0723548db59983620762109b431ba8f8a7049",
+      "png": "df366adb6a910a57ea64291f738c9e37e32ebfed49c736772717819f464523a0"
+    },
+    "cr.svg": {
+      "upstream": "eb87dc49a738d5d194843be5aec90acde0799531f8572a96d5d5e7ff4e8806a9",
+      "svg": "eb87dc49a738d5d194843be5aec90acde0799531f8572a96d5d5e7ff4e8806a9",
+      "png": "9fffc47e1ff9372dd72dfc9fa35281b987225d20e8449f59958559647fa2fe67"
+    },
+    "cu.svg": {
+      "upstream": "5e5cb25fb47f6ef38d0d246a79841ca4d61b06e6cf855e46eb3990af35dc62e8",
+      "svg": "5e5cb25fb47f6ef38d0d246a79841ca4d61b06e6cf855e46eb3990af35dc62e8",
+      "png": "44f4839e8f7502cf904113809269475432e7279c87cea669d822f7f965b58e7b"
+    },
+    "cv.svg": {
+      "upstream": "b79ed88538b84804309f36e67f318b8a94390f8d8a62ccd2babf6433c6f235f5",
+      "svg": "b79ed88538b84804309f36e67f318b8a94390f8d8a62ccd2babf6433c6f235f5",
+      "png": "755f48443d35160c5797558f35c750a93a13a41898648640dd9e6602f73eba6e"
+    },
+    "cw.svg": {
+      "upstream": "293804f81b96587515a3eef9014e4515f9543430d82e54e7418fa1e59aca1b50",
+      "svg": "293804f81b96587515a3eef9014e4515f9543430d82e54e7418fa1e59aca1b50",
+      "png": "537cc99a050e6dc7b940c380ac7d6d0ae147525e851a93a63afe78fee1f4f3ab"
+    },
+    "cx.svg": {
+      "upstream": "13f35b3634a2e5285d1469540f7b2a2932dd6340149daade5f31f1b0059f4893",
+      "svg": "13f35b3634a2e5285d1469540f7b2a2932dd6340149daade5f31f1b0059f4893",
+      "png": "d1af8375de135b74a066a625e2e5620869d9a6b5a9f784056059444149c27b49"
+    },
+    "cy.svg": {
+      "upstream": "50435f4b1c6d24261af4927afbe3e6010946e0f84a6f165f6281f50798c1381f",
+      "svg": "50435f4b1c6d24261af4927afbe3e6010946e0f84a6f165f6281f50798c1381f",
+      "png": "d58a9f457c054b2fc0487fc2127586a36741ff841fc046a013939e92d9367910"
+    },
+    "cz.svg": {
+      "upstream": "8f6b3a1cf096220f68c203c9affc381d17bee266abc643cd65b8ad3ca30f0be5",
+      "svg": "8f6b3a1cf096220f68c203c9affc381d17bee266abc643cd65b8ad3ca30f0be5",
+      "png": "e11ded862fe95bcdc5202e226427da604b2065c425e2033a71e95d93a57e9f3d"
+    },
+    "de.svg": {
+      "upstream": "3f6dc3fa445f3225e6ed2a1b4bcdb6b74684b5804e6bb2cb6b50aa0325b8d81a",
+      "svg": "3f6dc3fa445f3225e6ed2a1b4bcdb6b74684b5804e6bb2cb6b50aa0325b8d81a",
+      "png": "0eddf87f7cbe639c77538b0d8ca5360cacf7905cbf3a5cca31465ac7e78f0d19"
+    },
+    "dg.svg": {
+      "upstream": "3771a9123c5d1ede60174543d25a8dbabbbf8607a226bff91f6ce721f5d16a76",
+      "svg": "9ce44340534e042c2daaad4d4575708e8b04488e83c4442b354e121ddca27f42",
+      "png": "6e9af99d678192dafce85124567f35f8cb5df4119837a399b6325082bfe84e3c"
+    },
+    "dj.svg": {
+      "upstream": "019b6be8bdc49e80fe38ebf6f0c0bc8472ff67331fa737bd1fe2a933182fe3c0",
+      "svg": "019b6be8bdc49e80fe38ebf6f0c0bc8472ff67331fa737bd1fe2a933182fe3c0",
+      "png": "1b513c2b21a2434a91170b011abc3543ae104a52ac64f6ece8b62cd3b13e3350"
+    },
+    "dk.svg": {
+      "upstream": "a046fb2c8845158ff43c0e648cd948f7e03acea9baf17e72bf4c0b5ab86a1f10",
+      "svg": "a046fb2c8845158ff43c0e648cd948f7e03acea9baf17e72bf4c0b5ab86a1f10",
+      "png": "9ed22065b4bac15e52a4ec8464aa2e667b7a711770e611bfee6c26b8c075623c"
+    },
+    "dm.svg": {
+      "upstream": "4571011437061965f9e8c17e56dec4456798d1774bf8e35d27b8c66a7fc1a90c",
+      "svg": "4571011437061965f9e8c17e56dec4456798d1774bf8e35d27b8c66a7fc1a90c",
+      "png": "39fb62068950329f9469706ab25170e052d186e691847cc231efa238ad6d83cf"
+    },
+    "do.svg": {
+      "upstream": "3ec5c998839a54f325ee4d04d6be5b3a3d80f83289e764371f6793c15a7ed46d",
+      "svg": "3ec5c998839a54f325ee4d04d6be5b3a3d80f83289e764371f6793c15a7ed46d",
+      "png": "316d5f955c91a76844b8bf54fd84b22e7443c0d2812d71d3f1d80e79912f49d0"
+    },
+    "dz.svg": {
+      "upstream": "0c9a765a8403da59875ae7aa3a4b4be5abdefd5e757d77a4d58a10eac465189d",
+      "svg": "0c9a765a8403da59875ae7aa3a4b4be5abdefd5e757d77a4d58a10eac465189d",
+      "png": "c939c298989a68e893c5dd6459b61c1d8195b0eb741a80a420cb49697d266826"
+    },
+    "ea.svg": {
+      "upstream": "36416e30fd35ec164ca4bb58943930dd7085425876928021b9f217b85b569453",
+      "svg": "99390a308b2111c08f25bde563a25d2565239916ea0dc195a3646aab0d87e9fa",
+      "png": "cd367d922eac387916e02bbd9d011fa47c67f2ffeb1127d110a7da81284e78d2"
+    },
+    "east_african_federation.svg": {
+      "upstream": "9c6afb7e9514937e1d5dca563d075cb6e9461aeacd41c99b244f74f094ec2485",
+      "svg": "9c6afb7e9514937e1d5dca563d075cb6e9461aeacd41c99b244f74f094ec2485",
+      "png": "f5700e490a4f44dbd74089fd37878ca6b9f6665d200011a61869b0047130591f"
+    },
+    "easter_island.svg": {
+      "upstream": "22e30b55d1720fdfeb432ca76124b8c07978d6707196ecc57e4981fbc42bdb27",
+      "svg": "22e30b55d1720fdfeb432ca76124b8c07978d6707196ecc57e4981fbc42bdb27",
+      "png": "bc5b38edb7bb36eb86bb9564dc5307a51f547c9a7592e958e4c3f50f370f081d"
+    },
+    "ec-w.svg": {
+      "upstream": "3a66d222ad27ad1ca44ed67f7e371dc871c59dcf710a2a8034acdef193fba63e",
+      "svg": "3a66d222ad27ad1ca44ed67f7e371dc871c59dcf710a2a8034acdef193fba63e",
+      "png": "3e38867c5f270eac7fd1dde6ea643c682a2d443bcc59d1e66e5d8d408b7f43f3"
+    },
+    "ec.svg": {
+      "upstream": "03318289c8448ebc00ac6f7fe15a3e742e85a38c63e66d91631df20ade801943",
+      "svg": "03318289c8448ebc00ac6f7fe15a3e742e85a38c63e66d91631df20ade801943",
+      "png": "008f4e2c16b457acda380497c07e13cda0a1e98fae6acaeb55c9498569dbe1b6"
+    },
+    "ee.svg": {
+      "upstream": "08acf561fbdd3415e3ee783b20a2b717a623faae5c3e78c16edf56c47387f47d",
+      "svg": "08acf561fbdd3415e3ee783b20a2b717a623faae5c3e78c16edf56c47387f47d",
+      "png": "e8cd275f387e2b768c2ed3c481cfffad0b9f7403dcad03d6756fdc3e78b309f1"
+    },
+    "eg.svg": {
+      "upstream": "beadec3f831d66ed0d733a4ad8061c287567b30ae0c048f82c3d1e909c00882b",
+      "svg": "beadec3f831d66ed0d733a4ad8061c287567b30ae0c048f82c3d1e909c00882b",
+      "png": "429789ad6d8cc2a2ce049aaef2c0156942b59b877cfe766648451abebb568e4a"
+    },
+    "eh.svg": {
+      "upstream": "582cd00de55d27e69cdc5f8a362bce1ba7a9f26dbdda4384cd4d9260f04f5381",
+      "svg": "582cd00de55d27e69cdc5f8a362bce1ba7a9f26dbdda4384cd4d9260f04f5381",
+      "png": "b35855fee9e039108b65d3a42c70f165229825f3fedf5dac0b3bc5908aa9daa1"
+    },
+    "er.svg": {
+      "upstream": "3bad1d458a1a9b21cf1d2339715724c7357fd67ca773011c5ddb6b5d098c07af",
+      "svg": "3bad1d458a1a9b21cf1d2339715724c7357fd67ca773011c5ddb6b5d098c07af",
+      "png": "2daf965501f9ed2dc37fd29251d9d4e4b7d7465d13e07cbbc3ba7fd70991a5dd"
+    },
+    "es-ar.svg": {
+      "upstream": "c5baf21181115585b7b522ac579b4f6c24c30766abbbc86ae5bb496c61195cd7",
+      "svg": "c5baf21181115585b7b522ac579b4f6c24c30766abbbc86ae5bb496c61195cd7",
+      "png": "8ca28670bea40e09cbec185315fab9dfda1b68f3fd19b56207011cf92cf56c2e"
+    },
+    "es-as.svg": {
+      "upstream": "ac2bd5509a331223f262d6493cbcebaa25f5505d8919371286a50b1fea1b0edf",
+      "svg": "ac2bd5509a331223f262d6493cbcebaa25f5505d8919371286a50b1fea1b0edf",
+      "png": "758d797c55294c168bd07829a351f64cba165437a468ec8abe99797683676111"
+    },
+    "es-ce.svg": {
+      "upstream": "99390a308b2111c08f25bde563a25d2565239916ea0dc195a3646aab0d87e9fa",
+      "svg": "99390a308b2111c08f25bde563a25d2565239916ea0dc195a3646aab0d87e9fa",
+      "png": "cd367d922eac387916e02bbd9d011fa47c67f2ffeb1127d110a7da81284e78d2"
+    },
+    "es-cn.svg": {
+      "upstream": "17c9026eae7b3f75956000b1198e41cb311ad9375d6f3d6a14146c4d1156cec6",
+      "svg": "17c9026eae7b3f75956000b1198e41cb311ad9375d6f3d6a14146c4d1156cec6",
+      "png": "72cbf8395576e4e94e4c974e9892bb4e19deb406426b63751b3eadcdd54063ff"
+    },
+    "es-ct.svg": {
+      "upstream": "fa1a53b7353ffef90565cece8a5549be92b379aa9babfc291a915e091494d3d2",
+      "svg": "fa1a53b7353ffef90565cece8a5549be92b379aa9babfc291a915e091494d3d2",
+      "png": "7a192dbc7bde0a8e25f1d24d49d7b8d46b21df1e8cb7a518ee9b1b5bfffe9772"
+    },
+    "es-ga.svg": {
+      "upstream": "4dd9aa72a7770fcde06ec9c38fc5f714c7385b40b08847917dc4ba54fc7605e6",
+      "svg": "4dd9aa72a7770fcde06ec9c38fc5f714c7385b40b08847917dc4ba54fc7605e6",
+      "png": "5c40f2ad0098b20488a5808131058ec16fe198e69199225ad20f73f94548d66a"
+    },
+    "es-ib.svg": {
+      "upstream": "78ed5ef22aa060e90b4b9cef3954718fad99e859796b161aa912afd2f776b43e",
+      "svg": "78ed5ef22aa060e90b4b9cef3954718fad99e859796b161aa912afd2f776b43e",
+      "png": "a4b4df086762507f7cd05bb1908a17fd175b35e7eec44cfd34b3a139dffa22b5"
+    },
+    "es-ml.svg": {
+      "upstream": "4664a22cbc49afe800e754b391a79e65683e91ed4cae6b814c30ad7c96d6fddb",
+      "svg": "4664a22cbc49afe800e754b391a79e65683e91ed4cae6b814c30ad7c96d6fddb",
+      "png": "2d0e7a388b7bc507c7b84311b7cb16636b550f6ec78638d216accfe8de984e73"
+    },
+    "es-pv.svg": {
+      "upstream": "90cbd8b6832cdb27e286f4d2e951a9acc624cb56c4a281c02cc87b7501d55c10",
+      "svg": "90cbd8b6832cdb27e286f4d2e951a9acc624cb56c4a281c02cc87b7501d55c10",
+      "png": "64c952e2def2b6aa20edefd84656db4684a5d4a2f770084418d7f78b7191ee1c"
+    },
+    "es-variant.svg": {
+      "upstream": "0b92378703f20195dce1ef6fdbf161d9f943da50d71f032b53db467d6050c72a",
+      "svg": "0b92378703f20195dce1ef6fdbf161d9f943da50d71f032b53db467d6050c72a",
+      "png": "e737cb11a3f3acc258e7b33a164a90733d4e4419a3e254aa6c25f25ef36169b6"
+    },
+    "es-vc.svg": {
+      "upstream": "c26b7286fce1e0ffa378b758445fe0d7022893766597eecdf21f972ced6f763a",
+      "svg": "c26b7286fce1e0ffa378b758445fe0d7022893766597eecdf21f972ced6f763a",
+      "png": "946d7e78e8f5003a79121fa85bc944ba97fc17311734c417435b400475104102"
+    },
+    "es.svg": {
+      "upstream": "a1bb2d6b70b35386101376e01a18a56172cfdaa8bcf58691c1dd633e27161593",
+      "svg": "a1bb2d6b70b35386101376e01a18a56172cfdaa8bcf58691c1dd633e27161593",
+      "png": "93f0f7873d9c8eae38e52ed523c60b715c3e91220ed7a35a630be5306bb2882b"
+    },
+    "et-af.svg": {
+      "upstream": "497b004faab6294a2df4bb3f35773423477e26fe9c03b2d50c1a87526c16f05f",
+      "svg": "497b004faab6294a2df4bb3f35773423477e26fe9c03b2d50c1a87526c16f05f",
+      "png": "1dddf7eeda3506fe72421f65030e8d35ff6b3d1a03c329ff679ad172fce854ad"
+    },
+    "et-am.svg": {
+      "upstream": "3e4c19c9a2a6638ea1be7d387b37daabfd87b6dee42ed04c15f88cd9e2465c0f",
+      "svg": "3e4c19c9a2a6638ea1be7d387b37daabfd87b6dee42ed04c15f88cd9e2465c0f",
+      "png": "70a7fc5a944cd710510177665054e7fdb97d505e9dda23d5215cb732839598fc"
+    },
+    "et-be.svg": {
+      "upstream": "390475069cf5ce572ca443d57c1b835d17b1068e87862afbf1dada29e92b4502",
+      "svg": "390475069cf5ce572ca443d57c1b835d17b1068e87862afbf1dada29e92b4502",
+      "png": "1ef0e240c404132a343fead71074ca4dfd3e738ea62dda88d8b9bcfba3238ead"
+    },
+    "et-ga.svg": {
+      "upstream": "cabc5835a0b3fc69df89ca4d7ee6326c96fdf8821e66adb2e0b7ab88b2ebbdec",
+      "svg": "cabc5835a0b3fc69df89ca4d7ee6326c96fdf8821e66adb2e0b7ab88b2ebbdec",
+      "png": "0249df842d39b89c90db44ef0133125251209dc6b3e0c1a5f831495c2f98cb41"
+    },
+    "et-ha.svg": {
+      "upstream": "fd674ae4eee8928c7d31101baffaa60689a85208e45cbefc759696e2b6fe8ec5",
+      "svg": "fd674ae4eee8928c7d31101baffaa60689a85208e45cbefc759696e2b6fe8ec5",
+      "png": "52f19d948f881ec779a599acda9c9dbdc57501c44fcdfe6761bfdf018c4a2aae"
+    },
+    "et-or.svg": {
+      "upstream": "698bdb70c79bc79463416672333bebfc79b10c890535b92490bf45389a670b06",
+      "svg": "698bdb70c79bc79463416672333bebfc79b10c890535b92490bf45389a670b06",
+      "png": "0d65d4581dc51e7248fc17f8271b335711bb936c324e91c10c842cbd55de1d7d"
+    },
+    "et-si.svg": {
+      "upstream": "63c593fad4dab3d47e872b8ca3129584f4cd3aa61d6659b037c377ee93db5547",
+      "svg": "63c593fad4dab3d47e872b8ca3129584f4cd3aa61d6659b037c377ee93db5547",
+      "png": "1c50f4c71424f1a49c1f19b76da5dc034281d8801be91f8cbfc221edb471929a"
+    },
+    "et-sn.svg": {
+      "upstream": "7dd2178f763f3149ac7a060115c8bb9340a63ce8db6c716d8969665759674157",
+      "svg": "7dd2178f763f3149ac7a060115c8bb9340a63ce8db6c716d8969665759674157",
+      "png": "f388e2d8c7e1b17b071321bfb8283b5953542f6047db7ba768e39adffd56c9ac"
+    },
+    "et-so.svg": {
+      "upstream": "d3e54d2eb60e59e4c4c85ee20fc10841c967fc187bb72a8a15050061f0f8302a",
+      "svg": "d3e54d2eb60e59e4c4c85ee20fc10841c967fc187bb72a8a15050061f0f8302a",
+      "png": "61e04e35a6c6157a17322bc1d5dcfc31eb1d8cb276759bad8302b3d1a7cd41b4"
+    },
+    "et-sw.svg": {
+      "upstream": "4a50b626c84f47e781cca3fe5a5dfb0c1a93a45c8630c783659f137bb975a3bf",
+      "svg": "4a50b626c84f47e781cca3fe5a5dfb0c1a93a45c8630c783659f137bb975a3bf",
+      "png": "5f2c472c0e4e1dfb7f133bfbf41ad735214442ffc1ad60d2f1758caa1ca70da2"
+    },
+    "et-ti.svg": {
+      "upstream": "939e058f9b7d3e288a961f94eca96c52f8437a0ea2903373bc797add55b2aa16",
+      "svg": "939e058f9b7d3e288a961f94eca96c52f8437a0ea2903373bc797add55b2aa16",
+      "png": "2562e07aa5b5a54bf33814d6c0a56c9023c57d1dd5eeab6a8f2eca7024453634"
+    },
+    "et.svg": {
+      "upstream": "01eaa7f5aa40e626f28517a8730b13f66408a1ebe2935aeaaaabe09318fdf290",
+      "svg": "01eaa7f5aa40e626f28517a8730b13f66408a1ebe2935aeaaaabe09318fdf290",
+      "png": "af8cf25d5d235aca700ef1c849503a1f5ae07c91a838db001b2a4ec26d332f02"
+    },
+    "eu.svg": {
+      "upstream": "ee10fda197d060605929c94102cb778778c25c69c36139f5e335203c52a784eb",
+      "svg": "ab8ecf50455aa0d03b8680dcdc88697c5ab363fb0382d6f52b8dfa73a5bca96b",
+      "png": "c628bdf9cc43fb1a361d87124555109cfac789dffefb743ab21ea3d0d5fb8844"
+    },
+    "european_union.svg": {
+      "upstream": "ab8ecf50455aa0d03b8680dcdc88697c5ab363fb0382d6f52b8dfa73a5bca96b",
+      "svg": "ab8ecf50455aa0d03b8680dcdc88697c5ab363fb0382d6f52b8dfa73a5bca96b",
+      "png": "c628bdf9cc43fb1a361d87124555109cfac789dffefb743ab21ea3d0d5fb8844"
+    },
+    "ewe.svg": {
+      "upstream": "2612f37bcabcc2b872f60332e3b531c28ae2eb7e427be3b0a5616226866193ce",
+      "svg": "2612f37bcabcc2b872f60332e3b531c28ae2eb7e427be3b0a5616226866193ce",
+      "png": "e48c860f70b3e54c22150cf335d7ab0d85a44d2c57d09c33e7dd06e46a888458"
+    },
+    "fi.svg": {
+      "upstream": "eab30db0f20c7b9d92afa80701904fc18c186a7155895332de7672a236544d97",
+      "svg": "eab30db0f20c7b9d92afa80701904fc18c186a7155895332de7672a236544d97",
+      "png": "15f4196820f1957e16f6a0411ed3974cea42d9eb0e481fa7fa7020b17469a45c"
+    },
+    "fj.svg": {
+      "upstream": "3a11e111168c5689392a6933fcebf37ca3003fd0f1cf530910a77f2c858db659",
+      "svg": "3a11e111168c5689392a6933fcebf37ca3003fd0f1cf530910a77f2c858db659",
+      "png": "d5561f74dce8edc258da1051eb1976059ee48c0217df0316e99ebce8764603c9"
+    },
+    "fk.svg": {
+      "upstream": "8e78c897cdf89cd417752ddb789091d2f58087197749fc5e47bc8f9d8ba35ac4",
+      "svg": "8e78c897cdf89cd417752ddb789091d2f58087197749fc5e47bc8f9d8ba35ac4",
+      "png": "bb8b8cc132aa28a28d19ce45a54fb878a35c556043be599db0635c8b0aad4bf4"
+    },
+    "fm.svg": {
+      "upstream": "7a9e0ec7f1ff59d3b742182b8976173a19a19a1427b63cdf43ba295322e25cb7",
+      "svg": "7a9e0ec7f1ff59d3b742182b8976173a19a19a1427b63cdf43ba295322e25cb7",
+      "png": "13b067d41324d3cdaa273943dc56a4289706774fe6cab2af8fa084b0754ae0f9"
+    },
+    "fo.svg": {
+      "upstream": "9ba8a7bbc13646bb15e0cb2fb26d0d338d87cbb06e3d93862c7bcc64dea763ae",
+      "svg": "9ba8a7bbc13646bb15e0cb2fb26d0d338d87cbb06e3d93862c7bcc64dea763ae",
+      "png": "ba2cd03240005f48f905df0f099344803f63b56d138989d328a1f26eb1d9a496"
+    },
+    "fr-20r.svg": {
+      "upstream": "9030a144133f49ecb894da6485780d985c6e353df95a92d991a8741ce804dc31",
+      "svg": "9030a144133f49ecb894da6485780d985c6e353df95a92d991a8741ce804dc31",
+      "png": "255957d573dade0e754c8932228527e102d3866225c013b92b5752aecada8091"
+    },
+    "fr-bre.svg": {
+      "upstream": "91aa5712678961cb8cf9fbdcab1a91ec4a83897741eed44bce4176b9800b05ab",
+      "svg": "91aa5712678961cb8cf9fbdcab1a91ec4a83897741eed44bce4176b9800b05ab",
+      "png": "c4c3c8199bd804839e00f2180dc33171440e2227632772dce25946188274bbcd"
+    },
+    "fr-cp.svg": {
+      "upstream": "e3fd06967039e11a53a1f8e5a12ae24964f66cc41115086e0df80e7ff7aa7066",
+      "svg": "e3fd06967039e11a53a1f8e5a12ae24964f66cc41115086e0df80e7ff7aa7066",
+      "png": "066c16e524be8b37469a6e7371d67720e6a6376ecf9d4f4e8258c23c68a9b2fc"
+    },
+    "fr.svg": {
+      "upstream": "1d0c12a2157fc4a25fb7eb4e989b7555289c118fcb20c5eacebbfe0dafcbe30c",
+      "svg": "1d0c12a2157fc4a25fb7eb4e989b7555289c118fcb20c5eacebbfe0dafcbe30c",
+      "png": "c8e32dc3a07f1c735037306bba63945bccc0780cb30e4fcab89f4c37c4c9df19"
+    },
+    "fx.svg": {
+      "upstream": "1cb96c9606d40b7aee18c250ff57aa71a71f7b84095c5708787d37abae061047",
+      "svg": "1d0c12a2157fc4a25fb7eb4e989b7555289c118fcb20c5eacebbfe0dafcbe30c",
+      "png": "c8e32dc3a07f1c735037306bba63945bccc0780cb30e4fcab89f4c37c4c9df19"
+    },
+    "ga.svg": {
+      "upstream": "d534ace24c3c5b5e6963e2c78faa27dfdff31474a134e11be66318369205b573",
+      "svg": "d534ace24c3c5b5e6963e2c78faa27dfdff31474a134e11be66318369205b573",
+      "png": "3395cff644105c69bcb993c1ee1cfad595abb9488b9ac476ffa2339e275aea6b"
+    },
+    "gb-con.svg": {
+      "upstream": "a250f80689d86750dbfaea758efccba34579d25d0a0e70587920932d352365ee",
+      "svg": "a250f80689d86750dbfaea758efccba34579d25d0a0e70587920932d352365ee",
+      "png": "fa2933b9b4036b5c6d91ee09b97a1b1982c3ab06ebdf919a171f116564e82343"
+    },
+    "gb-eng.svg": {
+      "upstream": "e58dee64bc50af8e7b5d1eb92d1396b9d2f62b48f93afe98ec3b586864f4aadf",
+      "svg": "e58dee64bc50af8e7b5d1eb92d1396b9d2f62b48f93afe98ec3b586864f4aadf",
+      "png": "9017906ef4e68dd471fee08ca3b9736f19353ce977408dfe2f0315519204cf5f"
+    },
+    "gb-nir.svg": {
+      "upstream": "ddb224bdae6f4b32196f99e431fa5c6653be4e2f2b2ba05d2578e76ca0433e34",
+      "svg": "ddb224bdae6f4b32196f99e431fa5c6653be4e2f2b2ba05d2578e76ca0433e34",
+      "png": "acd39ad33e8cbe389c123a85c346151978154afc45028efd31802f3089f9d756"
+    },
+    "gb-ork.svg": {
+      "upstream": "9676ea7814eca62678e727b35513f68ee9780c891c4d13d69dff8b3d63129d99",
+      "svg": "9676ea7814eca62678e727b35513f68ee9780c891c4d13d69dff8b3d63129d99",
+      "png": "48224dff96caf3705a0923f507be398d486fd062f69ecfd9aefd1f3092c70d61"
+    },
+    "gb-sct.svg": {
+      "upstream": "24d2b953528480f9c242eec2ade317d28d93ee19e9aaee770ce74701c17828c6",
+      "svg": "24d2b953528480f9c242eec2ade317d28d93ee19e9aaee770ce74701c17828c6",
+      "png": "3ecb24faa2cf8fc7d445d21fb5259ad85caf09fa6c5c27b28454819ff2cbde95"
+    },
+    "gb-wls.svg": {
+      "upstream": "644dff517b49eb65e4b957bb6e6ed5fe699324d366c1a996e5c4dde011f2ad3d",
+      "svg": "644dff517b49eb65e4b957bb6e6ed5fe699324d366c1a996e5c4dde011f2ad3d",
+      "png": "5fb721019fce19d7cc90d90a50f532133e85094c493ab213031d4497dd0b6ddd"
+    },
+    "gb.svg": {
+      "upstream": "88169c656c516ac6374fe2a7988e103f6eb99db165ce6478aa68ce1b74e67ba9",
+      "svg": "88169c656c516ac6374fe2a7988e103f6eb99db165ce6478aa68ce1b74e67ba9",
+      "png": "6e4945bfd110572316cf68f3823ab1bd2481754b1e39c994d95b4334307145f0"
+    },
+    "gd.svg": {
+      "upstream": "0b6fb7b857e445d3159dfeff55a52f31cda6da2625a6f40934d891f1002d1328",
+      "svg": "0b6fb7b857e445d3159dfeff55a52f31cda6da2625a6f40934d891f1002d1328",
+      "png": "3baba85c943226258853c33c330f3e14fbd8168df8820189fd42ecdbed79e5b7"
+    },
+    "ge-ab.svg": {
+      "upstream": "250c9737ea1d1d80e8aadc6f9f761358e030d2e8c6ad782319e4f6dcfcacbaf6",
+      "svg": "250c9737ea1d1d80e8aadc6f9f761358e030d2e8c6ad782319e4f6dcfcacbaf6",
+      "png": "2e307cc2ddb9e3f30ab97d23db8988d08f44c280a97c79bdd00ff65f85871f6e"
+    },
+    "ge.svg": {
+      "upstream": "f4bd2b7b7c00013e7ad3542767f733bee19c814fad4860f283791c9bda8c9578",
+      "svg": "f4bd2b7b7c00013e7ad3542767f733bee19c814fad4860f283791c9bda8c9578",
+      "png": "86bcffbd87ff7939651e193ab15ff4add4a9377ae1082e6b5d3687b26dde0117"
+    },
+    "gf.svg": {
+      "upstream": "11077b4571aed57440a42165fd0b332d7ae4cb5bc0b021a8ebdc8507565c1b00",
+      "svg": "11077b4571aed57440a42165fd0b332d7ae4cb5bc0b021a8ebdc8507565c1b00",
+      "png": "98d6aee244c50392d01ebb66cc0d37b06143389be9725abc343f85b85a3932ca"
+    },
+    "gg.svg": {
+      "upstream": "c3a98f402d537c562eb51dd90cc2c05bbeb972fe6bda60c6060bab283e0501e4",
+      "svg": "c3a98f402d537c562eb51dd90cc2c05bbeb972fe6bda60c6060bab283e0501e4",
+      "png": "d6a8102a65ab11e7206a56710b5409addbf788798eaf4945fc870dfcc57f32d6"
+    },
+    "gh.svg": {
+      "upstream": "f378a941b051eb665aacfac7a3ce2483dfb86318c6420f129402060ca0446ec7",
+      "svg": "f378a941b051eb665aacfac7a3ce2483dfb86318c6420f129402060ca0446ec7",
+      "png": "a2e8fc7b25cf7826462d01d3d894470a61f53864edaf3d4258af4c5418f0a00a"
+    },
+    "gi.svg": {
+      "upstream": "3eca123e24ffdd1a95bde7b4ea5bfa026f3db6aab55ba490d5c7f962b3f36461",
+      "svg": "3eca123e24ffdd1a95bde7b4ea5bfa026f3db6aab55ba490d5c7f962b3f36461",
+      "png": "8081725991c80ea37d5d4b3862d4fb4449640a2e3416c5528055a971ceafec15"
+    },
+    "gl.svg": {
+      "upstream": "23d0516beb8247327e6c802b177bd778e76d8969135ed1a1b0a4a9a51dc0306c",
+      "svg": "23d0516beb8247327e6c802b177bd778e76d8969135ed1a1b0a4a9a51dc0306c",
+      "png": "b515de2ba353189c08adcfb44088419c2fd55ad280a5b0cdcd426d89fec7d23d"
+    },
+    "gm.svg": {
+      "upstream": "672096bab8fb6859612d2973fc46cbe6f17b942da8e58ef258348c6fb9ee7bd0",
+      "svg": "672096bab8fb6859612d2973fc46cbe6f17b942da8e58ef258348c6fb9ee7bd0",
+      "png": "f796102fdb635ba7d7dadcec9d72f2f0b6500fcc1626f646fbca0fe1dfb2c1f2"
+    },
+    "gn.svg": {
+      "upstream": "6e61dc52f06e16afd5da5b099ff2f341bcc47e518075c840ff1338ecb410ce77",
+      "svg": "6e61dc52f06e16afd5da5b099ff2f341bcc47e518075c840ff1338ecb410ce77",
+      "png": "774bc466eb8ad1cb758937ccbd2ec58334f792e5c41e3b6ca55f228d83076838"
+    },
+    "gp.svg": {
+      "upstream": "7ae231a215597f5df10abb275d075498a864d6a8ec6a709996c201ffa850252a",
+      "svg": "7ae231a215597f5df10abb275d075498a864d6a8ec6a709996c201ffa850252a",
+      "png": "f886eec9192bbdfbf1e1f8e475fde9a0f98c106c11ddf1276464dd07e4da8e96"
+    },
+    "gq.svg": {
+      "upstream": "c0e5641e7e5880a0b2ac2724e29b0c85df0e3a26aec84d06506c2aed9dce526a",
+      "svg": "c0e5641e7e5880a0b2ac2724e29b0c85df0e3a26aec84d06506c2aed9dce526a",
+      "png": "fc4ce5d4fa40409d658a532ca29bc2b2b51039ae62c2ee125faa31dfaca4db07"
+    },
+    "gr.svg": {
+      "upstream": "518be37b017287a3d6247b50968191fd08a764696c9a67e272e142b45b97db2d",
+      "svg": "518be37b017287a3d6247b50968191fd08a764696c9a67e272e142b45b97db2d",
+      "png": "6105290a7f1788d3124cc64c0c729c828ee0875726cbe454ec25cadc5cef756e"
+    },
+    "gs.svg": {
+      "upstream": "c0a067ff9ddd949947e484b7dc2463ecc5053413e34d4c11914e115babf7cc3d",
+      "svg": "c0a067ff9ddd949947e484b7dc2463ecc5053413e34d4c11914e115babf7cc3d",
+      "png": "c11890d3dcc7964c7dee8ba5e4b933afad9e8a740b71adc59ff50226f0138674"
+    },
+    "gt.svg": {
+      "upstream": "f2458456ca25cd40534139a42baa4094c3aafad47963e1986847de3d0a7f0deb",
+      "svg": "f2458456ca25cd40534139a42baa4094c3aafad47963e1986847de3d0a7f0deb",
+      "png": "caa32555023852f197cdc98e541ea8e17616a543683b94139038587aa5af3d21"
+    },
+    "gu.svg": {
+      "upstream": "34857ac45895664dd80ce38525b9a8753ec020e276db6fbaad64e86f97c95113",
+      "svg": "34857ac45895664dd80ce38525b9a8753ec020e276db6fbaad64e86f97c95113",
+      "png": "f43a2c86e68c3edb8eaf81b44211010914b5ef880609e9e71f9d8f83055e83fd"
+    },
+    "guarani.svg": {
+      "upstream": "03bd13074fbb2766e47057a1cc5af9ef30a316328c43036bf4233e32c13a644e",
+      "svg": "03bd13074fbb2766e47057a1cc5af9ef30a316328c43036bf4233e32c13a644e",
+      "png": "bbeacbf78d0d13628c62b16c845ae8cfaab6819f387dded3258a6754bf085a2d"
+    },
+    "gw.svg": {
+      "upstream": "d2a8d772e7eaef92aec05aa94c274991e08a31b95595dd21844c9710ebc8bb90",
+      "svg": "d2a8d772e7eaef92aec05aa94c274991e08a31b95595dd21844c9710ebc8bb90",
+      "png": "0694fb83c22ae004e279e17b159b91ef2191a453bad28e317dcb2ba5256fc925"
+    },
+    "gy.svg": {
+      "upstream": "916aee25a4bbad945b7ebfb5bb31b375d6e8b305ed3065c2086a0c70f0ac83bb",
+      "svg": "916aee25a4bbad945b7ebfb5bb31b375d6e8b305ed3065c2086a0c70f0ac83bb",
+      "png": "b2cc8daebaaae331876bee99c151f72251f328c48797d81fff532a49a4c25291"
+    },
+    "hausa.svg": {
+      "upstream": "9a4bbf580304283e3d4c1f02b97ed60bfbd8454365345cbd4c6a4ae9823242b5",
+      "svg": "9a4bbf580304283e3d4c1f02b97ed60bfbd8454365345cbd4c6a4ae9823242b5",
+      "png": "7d75193ccd3973c525cccdbc9dce447cb34ef2648da179de547efe95b720bf31"
+    },
+    "hk.svg": {
+      "upstream": "050572c4702c51dd080efe7c0d3860163d6784e16216cb4df9cfb9b1d212d87d",
+      "svg": "050572c4702c51dd080efe7c0d3860163d6784e16216cb4df9cfb9b1d212d87d",
+      "png": "48eecc6a22a06937e0a3e4afc769c208a54ed12205d134140594bd1ff96a6f69"
+    },
+    "hm.svg": {
+      "upstream": "6b77dba3db2bb5d0122cf3d75c336214ba99dba4426d8d89e6739d3d5567ef71",
+      "svg": "2dca728e7e70fffba5efeb1d7f5230f9fad0a4851c5b4daeb187f84f775e845d",
+      "png": "687b8ccf292f2cfd9c6a946095bb2af081072399f3ddac920b6335aed73aacd0"
+    },
+    "hmong.svg": {
+      "upstream": "972f0783a447cf5e762e4b49c1e702c4e352cb8260e76eef244fa2db4ab2c458",
+      "svg": "972f0783a447cf5e762e4b49c1e702c4e352cb8260e76eef244fa2db4ab2c458",
+      "png": "03d2260af684ea0eaaa084b14d6af7f93201527c713378230a194dfbefaa79b2"
+    },
+    "hn.svg": {
+      "upstream": "28e32e150ab0d520953967f65cb42fa790a8462e244f4891dfd3d4c1d431afbf",
+      "svg": "28e32e150ab0d520953967f65cb42fa790a8462e244f4891dfd3d4c1d431afbf",
+      "png": "661814f0c57a20dd467ff6241bf2e0b416a1c7eb5604786ff9cfdc96f69f1190"
+    },
+    "hr.svg": {
+      "upstream": "a7ab4df78bf6b6bd4573cc039b30656564d0bd5959077989c64cb463e01210a4",
+      "svg": "a7ab4df78bf6b6bd4573cc039b30656564d0bd5959077989c64cb463e01210a4",
+      "png": "cdda739571ed8a0601dc5fec15c9af8d09ccfc6c8fc220aa111371714dd9b6d9"
+    },
+    "ht.svg": {
+      "upstream": "959484bf48747b9f9cdc175eac6da64ab98574c0be3d322215bd381118012d7e",
+      "svg": "959484bf48747b9f9cdc175eac6da64ab98574c0be3d322215bd381118012d7e",
+      "png": "1107467ebfe8346324f08bc08bfa29b22f24886f0c77e0de07875a7b6dc8ba0d"
+    },
+    "hu.svg": {
+      "upstream": "7025d130427751ba411352e9af9ffbd248ff1468f3df2a6bc37b3215a4a646c5",
+      "svg": "7025d130427751ba411352e9af9ffbd248ff1468f3df2a6bc37b3215a4a646c5",
+      "png": "0c6bdef356a10be058c17e24777b30a866bd3b240e7526db6b35f6844674d7cd"
+    },
+    "ic.svg": {
+      "upstream": "22a4a3bd583a38f636b06e32a7fbd1a8d37bc698fb490116d66d3beb91cc42ed",
+      "svg": "17c9026eae7b3f75956000b1198e41cb311ad9375d6f3d6a14146c4d1156cec6",
+      "png": "72cbf8395576e4e94e4c974e9892bb4e19deb406426b63751b3eadcdd54063ff"
+    },
+    "id-jb.svg": {
+      "upstream": "bec5313c5f3b2f540810810bf09531b0838012384ab3c112f99a0db214cfbd84",
+      "svg": "bec5313c5f3b2f540810810bf09531b0838012384ab3c112f99a0db214cfbd84",
+      "png": "9ab5939db311a913d8fdfcf50454462cc8bdce64b2a79940ec8f1144e833cd30"
+    },
+    "id-jt.svg": {
+      "upstream": "838bda5e6f3781bbfe668c0da3e63aba356d80f526cf45707d38fc8a29fcaf07",
+      "svg": "838bda5e6f3781bbfe668c0da3e63aba356d80f526cf45707d38fc8a29fcaf07",
+      "png": "f8bcf0b73140dd0fde05a7c4f59fc4822e9fd4bb2543da4cabb6068dbf08d153"
+    },
+    "id.svg": {
+      "upstream": "c8d7eddb5b3f676f0c674219029c7b683405b012fd07a4a25f9a7786ba8e7214",
+      "svg": "c8d7eddb5b3f676f0c674219029c7b683405b012fd07a4a25f9a7786ba8e7214",
+      "png": "4531f4a7c34af133837740f6fa6e1949baa051bde92fd872c8265e6a6aaca288"
+    },
+    "ie.svg": {
+      "upstream": "2976b79e7e6dc856a54209078c1eeb8aec61a9d784b659b9e0953402c902d894",
+      "svg": "2976b79e7e6dc856a54209078c1eeb8aec61a9d784b659b9e0953402c902d894",
+      "png": "27127fa0de62ca1ae58dc76be07c1737b844d13b55a096d8591b84dacf4da8f6"
+    },
+    "il.svg": {
+      "upstream": "97c68cd0605b7e6bf20fcda99ade7d31002caf45a75e984cf0d00200e78d6200",
+      "svg": "97c68cd0605b7e6bf20fcda99ade7d31002caf45a75e984cf0d00200e78d6200",
+      "png": "dc53a3e5af7ecec497f52c19e5e510cc7b07a997832816c08a1b712f2681b83d"
+    },
+    "im.svg": {
+      "upstream": "620b3110ac996514151c21497a5253729edf39d5fc4b0ef1ccc275ba35f9c802",
+      "svg": "620b3110ac996514151c21497a5253729edf39d5fc4b0ef1ccc275ba35f9c802",
+      "png": "e53e99d73ca43d9fd0b3af76b64165bbc7a17ad59e58d7ae4947d4031ecc65ae"
+    },
+    "in-as.svg": {
+      "upstream": "bb610cc11e23727a9ac123771ebdc2ef4ea8ee8942ca7d8291a80b1b837cd80d",
+      "svg": "bb610cc11e23727a9ac123771ebdc2ef4ea8ee8942ca7d8291a80b1b837cd80d",
+      "png": "89bbeee368f85dbaa48c84fa50cc423555d365d68677baefb1d661751345aad2"
+    },
+    "in-gj.svg": {
+      "upstream": "d263a95a01d5fb68a563004e8e85f7c975eafe4abd5aa2f60ec746fc88af5e77",
+      "svg": "d263a95a01d5fb68a563004e8e85f7c975eafe4abd5aa2f60ec746fc88af5e77",
+      "png": "95add6a33548ea6b8fe5f6461c7b6cc8b6de0094b1492119d56644e514bba2c4"
+    },
+    "in-ka.svg": {
+      "upstream": "0735c5e113599943e8ddfcdb462ed650de1653a72d1bfa7649da2e612e42d10b",
+      "svg": "0735c5e113599943e8ddfcdb462ed650de1653a72d1bfa7649da2e612e42d10b",
+      "png": "fcddd457529eaa6cd29f6ee748fcdff847780eb1ce449ae22f6b909a94748a62"
+    },
+    "in-mn.svg": {
+      "upstream": "4b87923991e5e3ab16321bd94f8df6a21e9ce429a3bd48807fc11f72ca6d50cc",
+      "svg": "4b87923991e5e3ab16321bd94f8df6a21e9ce429a3bd48807fc11f72ca6d50cc",
+      "png": "9b02754db2556ca8b42094ca88096d231717db59c00f0e9fbbb17130fc411d13"
+    },
+    "in-mz.svg": {
+      "upstream": "d7036be784ae85bcd99a254c8a1c6f3432c77e30487bdc07e2ea9210afa4e2d9",
+      "svg": "d7036be784ae85bcd99a254c8a1c6f3432c77e30487bdc07e2ea9210afa4e2d9",
+      "png": "3f3e2cd1f50ea334d4b990593e6ade514fa0097639446ca6269ac7bed1a16098"
+    },
+    "in-or.svg": {
+      "upstream": "3c7ccf2eb9ea2cded9b7d3586969e20bc1270f747f9faee4f674b673474fb27e",
+      "svg": "3c7ccf2eb9ea2cded9b7d3586969e20bc1270f747f9faee4f674b673474fb27e",
+      "png": "f9dacb10a63a41b41e70756c91f35ceff0c8f5070cfa5614d66d7f71bb4d15e1"
+    },
+    "in-tg.svg": {
+      "upstream": "4d505e852f01878f09600670557cdfcb4fb25bfa6b1fe54fe95b04e543073a5d",
+      "svg": "4d505e852f01878f09600670557cdfcb4fb25bfa6b1fe54fe95b04e543073a5d",
+      "png": "8ac78eb8ddc1bc3d227dc2f7ed77c2a8b3167c71c47cc6e626dc1c1212a0de44"
+    },
+    "in-tn.svg": {
+      "upstream": "87f06d8cd7fb694edbf95cf92cd6d2e47336694478399f144cd0c466983a2f8a",
+      "svg": "87f06d8cd7fb694edbf95cf92cd6d2e47336694478399f144cd0c466983a2f8a",
+      "png": "0fa69c6900bd5924008488978e8a51cbc81f47ab0ff363967b84e8bde22f8a18"
+    },
+    "in.svg": {
+      "upstream": "2ca4c5390345dec3c0c86d73c1f40e798027600ffbb5a96653f7799a7f71896c",
+      "svg": "2ca4c5390345dec3c0c86d73c1f40e798027600ffbb5a96653f7799a7f71896c",
+      "png": "41f6c80411242980bd656cd52df5a02ce6603c4d4bea4c3a875c71e00c34d41b"
+    },
+    "io.svg": {
+      "upstream": "9ce44340534e042c2daaad4d4575708e8b04488e83c4442b354e121ddca27f42",
+      "svg": "9ce44340534e042c2daaad4d4575708e8b04488e83c4442b354e121ddca27f42",
+      "png": "6e9af99d678192dafce85124567f35f8cb5df4119837a399b6325082bfe84e3c"
+    },
+    "iq-kr.svg": {
+      "upstream": "a6e3dc18f7a7f86782fd0138a4eee6f1528a54be7484f905c0652fb57e47c98a",
+      "svg": "a6e3dc18f7a7f86782fd0138a4eee6f1528a54be7484f905c0652fb57e47c98a",
+      "png": "4b8007cc9d4f762253d2670b2b4e27a68a72fb2ce6191acba0babdd2a536b81b"
+    },
+    "iq.svg": {
+      "upstream": "b7178e5d3eee44c9bc8e43a3592747635689e298338a991c7cf525028a40bdd0",
+      "svg": "b7178e5d3eee44c9bc8e43a3592747635689e298338a991c7cf525028a40bdd0",
+      "png": "87ffaabec2b4d8b56d00c5cee91dcec61b4401d84fbfcd428de4d5be06b78209"
+    },
+    "ir.svg": {
+      "upstream": "232c14645189cea4994735ea1e0f1fecd7ecda702986542086e935e765da979e",
+      "svg": "232c14645189cea4994735ea1e0f1fecd7ecda702986542086e935e765da979e",
+      "png": "d8a4ee0ca30396fb8dacec6db455bd4c8b6abbc6b0225e5922a035b14bde87ea"
+    },
+    "is.svg": {
+      "upstream": "13187e2f748309e4f9d95b44dbbc1fc3fd509f0bfeca03e9e20d89c770b3292c",
+      "svg": "13187e2f748309e4f9d95b44dbbc1fc3fd509f0bfeca03e9e20d89c770b3292c",
+      "png": "363adda3a7b33e7aeaa77a915ea5dc8c0f6a69bd0b8895049a19b69f5cdb5901"
+    },
+    "it-21.svg": {
+      "upstream": "1705322414acc396ac446f402f5df96cb3eaa78bc25670c13751db8401e61c0e",
+      "svg": "1705322414acc396ac446f402f5df96cb3eaa78bc25670c13751db8401e61c0e",
+      "png": "ce5bb4e7fe0de911951e875e54b899a391e18444d8a1d92589c67c333c840796"
+    },
+    "it-23.svg": {
+      "upstream": "79fd872c65c7097f628a36c2452cb4d84ca15d1b060316080ee625576202205b",
+      "svg": "79fd872c65c7097f628a36c2452cb4d84ca15d1b060316080ee625576202205b",
+      "png": "d864ee612aecf2302d3ed9ddfe893ff851ede71b81eb1996dee969cc1c82d94e"
+    },
+    "it-25.svg": {
+      "upstream": "5244f47f1d589ba566cd5228bd2b66f32b02ce30eb5b7bf34414daf9acf3d115",
+      "svg": "5244f47f1d589ba566cd5228bd2b66f32b02ce30eb5b7bf34414daf9acf3d115",
+      "png": "fcde67125b291ba97f15ecfc96f97cd1442ce4437c085fd7ac29d5056114ca25"
+    },
+    "it-32.svg": {
+      "upstream": "f4b0f57f366303f79241e766b92767b96a1ab7adc0b9d714e30d2d55b21a23a4",
+      "svg": "f4b0f57f366303f79241e766b92767b96a1ab7adc0b9d714e30d2d55b21a23a4",
+      "png": "3355a9283c54104d760e45ad8ea6b4a496a7c412b5f88babd83ddc1282afd6e3"
+    },
+    "it-34.svg": {
+      "upstream": "0f42b5163354329f7617ec7b4acf2fc0984a12851672b34bf6b2bdaa2936b3bc",
+      "svg": "0f42b5163354329f7617ec7b4acf2fc0984a12851672b34bf6b2bdaa2936b3bc",
+      "png": "582eb6944d69cd14c87233e324be1b64aba0a6b29f16c67726e9fa715dc6f683"
+    },
+    "it-36.svg": {
+      "upstream": "01d75dafcdae508f794282d1130bf1dff3bd088f7b4a658a72a31701f2bcc5c6",
+      "svg": "01d75dafcdae508f794282d1130bf1dff3bd088f7b4a658a72a31701f2bcc5c6",
+      "png": "931308ebb91b258813f873a905d75700d79875d08bb62e17894e21afffe474ea"
+    },
+    "it-42.svg": {
+      "upstream": "4c11b4cb3d9de147723c4b45a3f657fa4cd0faa0bb308a492476760703d65768",
+      "svg": "4c11b4cb3d9de147723c4b45a3f657fa4cd0faa0bb308a492476760703d65768",
+      "png": "92c9df2670638c2d9a3ad79f2409b7767ec57fe56cc52a0f08709eeae495370f"
+    },
+    "it-45.svg": {
+      "upstream": "756cab793025599c561cbcc18fab9d83c6675e262224852720f34b1d6b4c8a3f",
+      "svg": "756cab793025599c561cbcc18fab9d83c6675e262224852720f34b1d6b4c8a3f",
+      "png": "e51dfef95f7745a61e7f04f74b6efcb4d75f325585b8aeaf7c55d7dda401ffdd"
+    },
+    "it-52.svg": {
+      "upstream": "950fed544c78aebbed4a5343f021de27c75951078331fda3ea999a5e372bd4f7",
+      "svg": "950fed544c78aebbed4a5343f021de27c75951078331fda3ea999a5e372bd4f7",
+      "png": "8dd3aef8825ee43d027b546dcb6a8ec6491796c6a61dd7c6e13db9dd138fe098"
+    },
+    "it-55.svg": {
+      "upstream": "810426c9e4d92e487e29ea986a486fb87bccb8291a6fd8c74ef602f043c6ed08",
+      "svg": "810426c9e4d92e487e29ea986a486fb87bccb8291a6fd8c74ef602f043c6ed08",
+      "png": "720f2ce0e869ec3d9ab9b32e9911a3f697ec61ce62aa602a7afa8df9adcce912"
+    },
+    "it-57.svg": {
+      "upstream": "db7527a56f196e9b0cc260eb508e5478c4dfc430b8d29298bce6f7d4afc813ee",
+      "svg": "db7527a56f196e9b0cc260eb508e5478c4dfc430b8d29298bce6f7d4afc813ee",
+      "png": "43e464fadb697ae881d3d10017947192ab6fb40c31f1b6eb7ee0b795698634b2"
+    },
+    "it-62.svg": {
+      "upstream": "b736a8a76ff2f6bdc3b6a39631c49b73edf3e589fa0a563e4cd322d26f1574c4",
+      "svg": "b736a8a76ff2f6bdc3b6a39631c49b73edf3e589fa0a563e4cd322d26f1574c4",
+      "png": "74101368641ef82f7890a7f31f308e8b3243a4a72ad240011d2c2cafa5ba9d8a"
+    },
+    "it-65.svg": {
+      "upstream": "17f8601c29f4eba5fc564bf58f750fed5dff78cb486e13d4e58a0b29bdebff34",
+      "svg": "17f8601c29f4eba5fc564bf58f750fed5dff78cb486e13d4e58a0b29bdebff34",
+      "png": "d07f17066cb62a412c149772177173767cbe8d1c2f02e2c0f9d0b714f1d1a82f"
+    },
+    "it-67.svg": {
+      "upstream": "474bca7870e1d72b3dd914a238a1214fe3efcea1c937a61213d9d2475daca700",
+      "svg": "474bca7870e1d72b3dd914a238a1214fe3efcea1c937a61213d9d2475daca700",
+      "png": "202a71658a69f108db9aa86cebf502de1ec560220542dd2066ec20d1e872f85a"
+    },
+    "it-72.svg": {
+      "upstream": "813f193d97f24c0b37bfd222ec4bb1053765e1856ae70d0f0c775d0098a6d7b7",
+      "svg": "813f193d97f24c0b37bfd222ec4bb1053765e1856ae70d0f0c775d0098a6d7b7",
+      "png": "09d214b9fbfb02674125dec2d4f3ad6db4ca736d9b056f9ebf3ed5824370ab2c"
+    },
+    "it-75.svg": {
+      "upstream": "aca2a3f41a8e4508ad913aa9dd80c7a0e39b2af2843b0c966063bde6b32f5915",
+      "svg": "aca2a3f41a8e4508ad913aa9dd80c7a0e39b2af2843b0c966063bde6b32f5915",
+      "png": "2bb0f0e96fcee90e3722f9ee5bacb4d50c5ddef42100efbf93ed54a4e78319a8"
+    },
+    "it-77.svg": {
+      "upstream": "473e6c36e9a9f779085ba76c996923db7dca7c95420f4646c91f5a568260fd67",
+      "svg": "473e6c36e9a9f779085ba76c996923db7dca7c95420f4646c91f5a568260fd67",
+      "png": "b6145991ae9f779943cb4ae36342ae92a3bad78b9a0d675fcf01d4388fb224ac"
+    },
+    "it-78.svg": {
+      "upstream": "9a61a52b592ff382975f5f189e4f8b4ff563dbdf417a377e1f301a80c19d7e71",
+      "svg": "9a61a52b592ff382975f5f189e4f8b4ff563dbdf417a377e1f301a80c19d7e71",
+      "png": "27de9f88b33b7e9b28243be775478423b2ce4cbcca46d63d99f342890e67c3ac"
+    },
+    "it-82.svg": {
+      "upstream": "cf849a5887278e738e7643b742848409187f32f2c2f9b465ce1bb14cf2fd11dd",
+      "svg": "cf849a5887278e738e7643b742848409187f32f2c2f9b465ce1bb14cf2fd11dd",
+      "png": "94eed379e5f6c4c8434ea06f7a2f2d062db6e3657773f6c7438e28ebd7fc055b"
+    },
+    "it-88.svg": {
+      "upstream": "144d0e540f039bab9c38e347a621729b19f1d7acf92e82fdb495267de0632f71",
+      "svg": "144d0e540f039bab9c38e347a621729b19f1d7acf92e82fdb495267de0632f71",
+      "png": "9fc24b33084bad790704fd8c837a8b92ed81e3a0a0db8a1ef7ecead8f265dcff"
+    },
+    "it.svg": {
+      "upstream": "8f3ce99568a7c2e2560aa69cb825ac34a68dd483ffcb5c71a1204d52f882f45e",
+      "svg": "8f3ce99568a7c2e2560aa69cb825ac34a68dd483ffcb5c71a1204d52f882f45e",
+      "png": "348e8163b57486e331ffe23390d30acdfc457512c58507b4a2be5c72ebae707f"
+    },
+    "je.svg": {
+      "upstream": "b4929b9fe0b875cbb5edec805dcffa30029cdd43ed72bc2c584311b12d5ba5c1",
+      "svg": "b4929b9fe0b875cbb5edec805dcffa30029cdd43ed72bc2c584311b12d5ba5c1",
+      "png": "48e02e76a1f490ef3b96644d918519c41f64b0c01cab1feab7d8c9af8d5f42e4"
+    },
+    "jm.svg": {
+      "upstream": "48ffb89d2787d773f066f6cce247381aac2855a9550b91a093e3067db1030ec9",
+      "svg": "48ffb89d2787d773f066f6cce247381aac2855a9550b91a093e3067db1030ec9",
+      "png": "6f8bc503da4e2824400a4e901c738e16a38b84d2082c0286a09a5ed6fa3d088d"
+    },
+    "jo.svg": {
+      "upstream": "58c333d953dc228e42fa6acdd9178ad70b2c6edfa80dbf756322b70c950d6c24",
+      "svg": "58c333d953dc228e42fa6acdd9178ad70b2c6edfa80dbf756322b70c950d6c24",
+      "png": "d9832896e9caab28b6baeb238ee35c5cc15b2816aae17092b5941230ccc72faf"
+    },
+    "jp.svg": {
+      "upstream": "17cea0bab5029d578ee10727a9d9b93ab89720e394241ff6d59b5744d44f3d9c",
+      "svg": "17cea0bab5029d578ee10727a9d9b93ab89720e394241ff6d59b5744d44f3d9c",
+      "png": "4c78660da7d49fa3fdc100d31cc980b25a7567275ccd22d76f8f258b0efbbd4f"
+    },
+    "kanuri.svg": {
+      "upstream": "ec467ce8c68c58f903ae195fef03a334d14b2634dd1f53818b5d13a6700cab59",
+      "svg": "ec467ce8c68c58f903ae195fef03a334d14b2634dd1f53818b5d13a6700cab59",
+      "png": "253b8b4453c1c0576307f5236f99b449a70a8723df39616ba432acf0da78a61c"
+    },
+    "ke.svg": {
+      "upstream": "a7c07574a435ae1a64fea57b0186833f3bae9a0854c3f84700e6b55bcc826f74",
+      "svg": "a7c07574a435ae1a64fea57b0186833f3bae9a0854c3f84700e6b55bcc826f74",
+      "png": "d3e8ed3b16b4e10010a3bdda6b3bf82d9a78882e42afa44d77ebde47f8d55102"
+    },
+    "kg.svg": {
+      "upstream": "b99d0b1cfb5f037a56a026368be18e7919bc55c12898cf6aacfaed121518c0ea",
+      "svg": "b99d0b1cfb5f037a56a026368be18e7919bc55c12898cf6aacfaed121518c0ea",
+      "png": "987708425ff871612daac6a81cbbb397c9325e023841af8bd061e9484fdae7ec"
+    },
+    "kh.svg": {
+      "upstream": "6d8bd1763024f1765f8160674aa60ae214d0dc4c882e6b58ee57a75d75772820",
+      "svg": "6d8bd1763024f1765f8160674aa60ae214d0dc4c882e6b58ee57a75d75772820",
+      "png": "58d5bececc0796d12746b5e41e42dd98cb467bb8b6d2f288d41f05935bfe3b45"
+    },
+    "ki.svg": {
+      "upstream": "c1e436c9d4f8e17b0ada63d8e6dc77549a93147b0f216587b80d3566a87ba79c",
+      "svg": "c1e436c9d4f8e17b0ada63d8e6dc77549a93147b0f216587b80d3566a87ba79c",
+      "png": "a7452c48662003172764f5e4203183bb64c95f15e2094efdf438458e2f284827"
+    },
+    "kikuyu.svg": {
+      "upstream": "bc2e275859dbbd0cd76725e0d2b574d0afc051cd647f9ca569a5697e92885b65",
+      "svg": "bc2e275859dbbd0cd76725e0d2b574d0afc051cd647f9ca569a5697e92885b65",
+      "png": "7eacb838d1dbfcf66de2e468d134b87161b0b0bad3dc1e71c1ba99c7d0da76c9"
+    },
+    "km.svg": {
+      "upstream": "c308f9683feec7fd105a194920350b7603e36bec73b946797bf094eea3bd3b7f",
+      "svg": "c308f9683feec7fd105a194920350b7603e36bec73b946797bf094eea3bd3b7f",
+      "png": "0797d76c92c5d81c070c6a093ba655e3356ba79f5fc15796d486397d2fbd10b0"
+    },
+    "kn.svg": {
+      "upstream": "0d48df9446fb55320547f4782f32633ab40abb52523cafab37fd6889672c700b",
+      "svg": "0d48df9446fb55320547f4782f32633ab40abb52523cafab37fd6889672c700b",
+      "png": "bb924511dd5de2a17e6cc2f98848f71f2b506c13e477b365b2cfb8516f2476a4"
+    },
+    "kongo.svg": {
+      "upstream": "36aeb1a1e2d81eaf985cb5ae4c357de127f5d8fc7bb965d31add9e82f39079cd",
+      "svg": "36aeb1a1e2d81eaf985cb5ae4c357de127f5d8fc7bb965d31add9e82f39079cd",
+      "png": "8dcca63f520eb10e13ba7a33edee04f6614d94b3ed81a65a0229009b33b383ae"
+    },
+    "kp.svg": {
+      "upstream": "f7e86362bf08b4da82a30e03236dec1ffa0f536b52d2e2ed815a3b19cd0645dc",
+      "svg": "f7e86362bf08b4da82a30e03236dec1ffa0f536b52d2e2ed815a3b19cd0645dc",
+      "png": "f6396791457ad0838acf72d96c758ae26b700ef8df32880d92a42ed7dda5cda6"
+    },
+    "kr.svg": {
+      "upstream": "a0176d1f7b6aefb13f9233976b017ba8a8da82634b03e8150ccf5f78f4db9494",
+      "svg": "a0176d1f7b6aefb13f9233976b017ba8a8da82634b03e8150ccf5f78f4db9494",
+      "png": "08712cda0914e128933e4b8de212ae7c7d0ddaa8a596ca09f079f3cb895f91b2"
+    },
+    "kw.svg": {
+      "upstream": "3dc308356979f1eb7683a1581acd074e82e2dd765c6e9e715bc4141cba543bbd",
+      "svg": "3dc308356979f1eb7683a1581acd074e82e2dd765c6e9e715bc4141cba543bbd",
+      "png": "2d1992dcfaca523aa8e81866a2e84c09226882bcf72889dc37d99514b8427825"
+    },
+    "ky.svg": {
+      "upstream": "158b7822072fc747bb893aa887c00bc53af514baba6f5b63f442e62c6d30e8ec",
+      "svg": "158b7822072fc747bb893aa887c00bc53af514baba6f5b63f442e62c6d30e8ec",
+      "png": "f4fad7f74cf0d3b982f7ccb1f91837084c3f25b8655a53d8b64404cdb1b583a7"
+    },
+    "kz.svg": {
+      "upstream": "059b6bb1003455efc94c13c2b9bb6f2593f1c5cd8a26ac59da5345a7f99e643d",
+      "svg": "059b6bb1003455efc94c13c2b9bb6f2593f1c5cd8a26ac59da5345a7f99e643d",
+      "png": "b3532572b4ef82990f38f58e1dce326830a53a63cf9e04cf0e0df3069681bb1f"
+    },
+    "la.svg": {
+      "upstream": "17b180f2752f18285fe05208e23ab59e0cef661f84668661c193947c4de16e71",
+      "svg": "17b180f2752f18285fe05208e23ab59e0cef661f84668661c193947c4de16e71",
+      "png": "6ec42932e40cd4ffb21169a0ba8f46e1ef35a068fdda2d9056915c476dad64de"
+    },
+    "language/aa.svg": {
+      "upstream": "6d39faabebf0c0cdcc383d0102eeb9cfd73f2bb1d5d761aeb4d8ed1da9e93129",
+      "svg": "497b004faab6294a2df4bb3f35773423477e26fe9c03b2d50c1a87526c16f05f",
+      "png": "1dddf7eeda3506fe72421f65030e8d35ff6b3d1a03c329ff679ad172fce854ad"
+    },
+    "language/ab.svg": {
+      "upstream": "8b1e80c9a74c8724112a79e1bc70f1a2228ea272867492f2b53591a945972f72",
+      "svg": "250c9737ea1d1d80e8aadc6f9f761358e030d2e8c6ad782319e4f6dcfcacbaf6",
+      "png": "2e307cc2ddb9e3f30ab97d23db8988d08f44c280a97c79bdd00ff65f85871f6e"
+    },
+    "language/af.svg": {
+      "upstream": "6acc439c8e7b33661a5da89e6e34fa57491100327d17a13e39338bbb28841a00",
+      "svg": "895a8a071362e15239351e492bcfd369620cded26ce2f75e5b607c850fdc269d",
+      "png": "207cbd2d1148b4241279a870101cf662296a2f6b7651e31b9615f5ba4dd40008"
+    },
+    "language/ak.svg": {
+      "upstream": "e72e973a4472c05d9fb924d669fffd1624d6214f534411b3ae39cf000b82e348",
+      "svg": "f378a941b051eb665aacfac7a3ce2483dfb86318c6420f129402060ca0446ec7",
+      "png": "a2e8fc7b25cf7826462d01d3d894470a61f53864edaf3d4258af4c5418f0a00a"
+    },
+    "language/am.svg": {
+      "upstream": "5538e1d4ec061be4ef3fda1db91bb9c5b003347bb1274af5e5006b735ff1babe",
+      "svg": "01eaa7f5aa40e626f28517a8730b13f66408a1ebe2935aeaaaabe09318fdf290",
+      "png": "af8cf25d5d235aca700ef1c849503a1f5ae07c91a838db001b2a4ec26d332f02"
+    },
+    "language/an.svg": {
+      "upstream": "40f9a47cdb825fc9bee908990dff16801f7f6385bdcd4ba44636e4b3fc51c005",
+      "svg": "c5baf21181115585b7b522ac579b4f6c24c30766abbbc86ae5bb496c61195cd7",
+      "png": "8ca28670bea40e09cbec185315fab9dfda1b68f3fd19b56207011cf92cf56c2e"
+    },
+    "language/ar.svg": {
+      "upstream": "63dca3d107c6beaf76fa06164b09927a24e96b124a5fb4fd08590820be756051",
+      "svg": "63dca3d107c6beaf76fa06164b09927a24e96b124a5fb4fd08590820be756051",
+      "png": "3c8240829f2a702575e2224789a42a6fe09a4143649a5ad7cca12583e7975ead"
+    },
+    "language/as.svg": {
+      "upstream": "5be7019e95b56cb044229c7fa43fb2e49c88b5c6865d3ef560b2818eb4c13813",
+      "svg": "bb610cc11e23727a9ac123771ebdc2ef4ea8ee8942ca7d8291a80b1b837cd80d",
+      "png": "89bbeee368f85dbaa48c84fa50cc423555d365d68677baefb1d661751345aad2"
+    },
+    "language/av.svg": {
+      "upstream": "d0ee79caaad68ae140651c570871eb9cc9320f44915491d635f67741d5635f19",
+      "svg": "60ab65be78d01dc9fe4c18906bd73b0ec864b8c93bce99502e9e59857365cbb9",
+      "png": "739ae10844c5235b93b6bfaf3e09fd9a3a0c659763843765c761c074d62e39ca"
+    },
+    "language/ay.svg": {
+      "upstream": "c4b87a710129a8ab32fb37c1c8be618b96cf2de9a03921bdf76410c9467ae63d",
+      "svg": "16a5b48d302c2fa6cd038fed30e1a478eb2bc2cabcf0ddaa376a91ad609949a5",
+      "png": "62ab7632f266c7a0d00991feffa097e1a120ed8c153268086ee59686794d40c3"
+    },
+    "language/az.svg": {
+      "upstream": "bc67667032216f231da3625207c02378306303c6f247b0d19ca54deb8b7440dc",
+      "svg": "3d1a779574cab86f4b0fab453954009a08a9d40726271aff6eca15a52b69c2f2",
+      "png": "d1ba0730281eda840937c3872548f75504910d591d8a05ae19fa461fa821a82d"
+    },
+    "language/ba.svg": {
+      "upstream": "2301619795749bc9c8099cf086969f23a8b993ed7a0f25cf7a8825093312b95a",
+      "svg": "a22e944ad7053589da1e9b7d99790429e7ef94f70289a55637a9fdd9a4e93276",
+      "png": "76503465f39cc5954b04dbc78a051ad43f9c75f1c742cad00cf4c1c82a9a6cc1"
+    },
+    "language/be.svg": {
+      "upstream": "99bcce839e57a9feeeaa7fc079f8a62c00d5a35c853d7cf6e5a5ba25373cd510",
+      "svg": "17f35987237a3d9986baf3069e9bc4c729dd29f6a55927d4ff71a5fcb46ffb35",
+      "png": "136d42e5ba5de3c3fc073001b84249a02dbe5ec4a32dfca4442c898c75fef63f"
+    },
+    "language/bg.svg": {
+      "upstream": "9ea523dd6dcc80539e3085ec216c69fb4812800668d92ce6dff8e9a719c36431",
+      "svg": "edd7977244a276509b29e47d6f375d43c593e129d13ce2a8fa2688315d15f818",
+      "png": "2fc48c97ee463a7dd63654f753f2c726d2cca18c1cb811ae46389fc71d9b477d"
+    },
+    "language/bi.svg": {
+      "upstream": "f46a121f04dca9def47df04cfe6b55137af8eeb757e86725b714200fed563019",
+      "svg": "7bb7b9bbc01c4dfa05a3b0aa4a4ffb37da132590a62f3b68c8d41122b1bb3df2",
+      "png": "87f7198a85fdc3fa247572d63b2ccba45e32026c773ca49fd75b86137a170f98"
+    },
+    "language/bm.svg": {
+      "upstream": "ffe565b746703257283964bfebc62ea9e7f626e58b083c1b4f20361383503ff7",
+      "svg": "348881785db2248fcf172f4c589a6fba274136f8a42dfb0d400b05b37e20a036",
+      "png": "a96f99481cf45c75406686864a505c81deb3145491a460e76d94c471faf451bb"
+    },
+    "language/bn.svg": {
+      "upstream": "0361bc38f59453b44929122ca8736da50a1bca5759997cc01d3699d2e98e8d1d",
+      "svg": "10a9a22007107755509020f476e5625d4a7d8d806f1fde30f2753bfc13a0035f",
+      "png": "40328058b8a903ae722db5f3d8dbc6487f8214c39dd061402d23f5003ed125ab"
+    },
+    "language/bo.svg": {
+      "upstream": "5509429988b37ee82fee67218182fd6bfcd8c80fcff3df7ed09520c18bf0c1e7",
+      "svg": "176940ca6224c3323a68e801f454306d7af7400a35358a97290a9f707bd52b96",
+      "png": "e0e26b284c6e8cb3007e152be46cfbaac4ac5eee653e0449b87a2e1357e5b573"
+    },
+    "language/br.svg": {
+      "upstream": "6f84c7b52a20e7f380ba71fb3f247722232ccfb74cbe70e1db425ac66bbca384",
+      "svg": "91aa5712678961cb8cf9fbdcab1a91ec4a83897741eed44bce4176b9800b05ab",
+      "png": "c4c3c8199bd804839e00f2180dc33171440e2227632772dce25946188274bbcd"
+    },
+    "language/bs.svg": {
+      "upstream": "2c636783d6e4e7e663d840eb0e4c238e4c652c9d475919bc64112ff23ac28727",
+      "svg": "d3e3164d24ba5b8fecd80f08345fe0200cf6009f434876c532896618b8084413",
+      "png": "9abcae3438283124134171619710f678e1fb947d6eeb90c6cf054c2d9369f5f1"
+    },
+    "language/ca.svg": {
+      "upstream": "899eb0a495b920305e7e9e642e99acfdeb6185ca2be9ae91246bc25e5f217e9e",
+      "svg": "fa1a53b7353ffef90565cece8a5549be92b379aa9babfc291a915e091494d3d2",
+      "png": "7a192dbc7bde0a8e25f1d24d49d7b8d46b21df1e8cb7a518ee9b1b5bfffe9772"
+    },
+    "language/ce.svg": {
+      "upstream": "dc9d1f92a9564dc455385f587c6d751037031266b4360a6d5a59cac0f8def9be",
+      "svg": "eb2e8fae6e1e0341555da74f06483fc216aff4e751638f61affa1a6646fc29ae",
+      "png": "69d0fe6cc442869bde8399fb842d2aeb6dc6e6daa9bc87285e61666ef7022c11"
+    },
+    "language/ceb.svg": {
+      "upstream": "0fa70cae38248e353d7f08a74b0a4e348302c9729cd190b3d5f83b2025d2e7f0",
+      "svg": "25e6ebd84fb3ced1be5d6ef6c31dfbda19ab156eb85e31b3384491e06194160f",
+      "png": "66e566ea6772b1d4e10f07620c06a8071e74aac10ce5914292904a2387dc37af"
+    },
+    "language/ch.svg": {
+      "upstream": "9452a9ff71e871514074f63fb8578a86e8fbc709187547b6d64910588d7359f5",
+      "svg": "34857ac45895664dd80ce38525b9a8753ec020e276db6fbaad64e86f97c95113",
+      "png": "f43a2c86e68c3edb8eaf81b44211010914b5ef880609e9e71f9d8f83055e83fd"
+    },
+    "language/chm.svg": {
+      "upstream": "e98c1bae8b84261b7d335630d9bcfa843c6f5d8928bc80bbce949df35587d960",
+      "svg": "cd36b52bccfccafb97f3b40692e9c1f02560ec63b19ae4ce2128831b9687472f",
+      "png": "cbf232c1d4bb467a5ab5e1868905bc8d029798657f3ffeac39a4a545c96c47f5"
+    },
+    "language/ckb.svg": {
+      "upstream": "7097cbc0d6b1d1a466414c234efea93d4158a598b10f8279bdda843a4c38cc83",
+      "svg": "a6e3dc18f7a7f86782fd0138a4eee6f1528a54be7484f905c0652fb57e47c98a",
+      "png": "4b8007cc9d4f762253d2670b2b4e27a68a72fb2ce6191acba0babdd2a536b81b"
+    },
+    "language/co.svg": {
+      "upstream": "9928f84dbda79356a72aad63913879e4dc7c7c676aab79262ab1b9c97da1a1f0",
+      "svg": "9030a144133f49ecb894da6485780d985c6e353df95a92d991a8741ce804dc31",
+      "png": "255957d573dade0e754c8932228527e102d3866225c013b92b5752aecada8091"
+    },
+    "language/cs.svg": {
+      "upstream": "112c9e6d845ba92520727864043b3fb77acf231c01061224c24d5dabde963a9b",
+      "svg": "8f6b3a1cf096220f68c203c9affc381d17bee266abc643cd65b8ad3ca30f0be5",
+      "png": "e11ded862fe95bcdc5202e226427da604b2065c425e2033a71e95d93a57e9f3d"
+    },
+    "language/cv.svg": {
+      "upstream": "d27feff3810da38c503ed008aef9af4e3550ca3aefaf2ed1e22ffc7f981d4c8a",
+      "svg": "7781bf83822671cca66086063fe2ef0018a0f4e21a705bffa6a6325132744d04",
+      "png": "f5207d66e923604ae66aa972296991771b640c2dc891ab10ac034f7f857e0c82"
+    },
+    "language/cy.svg": {
+      "upstream": "c1f1ad9027a2fcac85f5d512b6c457a442ffbb5c7d8f60c5a8f5929a38c0db46",
+      "svg": "644dff517b49eb65e4b957bb6e6ed5fe699324d366c1a996e5c4dde011f2ad3d",
+      "png": "5fb721019fce19d7cc90d90a50f532133e85094c493ab213031d4497dd0b6ddd"
+    },
+    "language/da.svg": {
+      "upstream": "5bcf7aa6eb8fa4c73216c3e56f9de6bb06050ba8827ab43a6c5ba63c258510c4",
+      "svg": "a046fb2c8845158ff43c0e648cd948f7e03acea9baf17e72bf4c0b5ab86a1f10",
+      "png": "9ed22065b4bac15e52a4ec8464aa2e667b7a711770e611bfee6c26b8c075623c"
+    },
+    "language/de.svg": {
+      "upstream": "832988b31daeb4fe5f0b44697f248489d51196edbfde701781699d58abd0eb5d",
+      "svg": "3f6dc3fa445f3225e6ed2a1b4bcdb6b74684b5804e6bb2cb6b50aa0325b8d81a",
+      "png": "0eddf87f7cbe639c77538b0d8ca5360cacf7905cbf3a5cca31465ac7e78f0d19"
+    },
+    "language/dv.svg": {
+      "upstream": "dfc344ad9bd86bffa841779d3412d3e15aee70b0e4959218a2ffdad184d2e237",
+      "svg": "55b665e2f37eeafe8a95e21ba97366969dbf3e399f1ec00bb57e3e0c5a5a7c35",
+      "png": "05c420e89948a266cc16c0baa5119fcfb133c6af9d1319d690b2ae23a96b254c"
+    },
+    "language/dz.svg": {
+      "upstream": "60814905bb44b2ce609f8121f1d86c6743358223f25de5801151d6b68ffcb604",
+      "svg": "9b2916157566ca8181e9458ee5fc6eef75624818c83ea03ac6cb57a45bbdb171",
+      "png": "bf6783469fdca036bb6d6b711d410f1ba8fc7399da835ca17a93e878793ad975"
+    },
+    "language/ee.svg": {
+      "upstream": "55603ed601761af7575c1821dfa7972c22d3943302fb1aa9c7752d6c7bdb1688",
+      "svg": "2612f37bcabcc2b872f60332e3b531c28ae2eb7e427be3b0a5616226866193ce",
+      "png": "e48c860f70b3e54c22150cf335d7ab0d85a44d2c57d09c33e7dd06e46a888458"
+    },
+    "language/el.svg": {
+      "upstream": "e1d599c0bbb3c48c55e740f5be6c1c2ad4fcabfa2f5ef9f8c57351eb506c1dc0",
+      "svg": "518be37b017287a3d6247b50968191fd08a764696c9a67e272e142b45b97db2d",
+      "png": "6105290a7f1788d3124cc64c0c729c828ee0875726cbe454ec25cadc5cef756e"
+    },
+    "language/en-au.svg": {
+      "upstream": "e3311072ea832dcf3392d1b77a6f138b810e8e95d006ebb4c55a7930616f5df2",
+      "svg": "e3311072ea832dcf3392d1b77a6f138b810e8e95d006ebb4c55a7930616f5df2",
+      "png": "1e7855559c0b00f705612d1311a70813d78d7083965b4c2948d24b3260f4b2ad"
+    },
+    "language/en-ca.svg": {
+      "upstream": "39035ebaff78e7b4161760233bd7aa067030f3bb20298e9cef6f51fbe70d2caf",
+      "svg": "39035ebaff78e7b4161760233bd7aa067030f3bb20298e9cef6f51fbe70d2caf",
+      "png": "34705559df3461b227ff6bb280ffb7f50e5deea0e636f81655e8939c45735feb"
+    },
+    "language/en-gb.svg": {
+      "upstream": "4339d489abfe069d561161a1b42d2fa8a85e76694bafa21d86a824f1901442a5",
+      "svg": "88169c656c516ac6374fe2a7988e103f6eb99db165ce6478aa68ce1b74e67ba9",
+      "png": "6e4945bfd110572316cf68f3823ab1bd2481754b1e39c994d95b4334307145f0"
+    },
+    "language/en-gh.svg": {
+      "upstream": "7cd97f12735f3176fb0b314e82b745ec2fba98f1b64f999310da4dfe1dc8a9bd",
+      "svg": "7cd97f12735f3176fb0b314e82b745ec2fba98f1b64f999310da4dfe1dc8a9bd",
+      "png": "a062994300e557aa7b0363ffe03e7de4c817fcc84e1e1d72300dbc01ab6357cf"
+    },
+    "language/en-hk.svg": {
+      "upstream": "181ced8e331d4b64c9ac98d9c638ec3ed972d930a1f05ec1c6bdc9b401dc01a9",
+      "svg": "181ced8e331d4b64c9ac98d9c638ec3ed972d930a1f05ec1c6bdc9b401dc01a9",
+      "png": "3bc611432055fb69d3c7c63dd91aa415374fcecbc5282bcb24cb012c0c9262c7"
+    },
+    "language/en-ie.svg": {
+      "upstream": "d9eaafb0611790a23a716f28585b82ba06b1044daae31603683a72f0d76c20af",
+      "svg": "d9eaafb0611790a23a716f28585b82ba06b1044daae31603683a72f0d76c20af",
+      "png": "02475741697dc0d1f5715036f5c09f78b4718542dd34fa90723f1287f4d507ff"
+    },
+    "language/en-in.svg": {
+      "upstream": "e8c86e153bb8e6ad8acdc7a454186eab79e4967b66fe18230b58336a23ea49e9",
+      "svg": "e8c86e153bb8e6ad8acdc7a454186eab79e4967b66fe18230b58336a23ea49e9",
+      "png": "b2b3b433b17eae6e951a44319b97d888f506ec2872996aa6625b29814f08f089"
+    },
+    "language/en-ke.svg": {
+      "upstream": "52149b20246919e01323d47188b76c1612351d6de7d35e5bff516cf73962372d",
+      "svg": "52149b20246919e01323d47188b76c1612351d6de7d35e5bff516cf73962372d",
+      "png": "13b5ebdb28635d7e1154d4b782e65a51e17587b548893a06b0126c6160680339"
+    },
+    "language/en-ng.svg": {
+      "upstream": "2da7cf1ba620a6e8032355152343e02b6a9875f0f7d3fb059f6ff422422ec705",
+      "svg": "2da7cf1ba620a6e8032355152343e02b6a9875f0f7d3fb059f6ff422422ec705",
+      "png": "5aaf2e9d496b9d953f25e16d19337c81adc346d23df16495bd2d33eef2a52496"
+    },
+    "language/en-nz.svg": {
+      "upstream": "0aba488b57fe2d11dec626e862a879d0e10c8ce2f2ee740d2e28bed0745d39b3",
+      "svg": "0aba488b57fe2d11dec626e862a879d0e10c8ce2f2ee740d2e28bed0745d39b3",
+      "png": "315ec68724af0a0c77f8dc6c54d2b1f88fddc05477b482196210d3f158e37c2d"
+    },
+    "language/en-ph.svg": {
+      "upstream": "fedf776f3855524ce462992682e4186dd2385a40c2b7515c5a0786d27afba42e",
+      "svg": "fedf776f3855524ce462992682e4186dd2385a40c2b7515c5a0786d27afba42e",
+      "png": "d0700759162d0579c5f1c851c601b506d597465b2ec6ccdbeedb85e80b3af6b2"
+    },
+    "language/en-sg.svg": {
+      "upstream": "f7baf5839232719ef5bb703a2d070785c906b0088839e11d49bee7ee65e0b14a",
+      "svg": "f7baf5839232719ef5bb703a2d070785c906b0088839e11d49bee7ee65e0b14a",
+      "png": "9a78f67185e2724ec589e8ecd43ad2d288e5b715a83d1df6c58e780f61f90fce"
+    },
+    "language/en-tz.svg": {
+      "upstream": "aaf2b917a4feddccb060a8035f14f5c0e5453a62bd9e1a6b49f20f3584facb45",
+      "svg": "aaf2b917a4feddccb060a8035f14f5c0e5453a62bd9e1a6b49f20f3584facb45",
+      "png": "ffa75d404251cd9c1fc3ef91b46435e1378df43d33c45de584a01af12f109575"
+    },
+    "language/en-us.svg": {
+      "upstream": "de384b2c1b83407937dcea3fd10aa1da9282224b0ffa312e1ebb59d23ddd4fd4",
+      "svg": "de384b2c1b83407937dcea3fd10aa1da9282224b0ffa312e1ebb59d23ddd4fd4",
+      "png": "0cd985143b340825477616c0afb6ca09db6a06f9a0115149373a0052107e1948"
+    },
+    "language/en-za.svg": {
+      "upstream": "84a5fe9be6b29d925eb86b79ecb45d44587ec964aba745f1ae69e576fd6835dc",
+      "svg": "84a5fe9be6b29d925eb86b79ecb45d44587ec964aba745f1ae69e576fd6835dc",
+      "png": "d3d33356390a20a0217ec484d6574695d679fcc440beb1d57fa252a70ee952b9"
+    },
+    "language/en.svg": {
+      "upstream": "4339d489abfe069d561161a1b42d2fa8a85e76694bafa21d86a824f1901442a5",
+      "svg": "88169c656c516ac6374fe2a7988e103f6eb99db165ce6478aa68ce1b74e67ba9",
+      "png": "6e4945bfd110572316cf68f3823ab1bd2481754b1e39c994d95b4334307145f0"
+    },
+    "language/eo.svg": {
+      "upstream": "e8c4306a8ac7e39db43cd756ef52ec8e340596f32054f45c4c8052f71e37dcae",
+      "svg": "e8c4306a8ac7e39db43cd756ef52ec8e340596f32054f45c4c8052f71e37dcae",
+      "png": "99428ad3fdfc480315915cb4da61666e9f5f264f2a4cbad687033922a62ab368"
+    },
+    "language/es-es.svg": {
+      "upstream": "b10748edd101b0c51e6a4575a61d6cabd0a5ceba51ef67b5c9d4896c35e8ecb6",
+      "svg": "a1bb2d6b70b35386101376e01a18a56172cfdaa8bcf58691c1dd633e27161593",
+      "png": "93f0f7873d9c8eae38e52ed523c60b715c3e91220ed7a35a630be5306bb2882b"
+    },
+    "language/es-mx.svg": {
+      "upstream": "bef354e1a6e48c02721129b6acae33134aeec864f747775b252e017c4965c90b",
+      "svg": "bef354e1a6e48c02721129b6acae33134aeec864f747775b252e017c4965c90b",
+      "png": "884e4ec235456c1c91076e760f6ead8193aad46c8e8d0d7bc645caa3151d5ba9"
+    },
+    "language/es.svg": {
+      "upstream": "b10748edd101b0c51e6a4575a61d6cabd0a5ceba51ef67b5c9d4896c35e8ecb6",
+      "svg": "a1bb2d6b70b35386101376e01a18a56172cfdaa8bcf58691c1dd633e27161593",
+      "png": "93f0f7873d9c8eae38e52ed523c60b715c3e91220ed7a35a630be5306bb2882b"
+    },
+    "language/et.svg": {
+      "upstream": "2e1726d18b22b9cb1972678c1ff28881f827e8af3a03a127c02590db43811325",
+      "svg": "08acf561fbdd3415e3ee783b20a2b717a623faae5c3e78c16edf56c47387f47d",
+      "png": "e8cd275f387e2b768c2ed3c481cfffad0b9f7403dcad03d6756fdc3e78b309f1"
+    },
+    "language/eu.svg": {
+      "upstream": "357ba3e3d267d010830df8de76fc423ed5b297f7ec231dbb384ff2f5e1b94f5f",
+      "svg": "90cbd8b6832cdb27e286f4d2e951a9acc624cb56c4a281c02cc87b7501d55c10",
+      "png": "64c952e2def2b6aa20edefd84656db4684a5d4a2f770084418d7f78b7191ee1c"
+    },
+    "language/fa.svg": {
+      "upstream": "69660cbcb41cd9d709c18dcfae53050843a47e0d2594ed9bcb603c4ba4a7efc8",
+      "svg": "232c14645189cea4994735ea1e0f1fecd7ecda702986542086e935e765da979e",
+      "png": "d8a4ee0ca30396fb8dacec6db455bd4c8b6abbc6b0225e5922a035b14bde87ea"
+    },
+    "language/fi.svg": {
+      "upstream": "13b357b37864eda3100bbd0eb7e81310d88d0e11f7b653785d26c73e673ba2f1",
+      "svg": "eab30db0f20c7b9d92afa80701904fc18c186a7155895332de7672a236544d97",
+      "png": "15f4196820f1957e16f6a0411ed3974cea42d9eb0e481fa7fa7020b17469a45c"
+    },
+    "language/fil.svg": {
+      "upstream": "0fa70cae38248e353d7f08a74b0a4e348302c9729cd190b3d5f83b2025d2e7f0",
+      "svg": "25e6ebd84fb3ced1be5d6ef6c31dfbda19ab156eb85e31b3384491e06194160f",
+      "png": "66e566ea6772b1d4e10f07620c06a8071e74aac10ce5914292904a2387dc37af"
+    },
+    "language/fj.svg": {
+      "upstream": "861cfe7a2c822ec75e07a020b345307614d37f0692ce87defdbe1f40f17d2db7",
+      "svg": "3a11e111168c5689392a6933fcebf37ca3003fd0f1cf530910a77f2c858db659",
+      "png": "d5561f74dce8edc258da1051eb1976059ee48c0217df0316e99ebce8764603c9"
+    },
+    "language/fo.svg": {
+      "upstream": "44fb6c107bc4ff4359dec0046cdd14d5f5f156522c7dec9004ced5152467b5c3",
+      "svg": "9ba8a7bbc13646bb15e0cb2fb26d0d338d87cbb06e3d93862c7bcc64dea763ae",
+      "png": "ba2cd03240005f48f905df0f099344803f63b56d138989d328a1f26eb1d9a496"
+    },
+    "language/fr.svg": {
+      "upstream": "28fd9cbdf52d3ee483ff995b52c97cfcaaf4e13eade938dcbaa117858158e4a0",
+      "svg": "1d0c12a2157fc4a25fb7eb4e989b7555289c118fcb20c5eacebbfe0dafcbe30c",
+      "png": "c8e32dc3a07f1c735037306bba63945bccc0780cb30e4fcab89f4c37c4c9df19"
+    },
+    "language/fy.svg": {
+      "upstream": "c66160f08cfb26b48fc152b5344841ff38fb2d6ebcc056b8505c9099f46ddabd",
+      "svg": "945f157e0b0fea9947dd0b783e15339f149425d8dfeddf5dc55bd8bc2a6b3ddf",
+      "png": "cdf99031ee755950764363c658f52ae86383951221299f07c3eee7fc665fa5d7"
+    },
+    "language/ga.svg": {
+      "upstream": "c079edef0e37a9f4aea393a9e2b8223efce22a52b6c479eddcb6816375f4db7f",
+      "svg": "2976b79e7e6dc856a54209078c1eeb8aec61a9d784b659b9e0953402c902d894",
+      "png": "27127fa0de62ca1ae58dc76be07c1737b844d13b55a096d8591b84dacf4da8f6"
+    },
+    "language/gd.svg": {
+      "upstream": "3c07d7ef20dcae464e444c5cc65822e7f5a114ca0137202de55e2b8009763255",
+      "svg": "24d2b953528480f9c242eec2ade317d28d93ee19e9aaee770ce74701c17828c6",
+      "png": "3ecb24faa2cf8fc7d445d21fb5259ad85caf09fa6c5c27b28454819ff2cbde95"
+    },
+    "language/gl.svg": {
+      "upstream": "c4f3198402a8c5fa1dd1dc7a62a3932dd6bdef6a4b867ae095ea0fb404af81a5",
+      "svg": "4dd9aa72a7770fcde06ec9c38fc5f714c7385b40b08847917dc4ba54fc7605e6",
+      "png": "5c40f2ad0098b20488a5808131058ec16fe198e69199225ad20f73f94548d66a"
+    },
+    "language/gn.svg": {
+      "upstream": "8ee00421fc77215f78b85bcf8f100dee8a6c8d2cd0d407940898aab0b5cb38f7",
+      "svg": "03bd13074fbb2766e47057a1cc5af9ef30a316328c43036bf4233e32c13a644e",
+      "png": "bbeacbf78d0d13628c62b16c845ae8cfaab6819f387dded3258a6754bf085a2d"
+    },
+    "language/gu.svg": {
+      "upstream": "786ce11e78b6ef36ae2fe434732066c21a6263e3d439adea29f4b8572baba9b1",
+      "svg": "d263a95a01d5fb68a563004e8e85f7c975eafe4abd5aa2f60ec746fc88af5e77",
+      "png": "95add6a33548ea6b8fe5f6461c7b6cc8b6de0094b1492119d56644e514bba2c4"
+    },
+    "language/gv.svg": {
+      "upstream": "800f67a51c728ca5f60cdeecc9744f57af5feab322ac8ddeedccf5d54672e16d",
+      "svg": "620b3110ac996514151c21497a5253729edf39d5fc4b0ef1ccc275ba35f9c802",
+      "png": "e53e99d73ca43d9fd0b3af76b64165bbc7a17ad59e58d7ae4947d4031ecc65ae"
+    },
+    "language/ha.svg": {
+      "upstream": "23390c6ddf76b20b051a4c53d85a4b32c1a28c91625107cd05650e9ff5bb5ce5",
+      "svg": "9a4bbf580304283e3d4c1f02b97ed60bfbd8454365345cbd4c6a4ae9823242b5",
+      "png": "7d75193ccd3973c525cccdbc9dce447cb34ef2648da179de547efe95b720bf31"
+    },
+    "language/haw.svg": {
+      "upstream": "b036ff33dd056bbfce6fb23fae28797c411b93044aa7756418ca48b6995857fb",
+      "svg": "03de94176595133d97aa72cfe79b8dfaabe7d861431e067dacbaa91446808427",
+      "png": "481da0544f8d9d6429f7ff622a51fca2cfa91e74d9f55077fe09558350c30eb9"
+    },
+    "language/he.svg": {
+      "upstream": "c0aacea13980cb4e11ab58033858bc1152cb1834f5b10238821aa20bba435edf",
+      "svg": "97c68cd0605b7e6bf20fcda99ade7d31002caf45a75e984cf0d00200e78d6200",
+      "png": "dc53a3e5af7ecec497f52c19e5e510cc7b07a997832816c08a1b712f2681b83d"
+    },
+    "language/hi.svg": {
+      "upstream": "8db7966af5a12a54e34e0f3ff1451f742de446ccc15d7f1b8e797e95667822ab",
+      "svg": "2ca4c5390345dec3c0c86d73c1f40e798027600ffbb5a96653f7799a7f71896c",
+      "png": "41f6c80411242980bd656cd52df5a02ce6603c4d4bea4c3a875c71e00c34d41b"
+    },
+    "language/hmn.svg": {
+      "upstream": "6e6c06d45e01531470ff42ccc313ad1a34f31a0e9a4e450515113e469c67d7ce",
+      "svg": "972f0783a447cf5e762e4b49c1e702c4e352cb8260e76eef244fa2db4ab2c458",
+      "png": "03d2260af684ea0eaaa084b14d6af7f93201527c713378230a194dfbefaa79b2"
+    },
+    "language/ho.svg": {
+      "upstream": "cfdcc6a3251b5c11b592d2c8857985133d28f90e553bffc142936bed5c8b862e",
+      "svg": "65c596aa08f8ec73dfe86608a6e85f5c486fa09e5d39a89b2f4d7a815aeb163f",
+      "png": "12bf5bfc9fb93539dfe01a7a558e17d97e818bd605bc2ef2e1449261c165910c"
+    },
+    "language/hr.svg": {
+      "upstream": "d954283da26633ac58c14b2f51d4343ed0529ad64859f7274f443ec7d9ebc8d9",
+      "svg": "a7ab4df78bf6b6bd4573cc039b30656564d0bd5959077989c64cb463e01210a4",
+      "png": "cdda739571ed8a0601dc5fec15c9af8d09ccfc6c8fc220aa111371714dd9b6d9"
+    },
+    "language/ht.svg": {
+      "upstream": "dd7ec4146ee7a82cc70a0efabd41538c26ae74f0135f04f264fc3b27b05eab3b",
+      "svg": "959484bf48747b9f9cdc175eac6da64ab98574c0be3d322215bd381118012d7e",
+      "png": "1107467ebfe8346324f08bc08bfa29b22f24886f0c77e0de07875a7b6dc8ba0d"
+    },
+    "language/hu.svg": {
+      "upstream": "3799a5f5acfbc0bd735a1e8eed63b9bbd2d49867307f39c4117a6279599399b7",
+      "svg": "7025d130427751ba411352e9af9ffbd248ff1468f3df2a6bc37b3215a4a646c5",
+      "png": "0c6bdef356a10be058c17e24777b30a866bd3b240e7526db6b35f6844674d7cd"
+    },
+    "language/hy.svg": {
+      "upstream": "27b37e2632834bc166afd52e55bd3455ddb6aacaed8fd0b2cac8dd2647cbbab4",
+      "svg": "7bbd356098b958bf8426f5174ccb5169f2105f4a6ee0d91e2fc6699ac192cfff",
+      "png": "4380be40dee8645d365e7a9c1d94c864dead5edaea68a0c0f9db7928855099c9"
+    },
+    "language/ia.svg": {
+      "upstream": "9972209a016dcb79748b51c056ebdb39b2cfa867bb889b9609b9be98be3bbbba",
+      "svg": "9972209a016dcb79748b51c056ebdb39b2cfa867bb889b9609b9be98be3bbbba",
+      "png": "cb2a79978d650957be66dec0225abeaeaac5cab9dc4b7b0b40bc2e531afe1efa"
+    },
+    "language/id.svg": {
+      "upstream": "c29ca8cbf11da8c3a3be9b124cb79b0539e40eec72a95bd62b64a963fcc04a29",
+      "svg": "c8d7eddb5b3f676f0c674219029c7b683405b012fd07a4a25f9a7786ba8e7214",
+      "png": "4531f4a7c34af133837740f6fa6e1949baa051bde92fd872c8265e6a6aaca288"
+    },
+    "language/ie.svg": {
+      "upstream": "4f1cbcef3daa4c4ffc99700ecd4189b83efa5345590f121876a7e7683064f742",
+      "svg": "4f1cbcef3daa4c4ffc99700ecd4189b83efa5345590f121876a7e7683064f742",
+      "png": "f8879ebb130a0c3cd8755c0c5b16aa5fcef054a8ce0fe85394da31b81e993357"
+    },
+    "language/ig.svg": {
+      "upstream": "8481011489c9b6bfab3fc660fe58c2976793ca1fa71e8e74beb3fcc581d305cb",
+      "svg": "ab75a08914c02ab04c98d5b000c028b177b3140b1746ba738bda294d6b4d6f59",
+      "png": "46255d96c23c464aca330b4960d680937172ee813cd4f70cdac9e3386c7925e5"
+    },
+    "language/ilo.svg": {
+      "upstream": "0fa70cae38248e353d7f08a74b0a4e348302c9729cd190b3d5f83b2025d2e7f0",
+      "svg": "25e6ebd84fb3ced1be5d6ef6c31dfbda19ab156eb85e31b3384491e06194160f",
+      "png": "66e566ea6772b1d4e10f07620c06a8071e74aac10ce5914292904a2387dc37af"
+    },
+    "language/interslavic.svg": {
+      "upstream": "a9811fc87e4f1bda2735cf388f41ad68552312ff1af23556c5094fbffd665606",
+      "svg": "a9811fc87e4f1bda2735cf388f41ad68552312ff1af23556c5094fbffd665606",
+      "png": "07c599c38f4047c7311d22d29ab6f73d32baaaa5dbbf93c9235b9bd5428f7b1c"
+    },
+    "language/io.svg": {
+      "upstream": "bec4a6d03717c4622d9028b3ee8d0f1a011f44e28834024a1fd84c0dd8c3df51",
+      "svg": "bec4a6d03717c4622d9028b3ee8d0f1a011f44e28834024a1fd84c0dd8c3df51",
+      "png": "8168b4c097edf89ef9f541447209b040f0cc28a33b8f477cabd1d4d0d413b956"
+    },
+    "language/is.svg": {
+      "upstream": "39754d66c06ad3b8da54a9900164cefc7c8a53569f4092322c4fc7fface51f50",
+      "svg": "13187e2f748309e4f9d95b44dbbc1fc3fd509f0bfeca03e9e20d89c770b3292c",
+      "png": "363adda3a7b33e7aeaa77a915ea5dc8c0f6a69bd0b8895049a19b69f5cdb5901"
+    },
+    "language/it.svg": {
+      "upstream": "4b2e139cad96d8bd33e727f500f5431115bf3c558704017f051ea10fb2ab587f",
+      "svg": "8f3ce99568a7c2e2560aa69cb825ac34a68dd483ffcb5c71a1204d52f882f45e",
+      "png": "348e8163b57486e331ffe23390d30acdfc457512c58507b4a2be5c72ebae707f"
+    },
+    "language/ja.svg": {
+      "upstream": "4a5b76d8b232587713d41af9232d0f31abc60ba55780f92b9f1aad780af64ba1",
+      "svg": "17cea0bab5029d578ee10727a9d9b93ab89720e394241ff6d59b5744d44f3d9c",
+      "png": "4c78660da7d49fa3fdc100d31cc980b25a7567275ccd22d76f8f258b0efbbd4f"
+    },
+    "language/jv.svg": {
+      "upstream": "0c6ed987b91dd02f737a02678f4a79318c26d354356e2f81adeed4b9bbed40f2",
+      "svg": "838bda5e6f3781bbfe668c0da3e63aba356d80f526cf45707d38fc8a29fcaf07",
+      "png": "f8bcf0b73140dd0fde05a7c4f59fc4822e9fd4bb2543da4cabb6068dbf08d153"
+    },
+    "language/ka.svg": {
+      "upstream": "c0126bb3056d262dbcc97ef3eca31170cb7393a3e59e2ab7f7b202fce7f16b09",
+      "svg": "f4bd2b7b7c00013e7ad3542767f733bee19c814fad4860f283791c9bda8c9578",
+      "png": "86bcffbd87ff7939651e193ab15ff4add4a9377ae1082e6b5d3687b26dde0117"
+    },
+    "language/kg.svg": {
+      "upstream": "090363c185b15ad0313cc33e9354413b11685bd0f415ca96aa9d2baad634ef7e",
+      "svg": "36aeb1a1e2d81eaf985cb5ae4c357de127f5d8fc7bb965d31add9e82f39079cd",
+      "png": "8dcca63f520eb10e13ba7a33edee04f6614d94b3ed81a65a0229009b33b383ae"
+    },
+    "language/ki.svg": {
+      "upstream": "240981f48dc93bf4a73454b3b7c99a45fa9c4ddd2ca7b42e5144bea6971744ca",
+      "svg": "bc2e275859dbbd0cd76725e0d2b574d0afc051cd647f9ca569a5697e92885b65",
+      "png": "7eacb838d1dbfcf66de2e468d134b87161b0b0bad3dc1e71c1ba99c7d0da76c9"
+    },
+    "language/kk.svg": {
+      "upstream": "b8a46aa5b5d17bd14d656811197c88bd7ed6134661fcfb62765a66526d19256f",
+      "svg": "059b6bb1003455efc94c13c2b9bb6f2593f1c5cd8a26ac59da5345a7f99e643d",
+      "png": "b3532572b4ef82990f38f58e1dce326830a53a63cf9e04cf0e0df3069681bb1f"
+    },
+    "language/kl.svg": {
+      "upstream": "938992c4deafa4a98ab2b46b902fa426bc8498edf0a2274d11755788242d3b40",
+      "svg": "23d0516beb8247327e6c802b177bd778e76d8969135ed1a1b0a4a9a51dc0306c",
+      "png": "b515de2ba353189c08adcfb44088419c2fd55ad280a5b0cdcd426d89fec7d23d"
+    },
+    "language/km.svg": {
+      "upstream": "0473d1e9ef95d8b4da717625149f9c49097f5158dd1d5e8f1092f360edd0b4fa",
+      "svg": "6d8bd1763024f1765f8160674aa60ae214d0dc4c882e6b58ee57a75d75772820",
+      "png": "58d5bececc0796d12746b5e41e42dd98cb467bb8b6d2f288d41f05935bfe3b45"
+    },
+    "language/kn.svg": {
+      "upstream": "053041cc84396762827117d87d12142fe32e98563c2b371ea6ce8958470a1c44",
+      "svg": "0735c5e113599943e8ddfcdb462ed650de1653a72d1bfa7649da2e612e42d10b",
+      "png": "fcddd457529eaa6cd29f6ee748fcdff847780eb1ce449ae22f6b909a94748a62"
+    },
+    "language/ko.svg": {
+      "upstream": "aa2ea0bbca81805718e9070136d0189d055e913b422c16899b9568a7095f23db",
+      "svg": "a0176d1f7b6aefb13f9233976b017ba8a8da82634b03e8150ccf5f78f4db9494",
+      "png": "08712cda0914e128933e4b8de212ae7c7d0ddaa8a596ca09f079f3cb895f91b2"
+    },
+    "language/kr.svg": {
+      "upstream": "a3e34b596d16f682ff4053e929fac788bafe28e67efa2a06f2fd2055114beb50",
+      "svg": "ec467ce8c68c58f903ae195fef03a334d14b2634dd1f53818b5d13a6700cab59",
+      "png": "253b8b4453c1c0576307f5236f99b449a70a8723df39616ba432acf0da78a61c"
+    },
+    "language/kri.svg": {
+      "upstream": "2b9b4506c6897ed44d0ebfed4828518f144df99ffe3230647e2d4ee1a66a0dd9",
+      "svg": "cf156b7a6363b9746cc98956fde4c288b6baab6f2186e4be4533ac0bd0218d06",
+      "png": "7500bdcd8457548ef71348023eabb6fdefca930adabef824f3c227a842665b4a"
+    },
+    "language/ks.svg": {
+      "upstream": "c3b34fdc3df60c1fc1f0a358d0bd2b71d94d0ca2da7ce98a6032aefceacfbd46",
+      "svg": "09ce75932b7c837f558a50fa0b8ecca818fd6b6060986a3da06fb6a576523e3c",
+      "png": "4c65d724169b929e84098598e0c2724c85b3dc4f747ea4497957178c53b8f9a0"
+    },
+    "language/ku.svg": {
+      "upstream": "7097cbc0d6b1d1a466414c234efea93d4158a598b10f8279bdda843a4c38cc83",
+      "svg": "a6e3dc18f7a7f86782fd0138a4eee6f1528a54be7484f905c0652fb57e47c98a",
+      "png": "4b8007cc9d4f762253d2670b2b4e27a68a72fb2ce6191acba0babdd2a536b81b"
+    },
+    "language/kv.svg": {
+      "upstream": "89f227fc793d9bed71ee76930abaf166ae15acb43f9d16ec9e102fce448acc81",
+      "svg": "fcbb070e8d281ee0956860a22da48eac6066e82112d976fafbafa503a07db41f",
+      "png": "167b243735d2592200efed7e7d2578f8d04fd1d60eedefb60d6acbfd20c1554e"
+    },
+    "language/kw.svg": {
+      "upstream": "5526dda6416c9492f529b8a729fa44ab569e89a525029cd11756a2ce492c3aa5",
+      "svg": "a250f80689d86750dbfaea758efccba34579d25d0a0e70587920932d352365ee",
+      "png": "fa2933b9b4036b5c6d91ee09b97a1b1982c3ab06ebdf919a171f116564e82343"
+    },
+    "language/ky.svg": {
+      "upstream": "372cf841b1787b5f2a1326aa436f5b9c9118c35c32cd963661da39d07a4c5b74",
+      "svg": "b99d0b1cfb5f037a56a026368be18e7919bc55c12898cf6aacfaed121518c0ea",
+      "png": "987708425ff871612daac6a81cbbb397c9325e023841af8bd061e9484fdae7ec"
+    },
+    "language/la.svg": {
+      "upstream": "85fceb6b79edeb57690d30fd4b21f5e76cda250f1b450d3e560ca2b64fc3a876",
+      "svg": "85fceb6b79edeb57690d30fd4b21f5e76cda250f1b450d3e560ca2b64fc3a876",
+      "png": "83dd14205de065d8c51580758bc3b59efdaf12067f4bc87fa300048609bd2257"
+    },
+    "language/lb.svg": {
+      "upstream": "c7f1705e183c553c35e636d0f439b1fe744d34759f945d7f7b1b4a4793bf4393",
+      "svg": "1672d81e115a4701d76fad6fb0d2ca6136ebdecf435c413652cbc79dd9dbb28e",
+      "png": "d2e16dde470aa6ca298d5ef5f20727bff9e535b4f9765dcada320ca1843e6eea"
+    },
+    "language/lg.svg": {
+      "upstream": "33f621ada3d22e59e53f627bef41d17aea1bf2bb6601625f11d8e3c765ae06eb",
+      "svg": "4e0dd4bd3f3f16a58ec0a0b166cda5bac479eab07d49780c69ba82256146bcee",
+      "png": "98b088a06c1732dff116d177a378ab9125504d2ad31dd7f598a152b1a435fbdd"
+    },
+    "language/ln.svg": {
+      "upstream": "090363c185b15ad0313cc33e9354413b11685bd0f415ca96aa9d2baad634ef7e",
+      "svg": "36aeb1a1e2d81eaf985cb5ae4c357de127f5d8fc7bb965d31add9e82f39079cd",
+      "png": "8dcca63f520eb10e13ba7a33edee04f6614d94b3ed81a65a0229009b33b383ae"
+    },
+    "language/lo.svg": {
+      "upstream": "11581145ae220aee471c5e058bc201ca0c0e085b840980c69137808d6314f20b",
+      "svg": "17b180f2752f18285fe05208e23ab59e0cef661f84668661c193947c4de16e71",
+      "png": "6ec42932e40cd4ffb21169a0ba8f46e1ef35a068fdda2d9056915c476dad64de"
+    },
+    "language/lt.svg": {
+      "upstream": "b3a9a58adcd0b8e5a7790ce52039c8fd14b21c7c13ff6d6799286d2e3ee34ef1",
+      "svg": "2d943c53008ffe259b114a5fd3fea23d0db45cc78f5a1d92a38258ea5fa4ceb7",
+      "png": "61c783b4edebf95dcbde087f9d013f148097f5634581b39c1184d520869e79cc"
+    },
+    "language/lu.svg": {
+      "upstream": "a7537851ec8eabf0332c20e14a3de7a257abfd7a04d2f8d95190bafa9f075b1e",
+      "svg": "34588e3aeba28aef866421df625349791eaef361e5b39d9274b56b0a58163517",
+      "png": "1c84a8ce24da589ce96910b5e63416ad9dafab94fa9db4c428acb53909db5746"
+    },
+    "language/lus.svg": {
+      "upstream": "164d7f40aed2b144c4af2d36fe835850063434094ecb0e0f3fed8600d34dd645",
+      "svg": "d7036be784ae85bcd99a254c8a1c6f3432c77e30487bdc07e2ea9210afa4e2d9",
+      "png": "3f3e2cd1f50ea334d4b990593e6ade514fa0097639446ca6269ac7bed1a16098"
+    },
+    "language/lv.svg": {
+      "upstream": "dcf3954863fd4b9215e903503158810ff483ba8e5db345de35605e2e8f66666c",
+      "svg": "0cebfa5477065b0ae7c949f52075857c1007421cfaf54c972074a81d16836cc5",
+      "png": "012e1e3995256bc9945ce0d23fc20ef8021a4b63a57e5c749a65407e7d9d8ed3"
+    },
+    "language/mg.svg": {
+      "upstream": "1f272ae106d27512a225c3b8bdf580392c7908660d3df9915819ca683aff5efb",
+      "svg": "4cfd60fe92e4838ad891bc52fb0c8961f1653e77892d2243aef93a2f872b0520",
+      "png": "fa639369cabab8d6ceffa3a02a641a7724b019886183c08fc465322dad3bcfdb"
+    },
+    "language/mh.svg": {
+      "upstream": "5946961ac73aafa1244346feca6d25becf3d2a68353a5f65ef686c43996586d1",
+      "svg": "dda400c6acce6c7ba7c9ba395d863ae697e33438a493767e399291de75f83a3e",
+      "png": "857377b37b5f308f42cfb015473e2ab83085c15901e6837045ad7c204dc3da13"
+    },
+    "language/mi.svg": {
+      "upstream": "0f8c19dfdd16e529fb536e05e7eaa3e35c17b9451906ade0396f45f0d15d3618",
+      "svg": "27d97c13d5c89a581a2543f62be554e6a5d27b7e7f88cb8578ee261faba214f7",
+      "png": "ab4d3f0e1b8a226fb6d31731beaefd541690a86c04bc916131b4a2a69d13bcff"
+    },
+    "language/mk.svg": {
+      "upstream": "a10c8d69923f8afc4dbf5c077c246dcdc6d6505ec30433117efd6a490201e611",
+      "svg": "c92d0dd7b2193fdec323e076ea98bc52ee61f419c4bc935a8b1297c99ae8c354",
+      "png": "02c581764b38a9cfe2c038e737ea1067150b8136c80ac3c91d05716bac68723e"
+    },
+    "language/ml.svg": {
+      "upstream": "3bb1e071082b405c1dffd9ed306d6390cde845949a71640769d33a7810fbfe9b",
+      "svg": "4e63f325af7ec04f8a5b66da08126274cc9f7ffac12f09e04fedf544135cf86f",
+      "png": "af3ede43cf2b6436a37eed77b094bcbce2e498577ff8d1c6b680ba373f4a11c0"
+    },
+    "language/mn.svg": {
+      "upstream": "9d7e799282a69aea753ab5a284f0ddbf69e748b8810d5e663580b7ed7c31e29d",
+      "svg": "8e7d931ba3565d2555cc864603d2a3b83bb0b79f99b2c3c955942236f5abaac4",
+      "png": "fee186a4e4632874999736919539a5b7bbaff527c945baa8731750758bc9e49b"
+    },
+    "language/mni.svg": {
+      "upstream": "d4c3199f3611e9dcd637d1e10570887ba42a8cec3fd7b483c4332f478edba0cd",
+      "svg": "4b87923991e5e3ab16321bd94f8df6a21e9ce429a3bd48807fc11f72ca6d50cc",
+      "png": "9b02754db2556ca8b42094ca88096d231717db59c00f0e9fbbb17130fc411d13"
+    },
+    "language/mr.svg": {
+      "upstream": "aab8a3330c34fb8b3c86ee1b5fab44beee0e675b53691aa32e72936b9339e3c7",
+      "svg": "aab8a3330c34fb8b3c86ee1b5fab44beee0e675b53691aa32e72936b9339e3c7",
+      "png": "7104ed77ac97ff94fe522e4f1d3f748e36c6f75d32c33af8283bf280fb458b73"
+    },
+    "language/mrj.svg": {
+      "upstream": "e98c1bae8b84261b7d335630d9bcfa843c6f5d8928bc80bbce949df35587d960",
+      "svg": "cd36b52bccfccafb97f3b40692e9c1f02560ec63b19ae4ce2128831b9687472f",
+      "png": "cbf232c1d4bb467a5ab5e1868905bc8d029798657f3ffeac39a4a545c96c47f5"
+    },
+    "language/ms.svg": {
+      "upstream": "1c90db00d60efc9650e6fe617af6be89fbf5e94e22579280ea83b992c7df2d8e",
+      "svg": "11ca22cda5e07ab24eb126f19868436c1dc9bd553c6db02a1c275a5d3ee71749",
+      "png": "86c8e6dd0b47ee477364a56a2a47fea70d8100629eca9120fc34d31ffef26828"
+    },
+    "language/mt.svg": {
+      "upstream": "361f5542d0363a8c8f3e3523fd0e28e6d75431b70e334e047a75b610780eec1b",
+      "svg": "22d59aa70f1db408b992b8a347a17ecbc664c331dcf6f4b7d1f7e8ad59161e81",
+      "png": "72b15059d56cf9153b7e4eca6332a5ac36dd971e435bf03e7996a16718a8dd5d"
+    },
+    "language/my.svg": {
+      "upstream": "edb29a8094d8b7b287d6cc55baf38b1d7da7c66afbc447f16423d522f8a4b86a",
+      "svg": "0b2d6de96e08eb1456400c08e8eb81c0a82843c6c38b908c06f786691738a5a2",
+      "png": "b781cf2e498bdd08b88a670145029ee6f059e73bc89a4e9a5aab84c74364ce71"
+    },
+    "language/na.svg": {
+      "upstream": "c52afb58a69305c5bdde7de93563ddce8e30a8f65075de4e399e8510c6ad3e36",
+      "svg": "11288dab6791fb78dbde36308e0eeac3a7dc195a57fc17ea8af218071b938f6c",
+      "png": "a683b85b1d48c70b651db0eacb84fe91a3b99fe4e3ef0c589e10a45d59d560b9"
+    },
+    "language/nb.svg": {
+      "upstream": "52a301c71fd595939f213125106972919a94d82c746ee778c05c3b6b820691b4",
+      "svg": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "png": "6d41cc0b940999cac57d78a63849e935558b6ef3f8489d7faa8fb287f4a666bb"
+    },
+    "language/nd.svg": {
+      "upstream": "950106fb2d42e6fb043b6c76af8f383541ac125ba278e57b3602f4762b3cb21c",
+      "svg": "fbc6570723d3f5b3369abe46df81e62bf2a4063d205d8ef1d7da14b1e1b34bac",
+      "png": "2816bd2b125ad36af5f7d96d583ad481d35c6980fba7b0943a1b86487b284ad4"
+    },
+    "language/ne.svg": {
+      "upstream": "8eef152d98b95a296252626b92d7d29c61909672770f2c862a89d1dadabfdc61",
+      "svg": "1eacf478bc28d332e7b271ba35309be2b008d7930db735780f3c8b6865d6ea53",
+      "png": "085e44da19ec86e510a10bd79521590149a6977bbc95b064f91d431808f7381f"
+    },
+    "language/nl.svg": {
+      "upstream": "9ececd87c66dfa21847b0900bc90681227a703aa4944dbcc96a8d79d22be29b9",
+      "svg": "0f226a654db8f6150da746d09fea6f738d4cbd7cef54c1ded5da0f1fa9b07a92",
+      "png": "9944639d0c6e432b78d5d5ce75d619272b3df7c563cbc0bfb97796d684820851"
+    },
+    "language/nn.svg": {
+      "upstream": "52a301c71fd595939f213125106972919a94d82c746ee778c05c3b6b820691b4",
+      "svg": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "png": "6d41cc0b940999cac57d78a63849e935558b6ef3f8489d7faa8fb287f4a666bb"
+    },
+    "language/no.svg": {
+      "upstream": "52a301c71fd595939f213125106972919a94d82c746ee778c05c3b6b820691b4",
+      "svg": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "png": "6d41cc0b940999cac57d78a63849e935558b6ef3f8489d7faa8fb287f4a666bb"
+    },
+    "language/non.svg": {
+      "upstream": "e39970f26a8d1c903b8cf73614994f1b4d926f14a3cd3e22a41d64574fce3f0b",
+      "svg": "e39970f26a8d1c903b8cf73614994f1b4d926f14a3cd3e22a41d64574fce3f0b",
+      "png": "cda0012fcbee36016f7a091680867ac4f5fa5970bef274b317e870d3edd0a949"
+    },
+    "language/nr.svg": {
+      "upstream": "6acc439c8e7b33661a5da89e6e34fa57491100327d17a13e39338bbb28841a00",
+      "svg": "895a8a071362e15239351e492bcfd369620cded26ce2f75e5b607c850fdc269d",
+      "png": "207cbd2d1148b4241279a870101cf662296a2f6b7651e31b9615f5ba4dd40008"
+    },
+    "language/ny.svg": {
+      "upstream": "c18573d93363e88397869bcf6b82a217b473f0ca1647e2061cbd5f78df778432",
+      "svg": "2ab1a258ccae0d59f5a02c65ce6afecefeba18309c72331861bee0abee64e680",
+      "png": "c1a76793b1b331e2b973ada51eb317d82210ecdb44df4d1153bd0a7a66a2b924"
+    },
+    "language/oc.svg": {
+      "upstream": "c8609695237520269e254abb8309186596ca78bc7287385c09f8f79c2d72e129",
+      "svg": "1ded5eac1661271f8a5542e7a0d4bce494c087f39658f76b3a71eebb235f9892",
+      "png": "d1b0e47d72b12103522578ce9a1100313b9809db8f394c001b3810757bd5e2e4"
+    },
+    "language/om.svg": {
+      "upstream": "97c8d58e1befce083c17a49611b2f33118016ced62cd32da19c321d0e630f0b4",
+      "svg": "698bdb70c79bc79463416672333bebfc79b10c890535b92490bf45389a670b06",
+      "png": "0d65d4581dc51e7248fc17f8271b335711bb936c324e91c10c842cbd55de1d7d"
+    },
+    "language/or.svg": {
+      "upstream": "c4184312a8484149036d3631d61827d9b64eec3485ee5ad4b8d5083902fda049",
+      "svg": "3c7ccf2eb9ea2cded9b7d3586969e20bc1270f747f9faee4f674b673474fb27e",
+      "png": "f9dacb10a63a41b41e70756c91f35ceff0c8f5070cfa5614d66d7f71bb4d15e1"
+    },
+    "language/os.svg": {
+      "upstream": "efc1a8997e75916480b86bf5c97fa2772f6c26e06454df3a6f0f8ca2b9ac6da6",
+      "svg": "502674c6ebe7757628eb1a53ed62fd2dcfed04e9a89c42cef34232a60e6cd6d6",
+      "png": "6e25863ed2c90f7315fc264f05633fc446ff6a2ed6b4897ed71405f5a81a1da6"
+    },
+    "language/oto.svg": {
+      "upstream": "31637bdd76699eb2b73272cff0592ddd8bd10a899714cfb1410521e884507876",
+      "svg": "c132b56c3385056bde9a6d45fded7296c648c2c1cb7ab9277a473ee7760ef940",
+      "png": "385aff32dcfaebe4043d681288e15eafc0ed6e6bf25bd4e4c663d735db03b01f"
+    },
+    "language/pa.svg": {
+      "upstream": "8db7966af5a12a54e34e0f3ff1451f742de446ccc15d7f1b8e797e95667822ab",
+      "svg": "2ca4c5390345dec3c0c86d73c1f40e798027600ffbb5a96653f7799a7f71896c",
+      "png": "41f6c80411242980bd656cd52df5a02ce6603c4d4bea4c3a875c71e00c34d41b"
+    },
+    "language/pap.svg": {
+      "upstream": "ecd9091e477b1ab4f84229d7a9ed669be513843b750f40e9578dbee0467f6160",
+      "svg": "1ee6c2824ae7202cee8134e210a09ffcda86b85b2a589139b439ca4aa198edab",
+      "png": "65b0d941f6e265568acb702eb1e589e814dd02c1ca4b98bf0ad6e4c6c866f3a2"
+    },
+    "language/pl.svg": {
+      "upstream": "780e8e7c32bb1982b3bb55c807cb9eb8597cf53249a75f40e8cd0bd6b3ad241b",
+      "svg": "ce234b41d725be3ea502dae7cf23e9c34d18b6e14f9e1f2de0fa7231171eb61c",
+      "png": "f0a1a7785184542debe8416a66d45fe7a08622530f16452bdd26206835e52693"
+    },
+    "language/pms.svg": {
+      "upstream": "a7893cc392c30c5e4a01c7caa439e966274df282377d08e312c47ce8a9cab1da",
+      "svg": "1705322414acc396ac446f402f5df96cb3eaa78bc25670c13751db8401e61c0e",
+      "png": "ce5bb4e7fe0de911951e875e54b899a391e18444d8a1d92589c67c333c840796"
+    },
+    "language/ps.svg": {
+      "upstream": "b5d0c96e015490cd901c0fea57985bdbceac0264517be06eb444bb86a053a82b",
+      "svg": "2e3631fedb5c4f8cd195ddd2d8f8f8eb6b107e3fd94f2ef1d619eedd4abddc9b",
+      "png": "c7d79dd6201590bf808233d7d391106780234c5c9e3078ca4224a226abf8b93f"
+    },
+    "language/pt-br.svg": {
+      "upstream": "0dd39da55c3c02597e8d22866505080fcdf9d111d6458e9a8e7cf494fb89a6ac",
+      "svg": "0dd39da55c3c02597e8d22866505080fcdf9d111d6458e9a8e7cf494fb89a6ac",
+      "png": "385e44f4dab9bfe0a86a61c7d072c27e4239139e0303d901816214d02b785830"
+    },
+    "language/pt-pt.svg": {
+      "upstream": "ee74fc9107aa6d171889f81e0add4d9649282061a68679c7a3e4201de60a60b3",
+      "svg": "94f8cd284ba5e9e8e386396e116a607780e8d330f74aae1f4940d6b0aecbd265",
+      "png": "cff1b91003ec2b1ffb4c15450467eeefdf92c81d999eee62f5ba5da211738760"
+    },
+    "language/pt.svg": {
+      "upstream": "ee74fc9107aa6d171889f81e0add4d9649282061a68679c7a3e4201de60a60b3",
+      "svg": "94f8cd284ba5e9e8e386396e116a607780e8d330f74aae1f4940d6b0aecbd265",
+      "png": "cff1b91003ec2b1ffb4c15450467eeefdf92c81d999eee62f5ba5da211738760"
+    },
+    "language/qu.svg": {
+      "upstream": "1fd62c4c1307aec057269607562e7d97f9b5010cf74b583d6e770da3ea0e4f49",
+      "svg": "5a4d3b9c94f1d01cb0d0056fb166cb3a4e285bf37e4e63ac71028ca662a41c2c",
+      "png": "8345666edc7c26856a30f133852c9ae62c6549fc0a6670ccabb93ff7561a8870"
+    },
+    "language/rm.svg": {
+      "upstream": "5111c9374d67bd587627f3de23c0b115a79b636b16ae93f0b0002b55e308006b",
+      "svg": "03b0ddd6df0e54c7afebc7608e1749de0c08f81dfc5402ce80320a84cca7c2c5",
+      "png": "15ab817f3cba12e55ce210d91647b1890e6b42386293a11504365e6eb6aacc11"
+    },
+    "language/rn.svg": {
+      "upstream": "47bf09b25091b26601f6b900218ca8fcb1e8d7b9a8826e3fca0ea081ff025ff3",
+      "svg": "b66fbf18032dce33ed03899afaeda2477f36bf169c26e4f0288d92b61b4fb6d1",
+      "png": "2af369a3909d27b1982044081b4079673f8b3c5a4d2e413c5a5736863de1bbcc"
+    },
+    "language/ro.svg": {
+      "upstream": "4302b152fadd5c095330e99a082af83e7ebb4d860ff3d1ec73ea3f8a84a118e4",
+      "svg": "376910899aa5224336c13fa606a836f091de8d021feaacb73e64ee8237af190b",
+      "png": "f4a296ffcac84a4890fd2a0111e230d4dbfafa4cc29408def3646a80556b8619"
+    },
+    "language/ru.svg": {
+      "upstream": "e98c1bae8b84261b7d335630d9bcfa843c6f5d8928bc80bbce949df35587d960",
+      "svg": "cd36b52bccfccafb97f3b40692e9c1f02560ec63b19ae4ce2128831b9687472f",
+      "png": "cbf232c1d4bb467a5ab5e1868905bc8d029798657f3ffeac39a4a545c96c47f5"
+    },
+    "language/rw.svg": {
+      "upstream": "6ab14feafaae189d7a586d30c71623861af6f0b02dd5c7c3f6b4081bd190cd57",
+      "svg": "2b45b5ed15eb753b4762c98dfd5a221ed98c8216b63b2758fc85d5da29ee6070",
+      "png": "99378612aa9d1bef037fa835f8738cccb41a276a42868db175752c8b61cb4363"
+    },
+    "language/sc.svg": {
+      "upstream": "91ac5e573cb571a1f44dbd355c77d4257323049b1914e9828a250fdb7d751931",
+      "svg": "144d0e540f039bab9c38e347a621729b19f1d7acf92e82fdb495267de0632f71",
+      "png": "9fc24b33084bad790704fd8c837a8b92ed81e3a0a0db8a1ef7ecead8f265dcff"
+    },
+    "language/sd.svg": {
+      "upstream": "8b6bd00e398a5981a639ecfaa6e54db9817ed0c53fdebc0834b926a4703fdd02",
+      "svg": "09e37331a23adf6b50c9f9f7d1d57030b4a42cd5a7ea62ca9971ff070d2e6ef0",
+      "png": "3f79872ccf5bf969a665d149e4ed0882123e751aefc8ac247b0cd4e08a91f87a"
+    },
+    "language/se.svg": {
+      "upstream": "574b17650a777abf6c5ae8748d013932b443f6ddf2ba70833e07a49c5396cd62",
+      "svg": "82a2c5a998a090959715194b80f4e01e14ae5d72d2873f456c2bb422f0172f73",
+      "png": "a9ecad126deee78fbb4f10aa0e7e2d595b606461e2e39df58f3c00e7076ead7a"
+    },
+    "language/sg.svg": {
+      "upstream": "486813954e2547e7befff0f875090888bf90d212a8abf1703a5da08c0475bdad",
+      "svg": "64800988f43683be4b4fbcbe1ab8f2723ecb2fd24aa25c5033798270e10ebd64",
+      "png": "e1d1545e86ab5a5adb4e266e6cf189d68368483c94f9cf3aa0b52149150b901e"
+    },
+    "language/si.svg": {
+      "upstream": "50df93c5ec4071b583231da9e0d3d413100bc8a93cb4f952fde63ea74d5906bf",
+      "svg": "0199463eeafae43277b1f0915bd6559e0557f3560e4ba0be11338530485edfb5",
+      "png": "28166b6a32b3f99058513b29e58b907b95848cddaf5a0078a6f62172ac4cd287"
+    },
+    "language/sk.svg": {
+      "upstream": "f43ba4ed88ac14bf69e7e275e14cb9c1c1b99c1df2d6957bd31322eee8b23067",
+      "svg": "b5c06dc8282fab6642e952662ed1ebe5af137d83be6fcdee30a3b46173214870",
+      "png": "a86f08801ea930d13e0dc9acb5adc4c9b45f0e717ddd624a6aa3c80319503cf5"
+    },
+    "language/sl.svg": {
+      "upstream": "e3b8b26e49a45b8af48128b22851729a27fe29eda0e92c2a88605c025054ee40",
+      "svg": "efce6698d4de9dbe210728c899c40b4f1a79a8c2d0cd2677f0bf5bafb3276bd6",
+      "png": "da06c749a4f7fe7fb168d247edbe89566d4ec72477a818284ad99fb1e9cb3e64"
+    },
+    "language/sm.svg": {
+      "upstream": "145d6f8dcc299915ee652595e3772734e34b6defc5fbe022e1c3cfb3f41318f2",
+      "svg": "6895e30583a6b2862768dcb7245f06b86688e35290b97127859c2c40e6133240",
+      "png": "c80a9f330c74d170c20ec9c117ab3a8a1d0ab59b6abf0f5c3b11683271a1aaae"
+    },
+    "language/sn.svg": {
+      "upstream": "950106fb2d42e6fb043b6c76af8f383541ac125ba278e57b3602f4762b3cb21c",
+      "svg": "fbc6570723d3f5b3369abe46df81e62bf2a4063d205d8ef1d7da14b1e1b34bac",
+      "png": "2816bd2b125ad36af5f7d96d583ad481d35c6980fba7b0943a1b86487b284ad4"
+    },
+    "language/so.svg": {
+      "upstream": "affba00ebb7531a25a9f1dcb96de940376119d5684f4b157fc0978a9d3452a60",
+      "svg": "6e348b166eb69e04b6d9e9f91c0be37cdd83f19347c5efc7568804068b858624",
+      "png": "55e283c0d3b8f6e4b145635764e32cf85cff0a63221a8d2b3a7935daef2fd1ed"
+    },
+    "language/sq.svg": {
+      "upstream": "8f9a27afcf5005916473ce360e097a62156feb9b4372b577d61ed164fe542231",
+      "svg": "17eb797a77f9e77adf95f22e7031daa56dd10095142d3d7b59d0cef21dda2a9a",
+      "png": "5c3798105bd5e5f38653b34695aabec02fbfee1e836edbf7c108cedaa7e6857f"
+    },
+    "language/sr.svg": {
+      "upstream": "8940ba7f6b85e9e1bb61f732aff2805b8ce58799aee839706a5809f654c76bec",
+      "svg": "8f77bd8d324095595fae98066f3980a1a6a45136c8ed7ef467f5c1c390d962f1",
+      "png": "7651312e7f588085e0d9a96b77a6bd70e9678d3bc5d87b533c796c0e3cc88f46"
+    },
+    "language/ss.svg": {
+      "upstream": "c30680cb709937c6bfad976f300b997f5bd4c0c76008bd480975aebad8f0fff9",
+      "svg": "05840a326107af284565c66e83ae5d75fb4e0216a2b34695c60ee20fd9472998",
+      "png": "ee62f57b9a5f7ae93bae9a31532e372511d417510d2401904103f3efaf5ee960"
+    },
+    "language/st.svg": {
+      "upstream": "b92bd7ab7868ea4e6b879bdd6ffd68a5d6f83533e9e9bcb48912ec98a567e651",
+      "svg": "8a7915c94c93fbbeee3af90447257267391600fdbb0a5e7e614849ab7ab7f960",
+      "png": "8a1d571a7c5d9a08983085606e0790ce4ebb95538e007d11f7f0d1b9912ddbd3"
+    },
+    "language/su.svg": {
+      "upstream": "a3f79eb4c085a6b4c6926e52843365a594a38dc2ab4f33a9f88cb1fcacf3ec6d",
+      "svg": "bec5313c5f3b2f540810810bf09531b0838012384ab3c112f99a0db214cfbd84",
+      "png": "9ab5939db311a913d8fdfcf50454462cc8bdce64b2a79940ec8f1144e833cd30"
+    },
+    "language/sv.svg": {
+      "upstream": "aacf52c1d20d151e37d7905143f2056da7d52875d9d56bde4bc71149c7184c1b",
+      "svg": "aa99b810a0fa665541f0c59bb1d2006bf91169a4b37e13ac3f0eba99a77e13b4",
+      "png": "025c7b83cb26190203256155d84018d00c8e524e62692a5cb5d85c57523cab5e"
+    },
+    "language/sw.svg": {
+      "upstream": "2987c334a3707f7b7cd211c3572165160d4b44249afcf513d49cea96d755055d",
+      "svg": "a7c07574a435ae1a64fea57b0186833f3bae9a0854c3f84700e6b55bcc826f74",
+      "png": "d3e8ed3b16b4e10010a3bdda6b3bf82d9a78882e42afa44d77ebde47f8d55102"
+    },
+    "language/ta.svg": {
+      "upstream": "a94858570a0099b75e3c234151622d0f4748ab22fdaffa3fce9c08e2529db908",
+      "svg": "87f06d8cd7fb694edbf95cf92cd6d2e47336694478399f144cd0c466983a2f8a",
+      "png": "0fa69c6900bd5924008488978e8a51cbc81f47ab0ff363967b84e8bde22f8a18"
+    },
+    "language/te.svg": {
+      "upstream": "1f82482dfdbc48958d23e3cf61f972bfd210e1dc2c91d0a22e07d655995edd28",
+      "svg": "4d505e852f01878f09600670557cdfcb4fb25bfa6b1fe54fe95b04e543073a5d",
+      "png": "8ac78eb8ddc1bc3d227dc2f7ed77c2a8b3167c71c47cc6e626dc1c1212a0de44"
+    },
+    "language/tg.svg": {
+      "upstream": "fc1d30f26f82130c0079a6fc58deb4d1a5a16bf25593cbabe5006c452c2b6eaf",
+      "svg": "d6fe9b1878cc076dadeb2808149152e139c58c704e74c2feb18582a377bd2195",
+      "png": "8abd466ca19299c295100c874791cf4076d816a7f27d39e743f8fe7485690a90"
+    },
+    "language/th.svg": {
+      "upstream": "b004ad93231bd230dc57d9af00fbb3266f3f953ed3594eb197847d9b9a06dedb",
+      "svg": "ef842ff877873b4438f24d06d618c0e567832eb538c2b6d2f83c5052e94db237",
+      "png": "d9136e32e442e57f43ed580caa2fa8a810e7d92320624c88f8a48bb295a367df"
+    },
+    "language/ti.svg": {
+      "upstream": "f82f9c6d203a96c24b8638c47f96dc9f74101d6b83cfeb849957800828c7f380",
+      "svg": "939e058f9b7d3e288a961f94eca96c52f8437a0ea2903373bc797add55b2aa16",
+      "png": "2562e07aa5b5a54bf33814d6c0a56c9023c57d1dd5eeab6a8f2eca7024453634"
+    },
+    "language/tk.svg": {
+      "upstream": "b1b0c138115bdf21af40ad6aec2d70ba436b8809899ea75bfb1551995dbecc72",
+      "svg": "f252dc93492ab201bcc4719a1868e31ff221d116fd6c453bb56a4c7a9b11937c",
+      "png": "0c5da0be134ecbae08c2d3d1358325491832c16719ee0e91e9095f68760e26e0"
+    },
+    "language/tl.svg": {
+      "upstream": "0fa70cae38248e353d7f08a74b0a4e348302c9729cd190b3d5f83b2025d2e7f0",
+      "svg": "25e6ebd84fb3ced1be5d6ef6c31dfbda19ab156eb85e31b3384491e06194160f",
+      "png": "66e566ea6772b1d4e10f07620c06a8071e74aac10ce5914292904a2387dc37af"
+    },
+    "language/tn.svg": {
+      "upstream": "580893eaba4f11b348aa8b4679bf8932c2a186618a1718b6753e984782ae76b5",
+      "svg": "5876b4030c09f8b33c9f5ab764762769e5761583327c0b2c62079dc08ce5d075",
+      "png": "87b2d966835f6943d773a0c8dc1322b850fa2eca0be28f1584f18f5b08cc43d2"
+    },
+    "language/to.svg": {
+      "upstream": "64abf47c47b89b447d7f1d19957b67c4d1541ccff1cfcdddd7326485d8176c69",
+      "svg": "cc03a9b7ea43aff60e1e6578406774dd8de475f9ea7cd1b0c497b62b4f472b2c",
+      "png": "78652daf76464d1d17bef851d26e7b3a02ddc5b0d6483a08e9e1f55b4a580fd8"
+    },
+    "language/tr.svg": {
+      "upstream": "553c5e900c7c74feb62afd961fe66996ca0dfe4bbeb92842df93dd57ee162f54",
+      "svg": "eb77f68bb3e22001f7ed4b1c844d6cd6cecd36469bf88380a56427778e3d2a26",
+      "png": "33645a9fac2a7515271fe83c0b7e16be8dad019f6d9d51c353d5d541a75b4fd0"
+    },
+    "language/translingual.svg": {
+      "upstream": "e814d2b4936ec22252a0bac6a558b5cafa4bda94c4d58403e9369d3a544a1873",
+      "svg": "edb678d18f16c3326f0a6b97f2ef80df0140dcf8af762f5433221fb7f316fa4b",
+      "png": "5b78304cec7964900286ee0b8e608d42cf44c16666b69635569018367e7a2220"
+    },
+    "language/tt.svg": {
+      "upstream": "a372dd0b299ee73e2325e1e46bcb28a62d1855fec83a64b2fb82a34ec4e230e2",
+      "svg": "6e7d97bc01d210d7bedb7daf270815fafc95321a8ebef16312b878de78fd57fd",
+      "png": "b085fbca3fb07fa42dd1322af31652d8c2b0b1e1e947ecaf7a6a9c113abcb848"
+    },
+    "language/ty.svg": {
+      "upstream": "1e7370515bf5a25267758c106d0c9b54f62f818b131772201bc86698b2d6fd26",
+      "svg": "3a1736128337217b66692eafd0ae6b42c2394636769db711d3ef0c1358f8dedb",
+      "png": "d437eb2417907474189819b1e065c36048e77b9a6826066800892078bab92363"
+    },
+    "language/udm.svg": {
+      "upstream": "0aa439152346202721eaee6991ee102a51c21d66a4aab9ff2ecd7dc02cd2c204",
+      "svg": "f810ba5418a50068f789936c5b43a4339cd7d88c0f934e2b815c412e4a0f036c",
+      "png": "409d3f81ff08e99172f5988d631684dd19c3246b6bc72ed7ce672e8c8fa0fae1"
+    },
+    "language/ug.svg": {
+      "upstream": "c11ddaa5c5bfaf5b5c4152b17133175efd6dbbb9c3736c8b46a882e6c5ee5c8f",
+      "svg": "7415cc5ea4f91d5c99d951e907a22a2844d39f8ebce6e0ce2efc83fbdf661613",
+      "png": "d5a19c5fb19e736364b0f5661da62907492c8bf6977ce401b2ae082ad12be32e"
+    },
+    "language/uk.svg": {
+      "upstream": "ca21b3892efbbf73a608477aa6add1e57c7b46be4d52558f31b50610601c81a0",
+      "svg": "e6dc4d24003ec8f207d345280f8e3be96d749b88227afd61bae75a7b2be10205",
+      "png": "d7d0e565e9a0d77296c3287918185ef5aeef0fca038587258ea2695a3df83923"
+    },
+    "language/ur.svg": {
+      "upstream": "a3c32e100005eaeaf8a4962bbc02e64638a1e2d422eaa3662dfa35cc7e2eebd3",
+      "svg": "3fb630a0aa9c79b1841bc5195a80c305e56ee6c3f24c49e1019a17f1e8d6943f",
+      "png": "fc5746555b67eafc0db2dd5c4e4f3e39a2e01a74fd1f36d799f4836772877c40"
+    },
+    "language/uz.svg": {
+      "upstream": "55de8a243d07d667469985ccaf2b637845e6220cbb88fab3e57dccb8be2a197b",
+      "svg": "d058391ed4f7c197c8ab92192fa4d5f764cd951f88eeb340bf588f65644a7930",
+      "png": "38648758d98136aff2771a2d9df285597a814c5ea947ce8546814583898c7a0f"
+    },
+    "language/vi.svg": {
+      "upstream": "74046d3183a44641aed5a5d24c5e1746b41e6e2c079759ec2619111981ac4f6b",
+      "svg": "a560ad179886f3909c7248372466c6769011bf7d521e86af3ebefa2106cb70dd",
+      "png": "6f02884ebcf312bce96473614d2dd53a135dc20920a7a5248a6b618ed412dc60"
+    },
+    "language/vo.svg": {
+      "upstream": "6e05c6090446a1ee3882eefb58a870527198a2eca9d86b5e4c88254b52cfed46",
+      "svg": "6e05c6090446a1ee3882eefb58a870527198a2eca9d86b5e4c88254b52cfed46",
+      "png": "f3432bfe0535003ab6a41c7fcd5148cca7b3448e98318d084a4274d6967c453d"
+    },
+    "language/xh.svg": {
+      "upstream": "6acc439c8e7b33661a5da89e6e34fa57491100327d17a13e39338bbb28841a00",
+      "svg": "895a8a071362e15239351e492bcfd369620cded26ce2f75e5b607c850fdc269d",
+      "png": "207cbd2d1148b4241279a870101cf662296a2f6b7651e31b9615f5ba4dd40008"
+    },
+    "language/xx.svg": {
+      "upstream": "5a5b2f7cb33e914f610709102d822691d2d07411effa66ef50b8ff901b709535",
+      "svg": "3b7c8181195e3729b8e4e1ac196015d579162ac1aaa01f774eeba434f82c1ffb",
+      "png": "616cdd6f1a7aad4e1531693a7b21a10936ba933c8a1de44756118787f1db68fd"
+    },
+    "language/yi.svg": {
+      "upstream": "74d044d111f456b9c5957c2597e186da3d2f25c73ac135fe45562244a5269019",
+      "svg": "74d044d111f456b9c5957c2597e186da3d2f25c73ac135fe45562244a5269019",
+      "png": "2a3534bc184a79a82e0a7b6d1210c3479f34001cb7452e55ba38f82b827dda26"
+    },
+    "language/yo.svg": {
+      "upstream": "635aaa2295f74e5245f29d920249a83ce5c225608bbe0d0a687ee19e14a49ef4",
+      "svg": "d9781cd56ccecdd320564fda28c9720682642dc7d3812cd11478bd1efbf0b735",
+      "png": "962568bff57ba70d21d45811d4433075588ca3f030c4ae6c0cecbf76ba36ecd4"
+    },
+    "language/yua.svg": {
+      "upstream": "5105d72d4fd707af5b300c544ca2a3e69f54857f1c01156a68459cac9ba35a0a",
+      "svg": "371a972eb6aa41682f1f256195afdd1e3ac1a417ab2e47b453427e1054529c13",
+      "png": "d524bf855240eed8183d03f16c326282c34b34085ef2822b6c3fc2902592330b"
+    },
+    "language/zh.svg": {
+      "upstream": "40772da50276ca7fccb5b0e56ac0b283536e092f195bb976dc03f2030ee9c5f7",
+      "svg": "73d72f59389845361b0d59623fc60b0e47ebd6c9623df706e8d8b079baa3af64",
+      "png": "c321acaf4c8d4f432fbed6b19b8c3ddf09b685b34206d0582102801dd1dea528"
+    },
+    "language/zu.svg": {
+      "upstream": "6acc439c8e7b33661a5da89e6e34fa57491100327d17a13e39338bbb28841a00",
+      "svg": "895a8a071362e15239351e492bcfd369620cded26ce2f75e5b607c850fdc269d",
+      "png": "207cbd2d1148b4241279a870101cf662296a2f6b7651e31b9615f5ba4dd40008"
+    },
+    "lb.svg": {
+      "upstream": "73a71f6fffaf8d8b2f4cccdccb55df07768a3e3a55c00772795d74741db1293d",
+      "svg": "73a71f6fffaf8d8b2f4cccdccb55df07768a3e3a55c00772795d74741db1293d",
+      "png": "635d7ac207f06511777b916c0c9d909806fa007e92e8dd73edf5abdf602b86c7"
+    },
+    "lc.svg": {
+      "upstream": "97fbcbb3c4bd2a8503f84dd8c181a35fca2f8e3b85a315b36b7205526f3ed6b5",
+      "svg": "97fbcbb3c4bd2a8503f84dd8c181a35fca2f8e3b85a315b36b7205526f3ed6b5",
+      "png": "c1382f13716d076b3eaafeb06482cf72d0b280d0fbcbaa8ff4d27ec188e23ef9"
+    },
+    "li.svg": {
+      "upstream": "c5817ccec9756eb4cec418ec939cae09c24be5130b028e8493374a11b1dee2d6",
+      "svg": "c5817ccec9756eb4cec418ec939cae09c24be5130b028e8493374a11b1dee2d6",
+      "png": "7c6e8146cbed3ee456d41e8d51b140b527bd362aa41bc54d2ed26d884e2c7a91"
+    },
+    "lk.svg": {
+      "upstream": "0199463eeafae43277b1f0915bd6559e0557f3560e4ba0be11338530485edfb5",
+      "svg": "0199463eeafae43277b1f0915bd6559e0557f3560e4ba0be11338530485edfb5",
+      "png": "28166b6a32b3f99058513b29e58b907b95848cddaf5a0078a6f62172ac4cd287"
+    },
+    "lr.svg": {
+      "upstream": "846bcdb2a03133d817705fd960135262a7369e040144f39748b5a14fd9b1820a",
+      "svg": "846bcdb2a03133d817705fd960135262a7369e040144f39748b5a14fd9b1820a",
+      "png": "291d1ef92a469b1014d8f2e8e5c3e314528ff86abca96b897e7bdc54c398a984"
+    },
+    "ls.svg": {
+      "upstream": "8a7915c94c93fbbeee3af90447257267391600fdbb0a5e7e614849ab7ab7f960",
+      "svg": "8a7915c94c93fbbeee3af90447257267391600fdbb0a5e7e614849ab7ab7f960",
+      "png": "8a1d571a7c5d9a08983085606e0790ce4ebb95538e007d11f7f0d1b9912ddbd3"
+    },
+    "lt.svg": {
+      "upstream": "2d943c53008ffe259b114a5fd3fea23d0db45cc78f5a1d92a38258ea5fa4ceb7",
+      "svg": "2d943c53008ffe259b114a5fd3fea23d0db45cc78f5a1d92a38258ea5fa4ceb7",
+      "png": "61c783b4edebf95dcbde087f9d013f148097f5634581b39c1184d520869e79cc"
+    },
+    "lu.svg": {
+      "upstream": "1672d81e115a4701d76fad6fb0d2ca6136ebdecf435c413652cbc79dd9dbb28e",
+      "svg": "1672d81e115a4701d76fad6fb0d2ca6136ebdecf435c413652cbc79dd9dbb28e",
+      "png": "d2e16dde470aa6ca298d5ef5f20727bff9e535b4f9765dcada320ca1843e6eea"
+    },
+    "lv.svg": {
+      "upstream": "0cebfa5477065b0ae7c949f52075857c1007421cfaf54c972074a81d16836cc5",
+      "svg": "0cebfa5477065b0ae7c949f52075857c1007421cfaf54c972074a81d16836cc5",
+      "png": "012e1e3995256bc9945ce0d23fc20ef8021a4b63a57e5c749a65407e7d9d8ed3"
+    },
+    "ly.svg": {
+      "upstream": "71f66b72099adfbd22f2708c3863cf6ac46cb57f1e10cd0e31f1eed39d2cd3a2",
+      "svg": "71f66b72099adfbd22f2708c3863cf6ac46cb57f1e10cd0e31f1eed39d2cd3a2",
+      "png": "c28f13d29141d28ac2ff0861e81bfc7b8595739dc7549a65dfefee882cd47080"
+    },
+    "ma.svg": {
+      "upstream": "62c6e3fc10d773f7453dbdd27312ec8e06138e7cfe4c90bf157016a36ede4704",
+      "svg": "62c6e3fc10d773f7453dbdd27312ec8e06138e7cfe4c90bf157016a36ede4704",
+      "png": "607ad6c631f88a6b20e667bdff59a26c93984f8e2a0275f7ef7599ba65545a19"
+    },
+    "malayali.svg": {
+      "upstream": "4e63f325af7ec04f8a5b66da08126274cc9f7ffac12f09e04fedf544135cf86f",
+      "svg": "4e63f325af7ec04f8a5b66da08126274cc9f7ffac12f09e04fedf544135cf86f",
+      "png": "af3ede43cf2b6436a37eed77b094bcbce2e498577ff8d1c6b680ba373f4a11c0"
+    },
+    "maori.svg": {
+      "upstream": "27d97c13d5c89a581a2543f62be554e6a5d27b7e7f88cb8578ee261faba214f7",
+      "svg": "27d97c13d5c89a581a2543f62be554e6a5d27b7e7f88cb8578ee261faba214f7",
+      "png": "ab4d3f0e1b8a226fb6d31731beaefd541690a86c04bc916131b4a2a69d13bcff"
+    },
+    "mc.svg": {
+      "upstream": "8bf56c51850a87229b440dfc471dcfaaf9db053ede093596062a8b80bc6cd863",
+      "svg": "8bf56c51850a87229b440dfc471dcfaaf9db053ede093596062a8b80bc6cd863",
+      "png": "eefc2b423d922cf80ce4f724d22f31d65498aa0bcee9f7788965bc571277444b"
+    },
+    "md.svg": {
+      "upstream": "9a5138682dc0d8aafba03efcccec950b8c3e779a1de3c7b8904b2acf605ae95e",
+      "svg": "9a5138682dc0d8aafba03efcccec950b8c3e779a1de3c7b8904b2acf605ae95e",
+      "png": "ef6a1d9655d727508ec7214e44ddf1e6840457e9f2edcc750d4e4569fed2ebb5"
+    },
+    "me.svg": {
+      "upstream": "bdcd6b1afebac296d07e13bd169595c305845eb19ab20b37f976e105d0190ff1",
+      "svg": "bdcd6b1afebac296d07e13bd169595c305845eb19ab20b37f976e105d0190ff1",
+      "png": "ee0876b3e1f20e0e67ca13805ca2c9492fed4a0fa6a130f6c1e670a075a3998c"
+    },
+    "mf.svg": {
+      "upstream": "6c6cf3328e46a05ffb1505b51fe58a4e75a9bfaa6f573a2ed47efe5fd531d999",
+      "svg": "6c6cf3328e46a05ffb1505b51fe58a4e75a9bfaa6f573a2ed47efe5fd531d999",
+      "png": "85f342f5b5c87c010ed8f1411103f6cb154c056bf7194b0e00e8e3fbda179ef5"
+    },
+    "mg.svg": {
+      "upstream": "4cfd60fe92e4838ad891bc52fb0c8961f1653e77892d2243aef93a2f872b0520",
+      "svg": "4cfd60fe92e4838ad891bc52fb0c8961f1653e77892d2243aef93a2f872b0520",
+      "png": "fa639369cabab8d6ceffa3a02a641a7724b019886183c08fc465322dad3bcfdb"
+    },
+    "mh.svg": {
+      "upstream": "dda400c6acce6c7ba7c9ba395d863ae697e33438a493767e399291de75f83a3e",
+      "svg": "dda400c6acce6c7ba7c9ba395d863ae697e33438a493767e399291de75f83a3e",
+      "png": "857377b37b5f308f42cfb015473e2ab83085c15901e6837045ad7c204dc3da13"
+    },
+    "mk.svg": {
+      "upstream": "c92d0dd7b2193fdec323e076ea98bc52ee61f419c4bc935a8b1297c99ae8c354",
+      "svg": "c92d0dd7b2193fdec323e076ea98bc52ee61f419c4bc935a8b1297c99ae8c354",
+      "png": "02c581764b38a9cfe2c038e737ea1067150b8136c80ac3c91d05716bac68723e"
+    },
+    "ml.svg": {
+      "upstream": "348881785db2248fcf172f4c589a6fba274136f8a42dfb0d400b05b37e20a036",
+      "svg": "348881785db2248fcf172f4c589a6fba274136f8a42dfb0d400b05b37e20a036",
+      "png": "a96f99481cf45c75406686864a505c81deb3145491a460e76d94c471faf451bb"
+    },
+    "mm.svg": {
+      "upstream": "0b2d6de96e08eb1456400c08e8eb81c0a82843c6c38b908c06f786691738a5a2",
+      "svg": "0b2d6de96e08eb1456400c08e8eb81c0a82843c6c38b908c06f786691738a5a2",
+      "png": "b781cf2e498bdd08b88a670145029ee6f059e73bc89a4e9a5aab84c74364ce71"
+    },
+    "mn.svg": {
+      "upstream": "8e7d931ba3565d2555cc864603d2a3b83bb0b79f99b2c3c955942236f5abaac4",
+      "svg": "8e7d931ba3565d2555cc864603d2a3b83bb0b79f99b2c3c955942236f5abaac4",
+      "png": "fee186a4e4632874999736919539a5b7bbaff527c945baa8731750758bc9e49b"
+    },
+    "mo.svg": {
+      "upstream": "f73b2e21b339d54393d6ee6c7475df9e1244d84c6669de5e5f4723eb30a71547",
+      "svg": "f73b2e21b339d54393d6ee6c7475df9e1244d84c6669de5e5f4723eb30a71547",
+      "png": "618e18aaf8f8548c351d4bb0fecf4c2702fcd698b830b1eff498bf2b963b6342"
+    },
+    "mp.svg": {
+      "upstream": "c0d02ccd3731f9d11fde8402a0d176e51f75fac86b1ab37b68122b8241c2374b",
+      "svg": "c0d02ccd3731f9d11fde8402a0d176e51f75fac86b1ab37b68122b8241c2374b",
+      "png": "40132bbfe4751f7c076f8a8bba85ca6ec766799c220901b4c3b41be8bf79fd96"
+    },
+    "mq-old.svg": {
+      "upstream": "5cdbf60aa8999b24f1d1775e9c75728f93e3691a9034ee7a1d61a5983fb8f8cf",
+      "svg": "5cdbf60aa8999b24f1d1775e9c75728f93e3691a9034ee7a1d61a5983fb8f8cf",
+      "png": "0b87d26e8e39198db18f32a8afd048268ea6581d37cda254a956edfb0601d2ab"
+    },
+    "mq.svg": {
+      "upstream": "5a82be8199a385a417b7b886cbfda9217767c63f6bc9bdb3c4379893c8258b1f",
+      "svg": "5a82be8199a385a417b7b886cbfda9217767c63f6bc9bdb3c4379893c8258b1f",
+      "png": "a8f43358c62e5459f1141392395e708df7719037a3eac52202aee79468dc8c68"
+    },
+    "mr.svg": {
+      "upstream": "3ab7dd54fc45f5977bcca51fbcfcfe071dd01b5c98365783f8c30780613dbd2b",
+      "svg": "3ab7dd54fc45f5977bcca51fbcfcfe071dd01b5c98365783f8c30780613dbd2b",
+      "png": "d30d5bbcbc8d2f5e29e89d7bb269df0b7161ad575a1b4713e97cd371d4d19687"
+    },
+    "ms.svg": {
+      "upstream": "169cf6de45fb92e734b1940e943ea594596c234eadf6c5c73fc62ec4a5aee4e6",
+      "svg": "169cf6de45fb92e734b1940e943ea594596c234eadf6c5c73fc62ec4a5aee4e6",
+      "png": "3222a35cf4690d96cecaf6c4eeb9e1fa39653f63208a0dd1aaea993120f31f55"
+    },
+    "mt-civil_ensign.svg": {
+      "upstream": "e776aa0747e9e2d3f4dc394ceb694afe63731976caa38195e34ec5e43457eab5",
+      "svg": "e776aa0747e9e2d3f4dc394ceb694afe63731976caa38195e34ec5e43457eab5",
+      "png": "05a926e3183f4163fd149afc155ac2169132d97fa6af8c051c1478fc6277b709"
+    },
+    "mt.svg": {
+      "upstream": "22d59aa70f1db408b992b8a347a17ecbc664c331dcf6f4b7d1f7e8ad59161e81",
+      "svg": "22d59aa70f1db408b992b8a347a17ecbc664c331dcf6f4b7d1f7e8ad59161e81",
+      "png": "72b15059d56cf9153b7e4eca6332a5ac36dd971e435bf03e7996a16718a8dd5d"
+    },
+    "mu.svg": {
+      "upstream": "4371c04fd1a19c3fd91de8d55ea01d538942ad21d857a2b19e4b4550af064138",
+      "svg": "4371c04fd1a19c3fd91de8d55ea01d538942ad21d857a2b19e4b4550af064138",
+      "png": "c958c7c1e3de47464e2d5b14f3cce5cc22f9cbc050ddeb196cc8c13e3884ec95"
+    },
+    "mv.svg": {
+      "upstream": "55b665e2f37eeafe8a95e21ba97366969dbf3e399f1ec00bb57e3e0c5a5a7c35",
+      "svg": "55b665e2f37eeafe8a95e21ba97366969dbf3e399f1ec00bb57e3e0c5a5a7c35",
+      "png": "05c420e89948a266cc16c0baa5119fcfb133c6af9d1319d690b2ae23a96b254c"
+    },
+    "mw.svg": {
+      "upstream": "2ab1a258ccae0d59f5a02c65ce6afecefeba18309c72331861bee0abee64e680",
+      "svg": "2ab1a258ccae0d59f5a02c65ce6afecefeba18309c72331861bee0abee64e680",
+      "png": "c1a76793b1b331e2b973ada51eb317d82210ecdb44df4d1153bd0a7a66a2b924"
+    },
+    "mx.svg": {
+      "upstream": "371a972eb6aa41682f1f256195afdd1e3ac1a417ab2e47b453427e1054529c13",
+      "svg": "371a972eb6aa41682f1f256195afdd1e3ac1a417ab2e47b453427e1054529c13",
+      "png": "d524bf855240eed8183d03f16c326282c34b34085ef2822b6c3fc2902592330b"
+    },
+    "my.svg": {
+      "upstream": "11ca22cda5e07ab24eb126f19868436c1dc9bd553c6db02a1c275a5d3ee71749",
+      "svg": "11ca22cda5e07ab24eb126f19868436c1dc9bd553c6db02a1c275a5d3ee71749",
+      "png": "86c8e6dd0b47ee477364a56a2a47fea70d8100629eca9120fc34d31ffef26828"
+    },
+    "mz.svg": {
+      "upstream": "831f84a79911fd2955a62c8d606ea0cb7c2b5043ee6311833a483656659bc3bd",
+      "svg": "831f84a79911fd2955a62c8d606ea0cb7c2b5043ee6311833a483656659bc3bd",
+      "png": "67104cc27027b34e16183536b2cb6a567fab177a880e8633b2a4c9b841f52a67"
+    },
+    "na.svg": {
+      "upstream": "20cced1f49d36fb9a9bf28abd3fa8de2020809cde24499a37028df4f60828802",
+      "svg": "20cced1f49d36fb9a9bf28abd3fa8de2020809cde24499a37028df4f60828802",
+      "png": "5f2153563c49b649bc8727d5c522739a6e026ffd2b6ebfcfd8d84f78364db968"
+    },
+    "nc.svg": {
+      "upstream": "c55af240c1752c226ecd10b117e68d94204f43c690376bad688db16ba880c219",
+      "svg": "c55af240c1752c226ecd10b117e68d94204f43c690376bad688db16ba880c219",
+      "png": "42135c2ccb5b79d35ecf54474a8b98e49db5b1a0cac2388eae5b6d242ad48ddc"
+    },
+    "ne.svg": {
+      "upstream": "74abeb05e00eed1c1092862c5446c61ac1b8bf8274279495a2adffc0c6741725",
+      "svg": "74abeb05e00eed1c1092862c5446c61ac1b8bf8274279495a2adffc0c6741725",
+      "png": "8accc2a618301e03dbe3af620933e04f6ceffef05b649157075e050f66bcca3b"
+    },
+    "nf.svg": {
+      "upstream": "8fb5233ea3bfd78cafc8334e7cf1628ac772241215585a02e7e4bce02ff6f764",
+      "svg": "8fb5233ea3bfd78cafc8334e7cf1628ac772241215585a02e7e4bce02ff6f764",
+      "png": "335a9e948f4f19d941b00bbafcea2f36459ff7913e339d67f1a80d3e3ceec03e"
+    },
+    "ng.svg": {
+      "upstream": "ab75a08914c02ab04c98d5b000c028b177b3140b1746ba738bda294d6b4d6f59",
+      "svg": "ab75a08914c02ab04c98d5b000c028b177b3140b1746ba738bda294d6b4d6f59",
+      "png": "46255d96c23c464aca330b4960d680937172ee813cd4f70cdac9e3386c7925e5"
+    },
+    "ni.svg": {
+      "upstream": "67af38c2d27ef448d3540b5c6bfce5b38b6e549a1f7a984c48acd0e7a116e503",
+      "svg": "67af38c2d27ef448d3540b5c6bfce5b38b6e549a1f7a984c48acd0e7a116e503",
+      "png": "6b9076cb190afd64d47c792936e08f466476b7a64956a046d2fdc66e69a185f7"
+    },
+    "nl-fr.svg": {
+      "upstream": "945f157e0b0fea9947dd0b783e15339f149425d8dfeddf5dc55bd8bc2a6b3ddf",
+      "svg": "945f157e0b0fea9947dd0b783e15339f149425d8dfeddf5dc55bd8bc2a6b3ddf",
+      "png": "cdf99031ee755950764363c658f52ae86383951221299f07c3eee7fc665fa5d7"
+    },
+    "nl.svg": {
+      "upstream": "0f226a654db8f6150da746d09fea6f738d4cbd7cef54c1ded5da0f1fa9b07a92",
+      "svg": "0f226a654db8f6150da746d09fea6f738d4cbd7cef54c1ded5da0f1fa9b07a92",
+      "png": "9944639d0c6e432b78d5d5ce75d619272b3df7c563cbc0bfb97796d684820851"
+    },
+    "no.svg": {
+      "upstream": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "svg": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "png": "6d41cc0b940999cac57d78a63849e935558b6ef3f8489d7faa8fb287f4a666bb"
+    },
+    "northern_cyprus.svg": {
+      "upstream": "3bdf6d83eabc032c471d863441313bf2e01a9faf641673d9241804867305b8ce",
+      "svg": "3bdf6d83eabc032c471d863441313bf2e01a9faf641673d9241804867305b8ce",
+      "png": "c0e42da2811effebd2c0f725745183ef460b3ddb92f4ece04112828b3ee68afb"
+    },
+    "np.svg": {
+      "upstream": "1eacf478bc28d332e7b271ba35309be2b008d7930db735780f3c8b6865d6ea53",
+      "svg": "1eacf478bc28d332e7b271ba35309be2b008d7930db735780f3c8b6865d6ea53",
+      "png": "085e44da19ec86e510a10bd79521590149a6977bbc95b064f91d431808f7381f"
+    },
+    "nr.svg": {
+      "upstream": "11288dab6791fb78dbde36308e0eeac3a7dc195a57fc17ea8af218071b938f6c",
+      "svg": "11288dab6791fb78dbde36308e0eeac3a7dc195a57fc17ea8af218071b938f6c",
+      "png": "a683b85b1d48c70b651db0eacb84fe91a3b99fe4e3ef0c589e10a45d59d560b9"
+    },
+    "nu.svg": {
+      "upstream": "21ba1501f71795b3aefdffdbf45d04920ab407614aa40546808ae13b833521ae",
+      "svg": "21ba1501f71795b3aefdffdbf45d04920ab407614aa40546808ae13b833521ae",
+      "png": "562ab30bd29621bf05824d8320f577645aa3dd289c58d2eb1439acf616656e1f"
+    },
+    "nz.svg": {
+      "upstream": "b2af18c961a79158701d120e7e0e334dbf2709dec31010e54973a23aad3cf822",
+      "svg": "b2af18c961a79158701d120e7e0e334dbf2709dec31010e54973a23aad3cf822",
+      "png": "cf45d89fd3832cc2909fa513550ec4f91613b0f37947dc65a87c78990f146fb0"
+    },
+    "occitania.svg": {
+      "upstream": "1ded5eac1661271f8a5542e7a0d4bce494c087f39658f76b3a71eebb235f9892",
+      "svg": "1ded5eac1661271f8a5542e7a0d4bce494c087f39658f76b3a71eebb235f9892",
+      "png": "d1b0e47d72b12103522578ce9a1100313b9809db8f394c001b3810757bd5e2e4"
+    },
+    "om.svg": {
+      "upstream": "95ea2b01174d8c0901cee046b86d7d90427ae1995d5dc29101047f3f6a533ad1",
+      "svg": "95ea2b01174d8c0901cee046b86d7d90427ae1995d5dc29101047f3f6a533ad1",
+      "png": "02ba59018e5051ef5878f2c8f7f1b56d6c9731ce20b1dc1c830c513400b457b1"
+    },
+    "other/checkered.svg": {
+      "upstream": "60929928ad8d871adabf78d720706c8e31020c58a3bb2192904d3fd030476c11",
+      "svg": "60929928ad8d871adabf78d720706c8e31020c58a3bb2192904d3fd030476c11",
+      "png": "cf90ccd78de4a5ba97314377c0848ada3c7073cf2fae8081a45b6957afa9571c"
+    },
+    "other/chequered.svg": {
+      "upstream": "32d6ce1793892f5a407d5512d9e4794eb11f0f8655b2dd6f6e15dfe9334a7240",
+      "svg": "60929928ad8d871adabf78d720706c8e31020c58a3bb2192904d3fd030476c11",
+      "png": "cf90ccd78de4a5ba97314377c0848ada3c7073cf2fae8081a45b6957afa9571c"
+    },
+    "other/earth.svg": {
+      "upstream": "edb678d18f16c3326f0a6b97f2ef80df0140dcf8af762f5433221fb7f316fa4b",
+      "svg": "edb678d18f16c3326f0a6b97f2ef80df0140dcf8af762f5433221fb7f316fa4b",
+      "png": "5b78304cec7964900286ee0b8e608d42cf44c16666b69635569018367e7a2220"
+    },
+    "other/jolly_roger.svg": {
+      "upstream": "604eea50bafcc298ed5e48321522c8aefd390b6c1e7fbcc13dcd719904629ca7",
+      "svg": "5c9a5b891ec2f4d06aaaf8a0f9c2ecb984e74398fc548243e78fe8f2bbf3ceab",
+      "png": "118d118827be203a59d8cd604a817a410401b6e423f7ca9c327f839243df9df2"
+    },
+    "other/klingon.svg": {
+      "upstream": "ab893aeb428d8c59bbe02cae05056745f7677f8b69010d73f08e0b066eabeccd",
+      "svg": "ab893aeb428d8c59bbe02cae05056745f7677f8b69010d73f08e0b066eabeccd",
+      "png": "acf11bba3ff78d848ab4ac05b42ee3d630437817b4c1622934fb5623089280c3"
+    },
+    "other/lgbt-progress.svg": {
+      "upstream": "43b7860c379c4c059a76543fc8523e9fc21c5d68c6f89f8ffff065094bcdf1b3",
+      "svg": "43b7860c379c4c059a76543fc8523e9fc21c5d68c6f89f8ffff065094bcdf1b3",
+      "png": "715dfcc4163182adbe68705ed93a8607d48d26c86bfa9e8d639ee3ad5599116b"
+    },
+    "other/lgbt-transgender.svg": {
+      "upstream": "94185b6a3be43b4df6897a497a6dc5e1223095aa9399b8b2ed1a62024a929b9f",
+      "svg": "94185b6a3be43b4df6897a497a6dc5e1223095aa9399b8b2ed1a62024a929b9f",
+      "png": "3422ef26af5696d81a3ae4254b4efd75cdf42f326c26ee019e588272de3e5730"
+    },
+    "other/lgbt.svg": {
+      "upstream": "3c1bec35302ed565ae07c596a053089e32f1dead6c1dfc4ffb814afc286f3d7b",
+      "svg": "3c1bec35302ed565ae07c596a053089e32f1dead6c1dfc4ffb814afc286f3d7b",
+      "png": "e3293aeabfaaf5e62931cb3dba37363b5308cf016cb1f7086de3bb05cae28721"
+    },
+    "other/mars.svg": {
+      "upstream": "302d53669ce45865026c5d2d9c9e14d5d1849f802727447b564cf3417c2cd177",
+      "svg": "302d53669ce45865026c5d2d9c9e14d5d1849f802727447b564cf3417c2cd177",
+      "png": "17997ae622dee808279e7a551fd99fb31e1a459e3be22c40ffbbc2a07bca7291"
+    },
+    "other/nato.svg": {
+      "upstream": "6f0c915fd7c3357a40a7e9ac962c0874fcfde069b7fcac5d3fc4f53b23243298",
+      "svg": "6f0c915fd7c3357a40a7e9ac962c0874fcfde069b7fcac5d3fc4f53b23243298",
+      "png": "c3424c9a1a4ba61484afe1d77adcada0761912a428156d0a0eccc70402395b76"
+    },
+    "other/olympics.svg": {
+      "upstream": "1441d1e475f3d671d2ed859dc00db43f3be4dcd3de06423eb1f511a1f4d5877f",
+      "svg": "1441d1e475f3d671d2ed859dc00db43f3be4dcd3de06423eb1f511a1f4d5877f",
+      "png": "713c34ef17b6c2e8ed1971adbb3131a1b6180c79c3b68087fe5894698c6b6a54"
+    },
+    "other/pirate.svg": {
+      "upstream": "5c9a5b891ec2f4d06aaaf8a0f9c2ecb984e74398fc548243e78fe8f2bbf3ceab",
+      "svg": "5c9a5b891ec2f4d06aaaf8a0f9c2ecb984e74398fc548243e78fe8f2bbf3ceab",
+      "png": "118d118827be203a59d8cd604a817a410401b6e423f7ca9c327f839243df9df2"
+    },
+    "other/un.svg": {
+      "upstream": "df7df2e58fb5ff12b0fd91d59b0f22a973e76950e34cee240d629cb332430c81",
+      "svg": "ccffed0d76ad1cfd36ac8f033d4d79f6c344a556cfeff3fa939edc8922de17a7",
+      "png": "a82cfe8eee935965524a982141f8a5f8dc5a7ca9333d30d5793651bf0b8b3bf5"
+    },
+    "other/united_nations.svg": {
+      "upstream": "ccffed0d76ad1cfd36ac8f033d4d79f6c344a556cfeff3fa939edc8922de17a7",
+      "svg": "ccffed0d76ad1cfd36ac8f033d4d79f6c344a556cfeff3fa939edc8922de17a7",
+      "png": "a82cfe8eee935965524a982141f8a5f8dc5a7ca9333d30d5793651bf0b8b3bf5"
+    },
+    "otomi.svg": {
+      "upstream": "c132b56c3385056bde9a6d45fded7296c648c2c1cb7ab9277a473ee7760ef940",
+      "svg": "c132b56c3385056bde9a6d45fded7296c648c2c1cb7ab9277a473ee7760ef940",
+      "png": "385aff32dcfaebe4043d681288e15eafc0ed6e6bf25bd4e4c663d735db03b01f"
+    },
+    "pa.svg": {
+      "upstream": "a768b3c9361ec1f04735e5a2ee5fd408103f6d4bf37a64cd4e6799c765ec64cd",
+      "svg": "a768b3c9361ec1f04735e5a2ee5fd408103f6d4bf37a64cd4e6799c765ec64cd",
+      "png": "0b4a0cf1882f4494614761cf70552a87637cfe8576d2aedb7c7f55ecee195906"
+    },
+    "pe.svg": {
+      "upstream": "8482ba49e818304b4ed0f918d389257d1b646d24717236a5ee3d493d88907817",
+      "svg": "8482ba49e818304b4ed0f918d389257d1b646d24717236a5ee3d493d88907817",
+      "png": "fe7624970e0cf24e090a55b36c704e81ad6f23e6e1c77e68002394a142d00d74"
+    },
+    "pf.svg": {
+      "upstream": "3a1736128337217b66692eafd0ae6b42c2394636769db711d3ef0c1358f8dedb",
+      "svg": "3a1736128337217b66692eafd0ae6b42c2394636769db711d3ef0c1358f8dedb",
+      "png": "d437eb2417907474189819b1e065c36048e77b9a6826066800892078bab92363"
+    },
+    "pg.svg": {
+      "upstream": "65c596aa08f8ec73dfe86608a6e85f5c486fa09e5d39a89b2f4d7a815aeb163f",
+      "svg": "65c596aa08f8ec73dfe86608a6e85f5c486fa09e5d39a89b2f4d7a815aeb163f",
+      "png": "12bf5bfc9fb93539dfe01a7a558e17d97e818bd605bc2ef2e1449261c165910c"
+    },
+    "ph.svg": {
+      "upstream": "25e6ebd84fb3ced1be5d6ef6c31dfbda19ab156eb85e31b3384491e06194160f",
+      "svg": "25e6ebd84fb3ced1be5d6ef6c31dfbda19ab156eb85e31b3384491e06194160f",
+      "png": "66e566ea6772b1d4e10f07620c06a8071e74aac10ce5914292904a2387dc37af"
+    },
+    "pk-jk.svg": {
+      "upstream": "09ce75932b7c837f558a50fa0b8ecca818fd6b6060986a3da06fb6a576523e3c",
+      "svg": "09ce75932b7c837f558a50fa0b8ecca818fd6b6060986a3da06fb6a576523e3c",
+      "png": "4c65d724169b929e84098598e0c2724c85b3dc4f747ea4497957178c53b8f9a0"
+    },
+    "pk-sd.svg": {
+      "upstream": "09e37331a23adf6b50c9f9f7d1d57030b4a42cd5a7ea62ca9971ff070d2e6ef0",
+      "svg": "09e37331a23adf6b50c9f9f7d1d57030b4a42cd5a7ea62ca9971ff070d2e6ef0",
+      "png": "3f79872ccf5bf969a665d149e4ed0882123e751aefc8ac247b0cd4e08a91f87a"
+    },
+    "pk.svg": {
+      "upstream": "3fb630a0aa9c79b1841bc5195a80c305e56ee6c3f24c49e1019a17f1e8d6943f",
+      "svg": "3fb630a0aa9c79b1841bc5195a80c305e56ee6c3f24c49e1019a17f1e8d6943f",
+      "png": "fc5746555b67eafc0db2dd5c4e4f3e39a2e01a74fd1f36d799f4836772877c40"
+    },
+    "pl.svg": {
+      "upstream": "ce234b41d725be3ea502dae7cf23e9c34d18b6e14f9e1f2de0fa7231171eb61c",
+      "svg": "ce234b41d725be3ea502dae7cf23e9c34d18b6e14f9e1f2de0fa7231171eb61c",
+      "png": "f0a1a7785184542debe8416a66d45fe7a08622530f16452bdd26206835e52693"
+    },
+    "pm.svg": {
+      "upstream": "50a5f4bf0aa1d349ba1041db8942349641adf239520d99f434ce256adf669dd1",
+      "svg": "50a5f4bf0aa1d349ba1041db8942349641adf239520d99f434ce256adf669dd1",
+      "png": "9bee12740a1453b8510b333a20f1a0e3c1020fb5d1afb53883f74815f685fd0c"
+    },
+    "pn.svg": {
+      "upstream": "69ce10e8186d4508d354d8c95032e2a821bd34d834918a845a30a7b8e5ec46f5",
+      "svg": "69ce10e8186d4508d354d8c95032e2a821bd34d834918a845a30a7b8e5ec46f5",
+      "png": "67b218f7f9e3a667000228428c8782fcad8e7b45d734d9fb8956ae9c82e08db5"
+    },
+    "pr.svg": {
+      "upstream": "62098ba6e9d870a7c153eef95025f4c5ceaf05f58522bbca80c1c0f1e497226e",
+      "svg": "62098ba6e9d870a7c153eef95025f4c5ceaf05f58522bbca80c1c0f1e497226e",
+      "png": "becd6fbdb314102a9ba0db755bee594e5dc29eeb05a4b885e3f3c65a192122a6"
+    },
+    "ps.svg": {
+      "upstream": "cf688614cbdf4fc84e5674ca7745aa749d43a0d50a6ac083073bf42e4974356b",
+      "svg": "cf688614cbdf4fc84e5674ca7745aa749d43a0d50a6ac083073bf42e4974356b",
+      "png": "9d47a777f2d881cad0b21a654c73c058b005a3788f9bfb6d064630144f94d200"
+    },
+    "pt-20.svg": {
+      "upstream": "fb1c4e1e9947b4a34ca3b3ade400ab5ed8ccef70554197fbca47aab28a2d30d1",
+      "svg": "fb1c4e1e9947b4a34ca3b3ade400ab5ed8ccef70554197fbca47aab28a2d30d1",
+      "png": "d94cc39339f5f8fa4c4a1a41ec55e809fec9367ab5804a5eef20efa1064db594"
+    },
+    "pt-30.svg": {
+      "upstream": "1e4335e4d3b55f77f67f70e468eea90216c0ac370b99780dc938ef8c3915a6d9",
+      "svg": "1e4335e4d3b55f77f67f70e468eea90216c0ac370b99780dc938ef8c3915a6d9",
+      "png": "9890d74513fc08f26324dbcd1ba4ae20e7b70999dd846277ad51bcd33b96d376"
+    },
+    "pt.svg": {
+      "upstream": "94f8cd284ba5e9e8e386396e116a607780e8d330f74aae1f4940d6b0aecbd265",
+      "svg": "94f8cd284ba5e9e8e386396e116a607780e8d330f74aae1f4940d6b0aecbd265",
+      "png": "cff1b91003ec2b1ffb4c15450467eeefdf92c81d999eee62f5ba5da211738760"
+    },
+    "pw.svg": {
+      "upstream": "f85452be44f09bfe1e70852db1f0a7e8462b2ecf2c290409b723273cf215b0a8",
+      "svg": "f85452be44f09bfe1e70852db1f0a7e8462b2ecf2c290409b723273cf215b0a8",
+      "png": "451be66c33d356d5fb7247299b69007be053b2d68e4f802d6b1bcc245789ae73"
+    },
+    "py.svg": {
+      "upstream": "ba26795ef4a7ce87bbb6171b6ed391cece80ae7348d0d3075a970aab6d752c1c",
+      "svg": "ba26795ef4a7ce87bbb6171b6ed391cece80ae7348d0d3075a970aab6d752c1c",
+      "png": "bc36e8ee85c9a73d467bcc589b3ab82efa22fb639574e30b438c34853428d52c"
+    },
+    "qa.svg": {
+      "upstream": "2c37a7f64a5af6f018b5a75018d8ffc4db8691b98cb602c24830260bef5f2cd6",
+      "svg": "2c37a7f64a5af6f018b5a75018d8ffc4db8691b98cb602c24830260bef5f2cd6",
+      "png": "ad4e1d286c875c9d250fdb41a3c2e8d6e01fa372a9c9c4e9ffb1a9c8f593b8ca"
+    },
+    "quechua.svg": {
+      "upstream": "5a4d3b9c94f1d01cb0d0056fb166cb3a4e285bf37e4e63ac71028ca662a41c2c",
+      "svg": "5a4d3b9c94f1d01cb0d0056fb166cb3a4e285bf37e4e63ac71028ca662a41c2c",
+      "png": "8345666edc7c26856a30f133852c9ae62c6549fc0a6670ccabb93ff7561a8870"
+    },
+    "re.svg": {
+      "upstream": "bab9ac7d7a8803a2110f847e52b2656d0350393092cc25f0c4956a8a815048c3",
+      "svg": "bab9ac7d7a8803a2110f847e52b2656d0350393092cc25f0c4956a8a815048c3",
+      "png": "e99cd40008f6afdccec22598187e5fdd4e3fc06cbd54b25f8a790f0c4d16f244"
+    },
+    "ro.svg": {
+      "upstream": "376910899aa5224336c13fa606a836f091de8d021feaacb73e64ee8237af190b",
+      "svg": "376910899aa5224336c13fa606a836f091de8d021feaacb73e64ee8237af190b",
+      "png": "f4a296ffcac84a4890fd2a0111e230d4dbfafa4cc29408def3646a80556b8619"
+    },
+    "rs.svg": {
+      "upstream": "8f77bd8d324095595fae98066f3980a1a6a45136c8ed7ef467f5c1c390d962f1",
+      "svg": "8f77bd8d324095595fae98066f3980a1a6a45136c8ed7ef467f5c1c390d962f1",
+      "png": "7651312e7f588085e0d9a96b77a6bd70e9678d3bc5d87b533c796c0e3cc88f46"
+    },
+    "ru-ba.svg": {
+      "upstream": "a22e944ad7053589da1e9b7d99790429e7ef94f70289a55637a9fdd9a4e93276",
+      "svg": "a22e944ad7053589da1e9b7d99790429e7ef94f70289a55637a9fdd9a4e93276",
+      "png": "76503465f39cc5954b04dbc78a051ad43f9c75f1c742cad00cf4c1c82a9a6cc1"
+    },
+    "ru-ce.svg": {
+      "upstream": "eb2e8fae6e1e0341555da74f06483fc216aff4e751638f61affa1a6646fc29ae",
+      "svg": "eb2e8fae6e1e0341555da74f06483fc216aff4e751638f61affa1a6646fc29ae",
+      "png": "69d0fe6cc442869bde8399fb842d2aeb6dc6e6daa9bc87285e61666ef7022c11"
+    },
+    "ru-cu.svg": {
+      "upstream": "7781bf83822671cca66086063fe2ef0018a0f4e21a705bffa6a6325132744d04",
+      "svg": "7781bf83822671cca66086063fe2ef0018a0f4e21a705bffa6a6325132744d04",
+      "png": "f5207d66e923604ae66aa972296991771b640c2dc891ab10ac034f7f857e0c82"
+    },
+    "ru-da.svg": {
+      "upstream": "60ab65be78d01dc9fe4c18906bd73b0ec864b8c93bce99502e9e59857365cbb9",
+      "svg": "60ab65be78d01dc9fe4c18906bd73b0ec864b8c93bce99502e9e59857365cbb9",
+      "png": "739ae10844c5235b93b6bfaf3e09fd9a3a0c659763843765c761c074d62e39ca"
+    },
+    "ru-dpr.svg": {
+      "upstream": "b0a4b28296d3fb99cfb6f800f1c1b07fb25f7aa0dba8d22adbf70dc6ec06ae1d",
+      "svg": "b0a4b28296d3fb99cfb6f800f1c1b07fb25f7aa0dba8d22adbf70dc6ec06ae1d",
+      "png": "0e3e715203a04c0c4f400e5f07b51444adf8e74f14e704fc21717ea99455af36"
+    },
+    "ru-ko.svg": {
+      "upstream": "fcbb070e8d281ee0956860a22da48eac6066e82112d976fafbafa503a07db41f",
+      "svg": "fcbb070e8d281ee0956860a22da48eac6066e82112d976fafbafa503a07db41f",
+      "png": "167b243735d2592200efed7e7d2578f8d04fd1d60eedefb60d6acbfd20c1554e"
+    },
+    "ru-lpr.svg": {
+      "upstream": "b0ac7752bb50656ccd0a1827a5fb0a9142128a08471003c342325c465f890215",
+      "svg": "b0ac7752bb50656ccd0a1827a5fb0a9142128a08471003c342325c465f890215",
+      "png": "80469e120d1ea7fe4e05f8ce7c279bcb3839db2c488704a202e00fd06dcdfe05"
+    },
+    "ru-ta.svg": {
+      "upstream": "6e7d97bc01d210d7bedb7daf270815fafc95321a8ebef16312b878de78fd57fd",
+      "svg": "6e7d97bc01d210d7bedb7daf270815fafc95321a8ebef16312b878de78fd57fd",
+      "png": "b085fbca3fb07fa42dd1322af31652d8c2b0b1e1e947ecaf7a6a9c113abcb848"
+    },
+    "ru-ud.svg": {
+      "upstream": "f810ba5418a50068f789936c5b43a4339cd7d88c0f934e2b815c412e4a0f036c",
+      "svg": "f810ba5418a50068f789936c5b43a4339cd7d88c0f934e2b815c412e4a0f036c",
+      "png": "409d3f81ff08e99172f5988d631684dd19c3246b6bc72ed7ce672e8c8fa0fae1"
+    },
+    "ru.svg": {
+      "upstream": "cd36b52bccfccafb97f3b40692e9c1f02560ec63b19ae4ce2128831b9687472f",
+      "svg": "cd36b52bccfccafb97f3b40692e9c1f02560ec63b19ae4ce2128831b9687472f",
+      "png": "cbf232c1d4bb467a5ab5e1868905bc8d029798657f3ffeac39a4a545c96c47f5"
+    },
+    "rw.svg": {
+      "upstream": "2b45b5ed15eb753b4762c98dfd5a221ed98c8216b63b2758fc85d5da29ee6070",
+      "svg": "2b45b5ed15eb753b4762c98dfd5a221ed98c8216b63b2758fc85d5da29ee6070",
+      "png": "99378612aa9d1bef037fa835f8738cccb41a276a42868db175752c8b61cb4363"
+    },
+    "sa.svg": {
+      "upstream": "c69496f3eeef80224321f875cf2bbc3cecd39f8975bd65369912a5348f9c9506",
+      "svg": "c69496f3eeef80224321f875cf2bbc3cecd39f8975bd65369912a5348f9c9506",
+      "png": "53df356aa0f38ad386afbfbd7c0d216fadb7e3e4c653385c615b610f10e36ff6"
+    },
+    "sami.svg": {
+      "upstream": "82a2c5a998a090959715194b80f4e01e14ae5d72d2873f456c2bb422f0172f73",
+      "svg": "82a2c5a998a090959715194b80f4e01e14ae5d72d2873f456c2bb422f0172f73",
+      "png": "a9ecad126deee78fbb4f10aa0e7e2d595b606461e2e39df58f3c00e7076ead7a"
+    },
+    "sb.svg": {
+      "upstream": "1f2ce51bc710cce5704a4cf8b28bd36bda413af9ea9c977992f4f58f35a52a12",
+      "svg": "1f2ce51bc710cce5704a4cf8b28bd36bda413af9ea9c977992f4f58f35a52a12",
+      "png": "724b20a8c2559a2414a5269986bf5b04bb55bb2005bb60bdc344570786faeabf"
+    },
+    "sc.svg": {
+      "upstream": "a5aadfb7889050763d3424fe50824e5eb303c231d2cee81e5ff948599930e7e0",
+      "svg": "a5aadfb7889050763d3424fe50824e5eb303c231d2cee81e5ff948599930e7e0",
+      "png": "47385d10fbe9191a41e5ca74b06234f6069c386b3c2522fc5b11722f69578a72"
+    },
+    "sd.svg": {
+      "upstream": "bba978f8fad8da717f95017e74d701173088bbba8df2fc664c1972757c4ba2dc",
+      "svg": "bba978f8fad8da717f95017e74d701173088bbba8df2fc664c1972757c4ba2dc",
+      "png": "64f04662e3b1d4ccf42f8a72872d2545fb410326ea6f7579e5f960f7d9122320"
+    },
+    "se.svg": {
+      "upstream": "aa99b810a0fa665541f0c59bb1d2006bf91169a4b37e13ac3f0eba99a77e13b4",
+      "svg": "aa99b810a0fa665541f0c59bb1d2006bf91169a4b37e13ac3f0eba99a77e13b4",
+      "png": "025c7b83cb26190203256155d84018d00c8e524e62692a5cb5d85c57523cab5e"
+    },
+    "sealand.svg": {
+      "upstream": "0808dadec770250943fd5fa10b00957c29e43ff0202f684434c6aabee32521f9",
+      "svg": "0808dadec770250943fd5fa10b00957c29e43ff0202f684434c6aabee32521f9",
+      "png": "1d55e387b1d195961932daa4899d9d687183a8f38e19b489c871a1475fac2a88"
+    },
+    "sg.svg": {
+      "upstream": "ba318683cf178442edc06bb523664b312be7ed6113b4b8b520b00101b605b37c",
+      "svg": "ba318683cf178442edc06bb523664b312be7ed6113b4b8b520b00101b605b37c",
+      "png": "8eff66d0d289530d1fab862044cf7a85f4ddb0def077ceed587399c3e7292277"
+    },
+    "sh-ac.svg": {
+      "upstream": "3acc0d1b3156debe149d1ea086c7eda3dfd5ecd7fd14b7a3e385ae63cd71ab64",
+      "svg": "3acc0d1b3156debe149d1ea086c7eda3dfd5ecd7fd14b7a3e385ae63cd71ab64",
+      "png": "315dc84d5f07d3394abc394c167d29bde9a62c9a0e622f4b77d8f807b93dac20"
+    },
+    "sh-hl.svg": {
+      "upstream": "de3016581ceed9fc847f20b188d59b686a770aeab310ecf08f2a5646f13cd683",
+      "svg": "de3016581ceed9fc847f20b188d59b686a770aeab310ecf08f2a5646f13cd683",
+      "png": "af25a7ad8dbc95091b6d810e16cde1fafe94b616c46303a2fabfb4b0f0b26565"
+    },
+    "sh-ta.svg": {
+      "upstream": "b2fef05dadbdb7e7ffd770784b9d51323a6f3dec349decb58e0147bc42c65a94",
+      "svg": "b2fef05dadbdb7e7ffd770784b9d51323a6f3dec349decb58e0147bc42c65a94",
+      "png": "4e8b94935425d9beb2c2910d8af5697bfa86566d8c67f233c24f29cfbe0c7033"
+    },
+    "sh.svg": {
+      "upstream": "30160171a0163089d4886d27cdcc3becba7c4d4201b3f895cf7fe502746e10a0",
+      "svg": "de3016581ceed9fc847f20b188d59b686a770aeab310ecf08f2a5646f13cd683",
+      "png": "af25a7ad8dbc95091b6d810e16cde1fafe94b616c46303a2fabfb4b0f0b26565"
+    },
+    "si.svg": {
+      "upstream": "efce6698d4de9dbe210728c899c40b4f1a79a8c2d0cd2677f0bf5bafb3276bd6",
+      "svg": "efce6698d4de9dbe210728c899c40b4f1a79a8c2d0cd2677f0bf5bafb3276bd6",
+      "png": "da06c749a4f7fe7fb168d247edbe89566d4ec72477a818284ad99fb1e9cb3e64"
+    },
+    "sj.svg": {
+      "upstream": "e7ab4e4d4eae3f3013f9b9baf7fd624547f03e809a22c24515ca7c0f585a26f0",
+      "svg": "b79bb6ffa81e949a1e005f3188c259631d7655e1bf3a6b1226d59086c9cacaa8",
+      "png": "6d41cc0b940999cac57d78a63849e935558b6ef3f8489d7faa8fb287f4a666bb"
+    },
+    "sk.svg": {
+      "upstream": "b5c06dc8282fab6642e952662ed1ebe5af137d83be6fcdee30a3b46173214870",
+      "svg": "b5c06dc8282fab6642e952662ed1ebe5af137d83be6fcdee30a3b46173214870",
+      "png": "a86f08801ea930d13e0dc9acb5adc4c9b45f0e717ddd624a6aa3c80319503cf5"
+    },
+    "sl.svg": {
+      "upstream": "cf156b7a6363b9746cc98956fde4c288b6baab6f2186e4be4533ac0bd0218d06",
+      "svg": "cf156b7a6363b9746cc98956fde4c288b6baab6f2186e4be4533ac0bd0218d06",
+      "png": "7500bdcd8457548ef71348023eabb6fdefca930adabef824f3c227a842665b4a"
+    },
+    "sm.svg": {
+      "upstream": "f7c750ab20a64c93951e5de05012fc03bd437ca8cb918058e006caacea047f53",
+      "svg": "f7c750ab20a64c93951e5de05012fc03bd437ca8cb918058e006caacea047f53",
+      "png": "b91a12d71ea7819a1ee74614dfa61e36eb3a71e00587f80baaaa7fb4de5c2dd9"
+    },
+    "sn.svg": {
+      "upstream": "eb9aad5849b2e38ef0dacd101f7861e55c8b8cd6194211e08b176ce5f8aa0468",
+      "svg": "eb9aad5849b2e38ef0dacd101f7861e55c8b8cd6194211e08b176ce5f8aa0468",
+      "png": "2dd2c2478bb9b80cc4653c80fab639ed2e4e8bb7ef191c0d0fc3c047119de7d6"
+    },
+    "so.svg": {
+      "upstream": "6e348b166eb69e04b6d9e9f91c0be37cdd83f19347c5efc7568804068b858624",
+      "svg": "6e348b166eb69e04b6d9e9f91c0be37cdd83f19347c5efc7568804068b858624",
+      "png": "55e283c0d3b8f6e4b145635764e32cf85cff0a63221a8d2b3a7935daef2fd1ed"
+    },
+    "somaliland.svg": {
+      "upstream": "a89d3e5da3a4df9eb7b8dc924f0a47b54977ed1b34e4ef3aa0622b847e1ed372",
+      "svg": "a89d3e5da3a4df9eb7b8dc924f0a47b54977ed1b34e4ef3aa0622b847e1ed372",
+      "png": "977f0c23b2ef0f92bbe16353c7cd1a58402945be228bfb1eaa2aa7b15ca7fabf"
+    },
+    "south_ossetia.svg": {
+      "upstream": "502674c6ebe7757628eb1a53ed62fd2dcfed04e9a89c42cef34232a60e6cd6d6",
+      "svg": "502674c6ebe7757628eb1a53ed62fd2dcfed04e9a89c42cef34232a60e6cd6d6",
+      "png": "6e25863ed2c90f7315fc264f05633fc446ff6a2ed6b4897ed71405f5a81a1da6"
+    },
+    "soviet_union.svg": {
+      "upstream": "765b1d36e6b924299c1234b2c6e8ba9b8163c10ae64411c566ac76212af6e20f",
+      "svg": "765b1d36e6b924299c1234b2c6e8ba9b8163c10ae64411c566ac76212af6e20f",
+      "png": "57cc1faf06b4c7b50bcc1506e68e62ecbc6056dce77d0680186f460608ab5465"
+    },
+    "sr.svg": {
+      "upstream": "d2c8d35ab75676356da7fe84dd68ca8b13d6b4f4aab354b7e735e39c19d2bf58",
+      "svg": "d2c8d35ab75676356da7fe84dd68ca8b13d6b4f4aab354b7e735e39c19d2bf58",
+      "png": "baf4c46b56b7880f1f78398d30eaeb8b1b90b7add7137b5ab7f13661e187ed1b"
+    },
+    "ss.svg": {
+      "upstream": "ab44773961fe99f42382760262171fe5d6424badc67c7a8157c7e91b1815ba05",
+      "svg": "ab44773961fe99f42382760262171fe5d6424badc67c7a8157c7e91b1815ba05",
+      "png": "d67af3749691cb1ceca97496688f11837d142623977197e026a2b5177225d6e5"
+    },
+    "st.svg": {
+      "upstream": "8063b3ef918c7e17e28b5e3de2d0880829692308f5e922bd3566b824a5723df7",
+      "svg": "8063b3ef918c7e17e28b5e3de2d0880829692308f5e922bd3566b824a5723df7",
+      "png": "33648077778b1d08454ff0982cdbcf48eaf1dc4b0b11cfadb6fec998b784fbc5"
+    },
+    "su.svg": {
+      "upstream": "f1e9c54e5ee48f3d3ec6fa1337e77f11d872bbd9f4a83c5e95bd6dd4848aeac9",
+      "svg": "765b1d36e6b924299c1234b2c6e8ba9b8163c10ae64411c566ac76212af6e20f",
+      "png": "57cc1faf06b4c7b50bcc1506e68e62ecbc6056dce77d0680186f460608ab5465"
+    },
+    "sv.svg": {
+      "upstream": "367a2dc1ca101d80af78abd8b0385c1fb7537efbcc1eae992279bce0fe1885a6",
+      "svg": "367a2dc1ca101d80af78abd8b0385c1fb7537efbcc1eae992279bce0fe1885a6",
+      "png": "cec5d701298b222b47ba0346bdcb8e040bf4ee5485a07505027694af2f797837"
+    },
+    "sx.svg": {
+      "upstream": "cd4c0615c4ed5b9e0137663952b96942f3b28193cda6938ead4eec1589c731e4",
+      "svg": "cd4c0615c4ed5b9e0137663952b96942f3b28193cda6938ead4eec1589c731e4",
+      "png": "ab2dfa8afe431cda2b48dded25ce2a821988b1ad350f7666706d8f2a9cb9d0db"
+    },
+    "sy.svg": {
+      "upstream": "72ed88933c187dd46201d9499702afc9d61688a5cbe021113de62d76d1a6c0a7",
+      "svg": "72ed88933c187dd46201d9499702afc9d61688a5cbe021113de62d76d1a6c0a7",
+      "png": "5731110a2e3ccbd5869cd23a53cee1549a05f64a62ba70c78dd53c26e61ae2d4"
+    },
+    "sz.svg": {
+      "upstream": "05840a326107af284565c66e83ae5d75fb4e0216a2b34695c60ee20fd9472998",
+      "svg": "05840a326107af284565c66e83ae5d75fb4e0216a2b34695c60ee20fd9472998",
+      "png": "ee62f57b9a5f7ae93bae9a31532e372511d417510d2401904103f3efaf5ee960"
+    },
+    "ta.svg": {
+      "upstream": "0f7735ccb2ab7ea52dc696a63ebcf66b407bbd3a68560eb9424b776020278f53",
+      "svg": "b2fef05dadbdb7e7ffd770784b9d51323a6f3dec349decb58e0147bc42c65a94",
+      "png": "4e8b94935425d9beb2c2910d8af5697bfa86566d8c67f233c24f29cfbe0c7033"
+    },
+    "tc.svg": {
+      "upstream": "de0a023c5a820b0aa5af6dc487674f8a03b9534711dc2f6e86e4eeec92ed4c86",
+      "svg": "de0a023c5a820b0aa5af6dc487674f8a03b9534711dc2f6e86e4eeec92ed4c86",
+      "png": "23f9cfa79f07b0b5df4ffb98087d4bd841fab2dba2743235de6281b9e3865835"
+    },
+    "td.svg": {
+      "upstream": "a349c0055141eefb26d0ddfd7ff97637d882584bde3e9e10879e89d9e30089aa",
+      "svg": "a349c0055141eefb26d0ddfd7ff97637d882584bde3e9e10879e89d9e30089aa",
+      "png": "8d1734cd474d579f54aa5de5d3b0762556f5c2f02ca905a046b384c784d073a9"
+    },
+    "tf.svg": {
+      "upstream": "a3eb0d0f617ee2839db1c170d29fba4027878169b07085d1da2cac770398e542",
+      "svg": "a3eb0d0f617ee2839db1c170d29fba4027878169b07085d1da2cac770398e542",
+      "png": "aba37dabf595d0a963111a566ca18450bd439187003e7c9030f119096a9dddaa"
+    },
+    "tg.svg": {
+      "upstream": "891b715ae0eef35b2cdcc8f7f3442d7db2d6bad82015b4ece7ea24dcf715f04a",
+      "svg": "891b715ae0eef35b2cdcc8f7f3442d7db2d6bad82015b4ece7ea24dcf715f04a",
+      "png": "afb160a51dd3b9cbbfe8191280b3053e5b1e6656cb1b0a6c2cc3bf53233e7943"
+    },
+    "th.svg": {
+      "upstream": "ef842ff877873b4438f24d06d618c0e567832eb538c2b6d2f83c5052e94db237",
+      "svg": "ef842ff877873b4438f24d06d618c0e567832eb538c2b6d2f83c5052e94db237",
+      "png": "d9136e32e442e57f43ed580caa2fa8a810e7d92320624c88f8a48bb295a367df"
+    },
+    "tj.svg": {
+      "upstream": "d6fe9b1878cc076dadeb2808149152e139c58c704e74c2feb18582a377bd2195",
+      "svg": "d6fe9b1878cc076dadeb2808149152e139c58c704e74c2feb18582a377bd2195",
+      "png": "8abd466ca19299c295100c874791cf4076d816a7f27d39e743f8fe7485690a90"
+    },
+    "tk.svg": {
+      "upstream": "f11f77b705c26e4f7cc87a6e13f1d2d9827203fc6e06b271f4ee0d8d6ef0b503",
+      "svg": "f11f77b705c26e4f7cc87a6e13f1d2d9827203fc6e06b271f4ee0d8d6ef0b503",
+      "png": "d61a4f2517ddfeff9df0fac862f0b0c129e4dd5404ca25d873033599133a9df4"
+    },
+    "tl.svg": {
+      "upstream": "5314768d1f4aa786509858d2daf117b93732d0cbe8f4688e89500d546c646857",
+      "svg": "5314768d1f4aa786509858d2daf117b93732d0cbe8f4688e89500d546c646857",
+      "png": "9b38619b730653a52ea8d92af274f5c4e051a7c4fa8014bfa092e62376c70f1c"
+    },
+    "tm.svg": {
+      "upstream": "f252dc93492ab201bcc4719a1868e31ff221d116fd6c453bb56a4c7a9b11937c",
+      "svg": "f252dc93492ab201bcc4719a1868e31ff221d116fd6c453bb56a4c7a9b11937c",
+      "png": "0c5da0be134ecbae08c2d3d1358325491832c16719ee0e91e9095f68760e26e0"
+    },
+    "tn.svg": {
+      "upstream": "4decb255282cdf960ef144e7f0dd8ec633ab27988ee4a7a64593a6ae214b5ed7",
+      "svg": "4decb255282cdf960ef144e7f0dd8ec633ab27988ee4a7a64593a6ae214b5ed7",
+      "png": "69089d6b68d757202eaa7ee541bc8c4fd41affcaece39c45ce6b2ec53dba767e"
+    },
+    "to.svg": {
+      "upstream": "cc03a9b7ea43aff60e1e6578406774dd8de475f9ea7cd1b0c497b62b4f472b2c",
+      "svg": "cc03a9b7ea43aff60e1e6578406774dd8de475f9ea7cd1b0c497b62b4f472b2c",
+      "png": "78652daf76464d1d17bef851d26e7b3a02ddc5b0d6483a08e9e1f55b4a580fd8"
+    },
+    "tr.svg": {
+      "upstream": "eb77f68bb3e22001f7ed4b1c844d6cd6cecd36469bf88380a56427778e3d2a26",
+      "svg": "eb77f68bb3e22001f7ed4b1c844d6cd6cecd36469bf88380a56427778e3d2a26",
+      "png": "33645a9fac2a7515271fe83c0b7e16be8dad019f6d9d51c353d5d541a75b4fd0"
+    },
+    "transnistria.svg": {
+      "upstream": "ee311153d8bd015b9272af95a9b0450871886311399e0a73a418141b4ca10c0a",
+      "svg": "ee311153d8bd015b9272af95a9b0450871886311399e0a73a418141b4ca10c0a",
+      "png": "07958f59efb212e34efdaa4d9f125dc6a8559461360519db4933ba319152e296"
+    },
+    "tt.svg": {
+      "upstream": "00955f93d9cbb6f0e7d5b1373b7641b3b6d8083f061892ac1cdb8d274c4de1da",
+      "svg": "00955f93d9cbb6f0e7d5b1373b7641b3b6d8083f061892ac1cdb8d274c4de1da",
+      "png": "bb604eb55431cf9edcf944fd6857af3a112c3b7fff9e83075fa58f56e86740eb"
+    },
+    "tv.svg": {
+      "upstream": "89dac52f5cba3ff02572404c04543eed2621483258b27904de15945224d599df",
+      "svg": "89dac52f5cba3ff02572404c04543eed2621483258b27904de15945224d599df",
+      "png": "e9948fdb43a4f2038f16970a9d6a30d526a7c845a8f1a385437f02af6d28924a"
+    },
+    "tw.svg": {
+      "upstream": "04347983cb65c2d91b0f17fec4c695094f58227f4660ece02430a706f06598ea",
+      "svg": "04347983cb65c2d91b0f17fec4c695094f58227f4660ece02430a706f06598ea",
+      "png": "5b6cf3a477b5db4fc18342ef150ee6a00dbe50ec11c5250fd23785ac22d54977"
+    },
+    "tz-zanzibar.svg": {
+      "upstream": "29b60b89d56efa16b7ff6ffbf8ac64ebc112657db0053f80eeef0b4d3c648234",
+      "svg": "29b60b89d56efa16b7ff6ffbf8ac64ebc112657db0053f80eeef0b4d3c648234",
+      "png": "24e3f2428730503e200a51d3a6a74dfc28ba4c6c0e3a488a7b3dff11566eb51a"
+    },
+    "tz.svg": {
+      "upstream": "8b85945462bfb0b55b7223e5214aae363bc363e9540f685fa7c7e5c4bfb8edf5",
+      "svg": "8b85945462bfb0b55b7223e5214aae363bc363e9540f685fa7c7e5c4bfb8edf5",
+      "png": "ea7ca8300d933ec2467745139b261cb25d1c687cce123360736da9cdcc3e67c2"
+    },
+    "ua-bpr.svg": {
+      "upstream": "e5d5f8aced0e1d3ec51e3453c3e874fa62fd85e8203bcb6d2676a6be844d9185",
+      "svg": "e5d5f8aced0e1d3ec51e3453c3e874fa62fd85e8203bcb6d2676a6be844d9185",
+      "png": "144980e8332fa03ee4d6f590ecbcc3255ddabea70a2fd2be9ff19d786e0be04d"
+    },
+    "ua-kpr.svg": {
+      "upstream": "c5e7d35fef38a711313cb3f49fb6436d3945a84ff6febd7494664317ff6289d1",
+      "svg": "c5e7d35fef38a711313cb3f49fb6436d3945a84ff6febd7494664317ff6289d1",
+      "png": "ba397d7c6450cdff0b8c8f9f10253128d34b7d067536ee8bc691cdd7da8489b9"
+    },
+    "ua.svg": {
+      "upstream": "e6dc4d24003ec8f207d345280f8e3be96d749b88227afd61bae75a7b2be10205",
+      "svg": "e6dc4d24003ec8f207d345280f8e3be96d749b88227afd61bae75a7b2be10205",
+      "png": "d7d0e565e9a0d77296c3287918185ef5aeef0fca038587258ea2695a3df83923"
+    },
+    "ug.svg": {
+      "upstream": "4e0dd4bd3f3f16a58ec0a0b166cda5bac479eab07d49780c69ba82256146bcee",
+      "svg": "4e0dd4bd3f3f16a58ec0a0b166cda5bac479eab07d49780c69ba82256146bcee",
+      "png": "98b088a06c1732dff116d177a378ab9125504d2ad31dd7f598a152b1a435fbdd"
+    },
+    "uk.svg": {
+      "upstream": "e6f026570b137743027bd54ab0ebf4c4880afec69a7d95ea7245656fa7c29b62",
+      "svg": "88169c656c516ac6374fe2a7988e103f6eb99db165ce6478aa68ce1b74e67ba9",
+      "png": "6e4945bfd110572316cf68f3823ab1bd2481754b1e39c994d95b4334307145f0"
+    },
+    "um.svg": {
+      "upstream": "476724eedd22291d55987bda69a1dff009d948dbe51759f6131d1e5b0416a474",
+      "svg": "7f3012f520e4aefcff6acbb8cc7198fee604f3f806fd228f59c94077437bda82",
+      "png": "e2d6f9cc5208c2347e600790b4525d3cba102a671ed56e025f182772df536b13"
+    },
+    "un.svg": {
+      "upstream": "db1d8f38b0d4e234ceff6cc46ea80abc1739f7dc9d902f6e81b937e114f05e0b",
+      "svg": "ccffed0d76ad1cfd36ac8f033d4d79f6c344a556cfeff3fa939edc8922de17a7",
+      "png": "a82cfe8eee935965524a982141f8a5f8dc5a7ca9333d30d5793651bf0b8b3bf5"
+    },
+    "us-ak.svg": {
+      "upstream": "e76ca70f514dd59133c5bbc771b4d124a867b30bd5b2a316adcfed3f050d378e",
+      "svg": "e76ca70f514dd59133c5bbc771b4d124a867b30bd5b2a316adcfed3f050d378e",
+      "png": "052bd666dda8430ace340193cdeb890c21d946e28b8fed15e7d93222cdf3ec12"
+    },
+    "us-al.svg": {
+      "upstream": "c1561e9d3bd990a1bc4b67253a23031b19fe420777d57a4add94bd91ed2e494c",
+      "svg": "c1561e9d3bd990a1bc4b67253a23031b19fe420777d57a4add94bd91ed2e494c",
+      "png": "4e888b643ab6f1fb0049ede05ebfb347e388118a88019d034526a307e22a1234"
+    },
+    "us-ar.svg": {
+      "upstream": "3d49578d20f3ad488afed096100b12333f74a8b446e6c43d799f043d29c4427a",
+      "svg": "3d49578d20f3ad488afed096100b12333f74a8b446e6c43d799f043d29c4427a",
+      "png": "0bff852a2fa5279510e116032eb34e6200a6111c49ba06428a4fb57b243d89b7"
+    },
+    "us-as.svg": {
+      "upstream": "8b7f4f3362d7b9fad51884ace12df391f713ecbcbffceea938ed041f2b39c96b",
+      "svg": "2fa24e675e51aaa8601d186c0ec15034d9b7ae6c327360f82e559aec20ec1d3c",
+      "png": "7ce4ee033b56027766991218c15fc5217c8ac81eb863ccbae45f426b1c0f6bf5"
+    },
+    "us-az.svg": {
+      "upstream": "fe6c92e479c6c9ee579afbc3c9eec3a88583e76f4f9aa9e5fd407d86e18f166a",
+      "svg": "fe6c92e479c6c9ee579afbc3c9eec3a88583e76f4f9aa9e5fd407d86e18f166a",
+      "png": "c01adb4802f24c36fe32b131775cd77999b56fe5b3e278da9913d789d0187d97"
+    },
+    "us-betsy_ross.svg": {
+      "upstream": "afd7d4774cf7d4d430c46fce9e7753e36518f0c84d7701afe6f29e28d1754d25",
+      "svg": "afd7d4774cf7d4d430c46fce9e7753e36518f0c84d7701afe6f29e28d1754d25",
+      "png": "28b04490d9dd8c1ac009ea1bf2a49da590f81ad5372ed94b4fd13b848e21b37a"
+    },
+    "us-ca.svg": {
+      "upstream": "7a52b83e7e0625ab28a66e0cf43748b75570817012fcb396e25f373ae01fe512",
+      "svg": "7a52b83e7e0625ab28a66e0cf43748b75570817012fcb396e25f373ae01fe512",
+      "png": "be078afbf70ba1ce8e79d76e6eb6feb43146c6ce411fada8bddd0ff478b68bda"
+    },
+    "us-co.svg": {
+      "upstream": "b368d1b7c55e5fc9800908bf84028109b076dc877a67a3a40bf2c5ecf33ccc2a",
+      "svg": "b368d1b7c55e5fc9800908bf84028109b076dc877a67a3a40bf2c5ecf33ccc2a",
+      "png": "bd9f50b8e380f5bd96edc02125b276bb8866df33828da590e66f42adc1f7115a"
+    },
+    "us-confederate_battle.svg": {
+      "upstream": "f6cd967f6100e95869177ee7a32456d0eef8f166910730874d04346ee0e19efe",
+      "svg": "f6cd967f6100e95869177ee7a32456d0eef8f166910730874d04346ee0e19efe",
+      "png": "93ccc8914b2e7553584c2bc5d981a6f2a1a4a0a65b624d00e28b72559ea5e297"
+    },
+    "us-dc.svg": {
+      "upstream": "9cd805d6df9a3fb391c15ea0f1e032125e0eb155611bed76278b302a54b7f855",
+      "svg": "9cd805d6df9a3fb391c15ea0f1e032125e0eb155611bed76278b302a54b7f855",
+      "png": "02ada3a8ed65a1a8959b714c6fe6081b0733afbed1ec42a9a4cb0417df55e455"
+    },
+    "us-fl.svg": {
+      "upstream": "f9655089353659873f034a278d31a6b8987d1a132e5f83fbe4d9a41d2c9043f1",
+      "svg": "f9655089353659873f034a278d31a6b8987d1a132e5f83fbe4d9a41d2c9043f1",
+      "png": "2546c989777327baee9eb132834a57f324906cdd1cabf4b8050e03fde18819b5"
+    },
+    "us-ga.svg": {
+      "upstream": "bc865c604c49d67cbf26377e82eae11c778a27861431472fec358046a4b27e79",
+      "svg": "bc865c604c49d67cbf26377e82eae11c778a27861431472fec358046a4b27e79",
+      "png": "5bdc64a5591f4ea44a54a82ebe560bc848cf6d09cf824d4d738618852e7eb5eb"
+    },
+    "us-gu.svg": {
+      "upstream": "15e5bbfc00a0bde34fe093ca07a427e54be7dd99f112e6addf83f93c0902858b",
+      "svg": "34857ac45895664dd80ce38525b9a8753ec020e276db6fbaad64e86f97c95113",
+      "png": "f43a2c86e68c3edb8eaf81b44211010914b5ef880609e9e71f9d8f83055e83fd"
+    },
+    "us-hi.svg": {
+      "upstream": "03de94176595133d97aa72cfe79b8dfaabe7d861431e067dacbaa91446808427",
+      "svg": "03de94176595133d97aa72cfe79b8dfaabe7d861431e067dacbaa91446808427",
+      "png": "481da0544f8d9d6429f7ff622a51fca2cfa91e74d9f55077fe09558350c30eb9"
+    },
+    "us-in.svg": {
+      "upstream": "e32a2589f82a00a9c74d2755e6a1ca1cfeb32237ce86ad9e52f600d82f2cfe52",
+      "svg": "e32a2589f82a00a9c74d2755e6a1ca1cfeb32237ce86ad9e52f600d82f2cfe52",
+      "png": "a3b6f301ad8ba83c74c7bf02b108d05467198366f29e57e243bafd339a2a7767"
+    },
+    "us-md.svg": {
+      "upstream": "db948cb6743d4df39d3dc25c3707d4cf94dd8f3c1ff3dfc78b8e2506e5033262",
+      "svg": "db948cb6743d4df39d3dc25c3707d4cf94dd8f3c1ff3dfc78b8e2506e5033262",
+      "png": "0e5207532e41daad9f3cad8fd569ec6a83eb6a081e05ee8c1d340a3031b5b64a"
+    },
+    "us-mn.svg": {
+      "upstream": "385917506a101e6984771010635708a633239fc6a37cd65d5f77c36521fe75e5",
+      "svg": "385917506a101e6984771010635708a633239fc6a37cd65d5f77c36521fe75e5",
+      "png": "3515319f4bcaaf2f6881f3cfc112a4fb9edefc8856bfa4189c650f9924881b6b"
+    },
+    "us-mo.svg": {
+      "upstream": "226b793022a8474029fb6caab30696cb12cf8a5d85bddcd05b556e150327b870",
+      "svg": "226b793022a8474029fb6caab30696cb12cf8a5d85bddcd05b556e150327b870",
+      "png": "77e895e3320cac14c0ad64bd6bb99614f5b688db89f59d506cf4d57dbae2acc8"
+    },
+    "us-mp.svg": {
+      "upstream": "39838831ca4aaea0196334a3f39388d143a0a5d16ab90e574d78dafce3284a26",
+      "svg": "c0d02ccd3731f9d11fde8402a0d176e51f75fac86b1ab37b68122b8241c2374b",
+      "png": "40132bbfe4751f7c076f8a8bba85ca6ec766799c220901b4c3b41be8bf79fd96"
+    },
+    "us-ms.svg": {
+      "upstream": "92a8cb1e5dec4718cebf0756b845e58eea6184c6a195a02552835aad423d4523",
+      "svg": "92a8cb1e5dec4718cebf0756b845e58eea6184c6a195a02552835aad423d4523",
+      "png": "09350011845245148cb079b91ea0d5eb38608ece1e9a082dc2b13188ba495b38"
+    },
+    "us-nc.svg": {
+      "upstream": "432b2e1be7d5390cc630ca3d8feaa6c6a1c053a66a23cc9ec933b0da7ad35317",
+      "svg": "432b2e1be7d5390cc630ca3d8feaa6c6a1c053a66a23cc9ec933b0da7ad35317",
+      "png": "c25ae7de90b33783abec5cc0eba5e10f2da3e3301c234c56325e74681faff9c5"
+    },
+    "us-nm.svg": {
+      "upstream": "dc48c31ec7c86563e52d1daea7bfd3e8571fb7a985b7a523a98ae1cfb1430447",
+      "svg": "dc48c31ec7c86563e52d1daea7bfd3e8571fb7a985b7a523a98ae1cfb1430447",
+      "png": "4439059a7c5474914ee514428be048339af68dfe98c882ad03b7ecd71a6e5b80"
+    },
+    "us-or.svg": {
+      "upstream": "b296b8f68e19953af753450545ccb8c2b7754c165bf7ee84be43815e0e801f8c",
+      "svg": "b296b8f68e19953af753450545ccb8c2b7754c165bf7ee84be43815e0e801f8c",
+      "png": "62f81f95d71adcc7ae5ccfed2df84c7392bdd2ea06bd51512f8beb48219b92f4"
+    },
+    "us-pr.svg": {
+      "upstream": "cbe4be6f47d01486096f8cd970a05469107be3953a71ffe7d9c4c3b161f49e42",
+      "svg": "62098ba6e9d870a7c153eef95025f4c5ceaf05f58522bbca80c1c0f1e497226e",
+      "png": "becd6fbdb314102a9ba0db755bee594e5dc29eeb05a4b885e3f3c65a192122a6"
+    },
+    "us-ri.svg": {
+      "upstream": "ecf37721f64dbe7fc099ca4252474e34c7abfa99829f4a8ba4d31eaed6fb2d13",
+      "svg": "ecf37721f64dbe7fc099ca4252474e34c7abfa99829f4a8ba4d31eaed6fb2d13",
+      "png": "0ef87417f64aac5c7b966a80eb2031221f024469f7706542a075870b7c27f5e5"
+    },
+    "us-sc.svg": {
+      "upstream": "0d525c322c4fb158595ccecf97ea1a539525a1f81f32cc8451d2558fef427ebc",
+      "svg": "0d525c322c4fb158595ccecf97ea1a539525a1f81f32cc8451d2558fef427ebc",
+      "png": "94488e7d6445c3df40dd78816ee4895aa3b910c083338596bd340f686068d2da"
+    },
+    "us-tn.svg": {
+      "upstream": "a2e5141746c4b2f253fc477917de28e989f7cfafd8ac7363b390398de7c44227",
+      "svg": "a2e5141746c4b2f253fc477917de28e989f7cfafd8ac7363b390398de7c44227",
+      "png": "cbaa45bb4948bc759d0b01bfbd82917f592ee3b8cfa9b15c20aedf20a25971ba"
+    },
+    "us-tx.svg": {
+      "upstream": "21dae89f10ee2de3245df073a2cff5883cc5b41437630467345ffdeb63ff1f60",
+      "svg": "21dae89f10ee2de3245df073a2cff5883cc5b41437630467345ffdeb63ff1f60",
+      "png": "817b6b7ce667f123f803f3cc1d7a284c86375c56019920ba6334c679453b453a"
+    },
+    "us-um.svg": {
+      "upstream": "476724eedd22291d55987bda69a1dff009d948dbe51759f6131d1e5b0416a474",
+      "svg": "7f3012f520e4aefcff6acbb8cc7198fee604f3f806fd228f59c94077437bda82",
+      "png": "e2d6f9cc5208c2347e600790b4525d3cba102a671ed56e025f182772df536b13"
+    },
+    "us-vi.svg": {
+      "upstream": "b816f06df531a6ae7853218bc955e91214b43c9e3a41c9f8344dd67c908e232e",
+      "svg": "311f15b9a22eb0618b400749a096b7f8b95b6909e45ad59b4ef94e0df2c8fb06",
+      "png": "0d863bc5e381865c3e782a5ca54326c0ddf4386da9f029a3080f92e702c8406e"
+    },
+    "us-wa.svg": {
+      "upstream": "f7f0b888c8966fd4446b9c4ebd5141a9c8038eb7b118e5e77f0448a2ff0b4804",
+      "svg": "f7f0b888c8966fd4446b9c4ebd5141a9c8038eb7b118e5e77f0448a2ff0b4804",
+      "png": "79f518200d36108fc84802624a2d0c78bfdba6e17aa91a5c5b23cdd2bef82de2"
+    },
+    "us-wi.svg": {
+      "upstream": "5165217173cd69745006b9a6e029c25412c7ae4bd604f34caf63b8ee01648435",
+      "svg": "5165217173cd69745006b9a6e029c25412c7ae4bd604f34caf63b8ee01648435",
+      "png": "12b5f286920b7f599e70b78c771e5fd2947090aa66d8ae5a1054e2f3303038a1"
+    },
+    "us-wy.svg": {
+      "upstream": "5de6e7995744849187afa28d0eb0022652ba7c3a7bf54665b6794886c66f8ee8",
+      "svg": "5de6e7995744849187afa28d0eb0022652ba7c3a7bf54665b6794886c66f8ee8",
+      "png": "42ae37f9b7e052c0dd5b4e9784ed20c5be852c6f756c68d5b32d9fcd66043525"
+    },
+    "us.svg": {
+      "upstream": "7f3012f520e4aefcff6acbb8cc7198fee604f3f806fd228f59c94077437bda82",
+      "svg": "7f3012f520e4aefcff6acbb8cc7198fee604f3f806fd228f59c94077437bda82",
+      "png": "e2d6f9cc5208c2347e600790b4525d3cba102a671ed56e025f182772df536b13"
+    },
+    "uy.svg": {
+      "upstream": "a815a24d08fa788c3b525c70bd78b027ca96bdb6e98196ee114a8ac1bdaa06bc",
+      "svg": "a815a24d08fa788c3b525c70bd78b027ca96bdb6e98196ee114a8ac1bdaa06bc",
+      "png": "f62d7deaba550de283a27732683a294f2af243487ff93d1248b30110756b7620"
+    },
+    "uz.svg": {
+      "upstream": "d058391ed4f7c197c8ab92192fa4d5f764cd951f88eeb340bf588f65644a7930",
+      "svg": "d058391ed4f7c197c8ab92192fa4d5f764cd951f88eeb340bf588f65644a7930",
+      "png": "38648758d98136aff2771a2d9df285597a814c5ea947ce8546814583898c7a0f"
+    },
+    "va.svg": {
+      "upstream": "4c0f7536d1384433f01ccf7a2cddc643422532ac58444e90c7e701d18de7add2",
+      "svg": "4c0f7536d1384433f01ccf7a2cddc643422532ac58444e90c7e701d18de7add2",
+      "png": "40a216bbaa8e2058f05b6357f9b8931dd81787fe162a7347ba7fbb2e6e775511"
+    },
+    "vc.svg": {
+      "upstream": "d97bc896ac42fea0e88b59b62dc430b102899e2bfd4553de26e101c81a370deb",
+      "svg": "d97bc896ac42fea0e88b59b62dc430b102899e2bfd4553de26e101c81a370deb",
+      "png": "c62811b016162346872a3828817276ba1c21b9c930545c241670e6459b28f0a5"
+    },
+    "ve.svg": {
+      "upstream": "47bd6cdcc25c2d141378fd47f78636f5855130b718a7493083ffa50c7e30fe6a",
+      "svg": "47bd6cdcc25c2d141378fd47f78636f5855130b718a7493083ffa50c7e30fe6a",
+      "png": "58ed35b6fc277e8b801ccccbc171b9fea8354a3bb87f32419cde1dd1258dfa18"
+    },
+    "vg.svg": {
+      "upstream": "b7c92d737082618953957728bbb5cf07673b1367d935a26c01edadae096724a4",
+      "svg": "b7c92d737082618953957728bbb5cf07673b1367d935a26c01edadae096724a4",
+      "png": "6c1cc66213babd521332ad04a05c690c853d79d7fdd0e9905ac12eded8847a31"
+    },
+    "vi.svg": {
+      "upstream": "311f15b9a22eb0618b400749a096b7f8b95b6909e45ad59b4ef94e0df2c8fb06",
+      "svg": "311f15b9a22eb0618b400749a096b7f8b95b6909e45ad59b4ef94e0df2c8fb06",
+      "png": "0d863bc5e381865c3e782a5ca54326c0ddf4386da9f029a3080f92e702c8406e"
+    },
+    "vn.svg": {
+      "upstream": "a560ad179886f3909c7248372466c6769011bf7d521e86af3ebefa2106cb70dd",
+      "svg": "a560ad179886f3909c7248372466c6769011bf7d521e86af3ebefa2106cb70dd",
+      "png": "6f02884ebcf312bce96473614d2dd53a135dc20920a7a5248a6b618ed412dc60"
+    },
+    "vu.svg": {
+      "upstream": "7bb7b9bbc01c4dfa05a3b0aa4a4ffb37da132590a62f3b68c8d41122b1bb3df2",
+      "svg": "7bb7b9bbc01c4dfa05a3b0aa4a4ffb37da132590a62f3b68c8d41122b1bb3df2",
+      "png": "87f7198a85fdc3fa247572d63b2ccba45e32026c773ca49fd75b86137a170f98"
+    },
+    "wf.svg": {
+      "upstream": "5494ee23d1e4e96f8fde7d6ee7695eda81a441db1bb7f88fc8aec7263ebd07ff",
+      "svg": "5494ee23d1e4e96f8fde7d6ee7695eda81a441db1bb7f88fc8aec7263ebd07ff",
+      "png": "d7fa0e86e45f9a6223d6b84ff782877ad7aca9c2d55e4a9f94c458ba190cd282"
+    },
+    "wiphala.svg": {
+      "upstream": "16a5b48d302c2fa6cd038fed30e1a478eb2bc2cabcf0ddaa376a91ad609949a5",
+      "svg": "16a5b48d302c2fa6cd038fed30e1a478eb2bc2cabcf0ddaa376a91ad609949a5",
+      "png": "62ab7632f266c7a0d00991feffa097e1a120ed8c153268086ee59686794d40c3"
+    },
+    "ws.svg": {
+      "upstream": "6895e30583a6b2862768dcb7245f06b86688e35290b97127859c2c40e6133240",
+      "svg": "6895e30583a6b2862768dcb7245f06b86688e35290b97127859c2c40e6133240",
+      "png": "c80a9f330c74d170c20ec9c117ab3a8a1d0ab59b6abf0f5c3b11683271a1aaae"
+    },
+    "xk.svg": {
+      "upstream": "9303f9827032b2dd386ca35d44de1f219a3cf3cbc5c37325f87d289238f1ff19",
+      "svg": "9303f9827032b2dd386ca35d44de1f219a3cf3cbc5c37325f87d289238f1ff19",
+      "png": "977627e709b7703d3ed01df7ff0a7f5d79822e059d99a79ebee00349d9682ce2"
+    },
+    "xx.svg": {
+      "upstream": "3b7c8181195e3729b8e4e1ac196015d579162ac1aaa01f774eeba434f82c1ffb",
+      "svg": "3b7c8181195e3729b8e4e1ac196015d579162ac1aaa01f774eeba434f82c1ffb",
+      "png": "616cdd6f1a7aad4e1531693a7b21a10936ba933c8a1de44756118787f1db68fd"
+    },
+    "ye.svg": {
+      "upstream": "767265f844c4bf36e7ee6eb3d49e1dcb0ce63a8cf5187e5fca87dd72a214e14c",
+      "svg": "767265f844c4bf36e7ee6eb3d49e1dcb0ce63a8cf5187e5fca87dd72a214e14c",
+      "png": "5389e7e6cc102bf66ab235391e7b24ccebe53710197b5b1b2f7cafc270568814"
+    },
+    "yorubaland.svg": {
+      "upstream": "d9781cd56ccecdd320564fda28c9720682642dc7d3812cd11478bd1efbf0b735",
+      "svg": "d9781cd56ccecdd320564fda28c9720682642dc7d3812cd11478bd1efbf0b735",
+      "png": "962568bff57ba70d21d45811d4433075588ca3f030c4ae6c0cecbf76ba36ecd4"
+    },
+    "yt.svg": {
+      "upstream": "de2e65a8a3b41bd5f0d2e57dc8a4934a5e9f458e6fe5aa55fefbf0adaf0d216a",
+      "svg": "de2e65a8a3b41bd5f0d2e57dc8a4934a5e9f458e6fe5aa55fefbf0adaf0d216a",
+      "png": "0bbda4d0d0b14144c68794bddf68101ba15683be2be92fa63b507e56eb2a2ba0"
+    },
+    "yu.svg": {
+      "upstream": "d215a96af26d9d6d464e4968989b8cfcbf03dab64664776e273459ef11ac8f49",
+      "svg": "d215a96af26d9d6d464e4968989b8cfcbf03dab64664776e273459ef11ac8f49",
+      "png": "3739798c508d1d4f2bef7cc59441f9bc0d63b143742e634d511ed4a7bc40a7d9"
+    },
+    "za.svg": {
+      "upstream": "895a8a071362e15239351e492bcfd369620cded26ce2f75e5b607c850fdc269d",
+      "svg": "895a8a071362e15239351e492bcfd369620cded26ce2f75e5b607c850fdc269d",
+      "png": "207cbd2d1148b4241279a870101cf662296a2f6b7651e31b9615f5ba4dd40008"
+    },
+    "zm.svg": {
+      "upstream": "012e8b55228a24697e30b2c24ce98c409363c867d9c9875acfcf26f27da3205f",
+      "svg": "012e8b55228a24697e30b2c24ce98c409363c867d9c9875acfcf26f27da3205f",
+      "png": "816c5cc92cf5a0710d064561aa94e20ac4870277086141c5fd925832bdae1ffd"
+    },
+    "zw.svg": {
+      "upstream": "fbc6570723d3f5b3369abe46df81e62bf2a4063d205d8ef1d7da14b1e1b34bac",
+      "svg": "fbc6570723d3f5b3369abe46df81e62bf2a4063d205d8ef1d7da14b1e1b34bac",
+      "png": "2816bd2b125ad36af5f7d96d583ad481d35c6980fba7b0943a1b86487b284ad4"
+    }
+  }
+}

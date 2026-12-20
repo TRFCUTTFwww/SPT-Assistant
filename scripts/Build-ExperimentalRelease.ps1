@@ -10,11 +10,11 @@ $source=if($SourceDirectory){(Resolve-Path -LiteralPath $SourceDirectory).Path}e
 $GameRoot=(Resolve-Path -LiteralPath $GameRoot).Path
 $OutputDirectory=[IO.Path]::GetFullPath($OutputDirectory)
 $version=([IO.File]::ReadAllText((Join-Path $repo 'VERSION'))).Trim()
-if($version -ne '2.4.2'){throw 'Review packaging for the new release version'}
+if($version -ne '2.4.3'){throw 'Review packaging for the new release version'}
 if(([IO.File]::ReadAllText((Join-Path $source 'VERSION'))).Trim() -ne $version){throw 'Source and package versions differ'}
 if(-not([IO.File]::ReadAllText((Join-Path $source 'Directory.Build.props'))).Contains('EFT_48982')){throw 'EFT 48982 port sources are required; pass -SourceDirectory when packaging from the legacy development tree.'}
 $gameVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $GameRoot 'EscapeFromTarkov.exe'))
-if(($gameVersion.ProductVersion+' '+$gameVersion.FileVersion) -notmatch '48982'){throw 'Release 2.4.2 requires EFT 48982 references'}
+if(($gameVersion.ProductVersion+' '+$gameVersion.FileVersion) -notmatch '48982'){throw 'Release 2.4.3 requires EFT 48982 references'}
 if((Test-Path -LiteralPath $OutputDirectory) -and (Get-ChildItem -LiteralPath $OutputDirectory -Force | Select-Object -First 1)){throw 'OutputDirectory must be new or empty'}
 [IO.Directory]::CreateDirectory($OutputDirectory)|Out-Null
 $buildNumber=[DateTime]::UtcNow.AddHours(8).ToString('yyyy-MM-dd HH:mm:ss')+' UTC+08:00'
@@ -40,27 +40,27 @@ foreach($entry in $components.GetEnumerator()){Copy-Item -LiteralPath (Join-Path
 Copy-Item -LiteralPath (Join-Path $repo 'scripts/Install-Experimental.ps1') -Destination (Join-Path $stage 'Install.ps1')
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $stage
 [IO.Directory]::CreateDirectory((Join-Path $stage 'docs/licenses'))|Out-Null
-foreach($name in @('release-2.4.2.md','release-2.4.2.zh-CN.md','licenses/Jint.txt','licenses/Acornima.txt')){Copy-Item -LiteralPath (Join-Path $repo ('docs/'+$name)) -Destination (Join-Path $stage ('docs/'+$name))}
+foreach($name in @('release-2.4.3.md','release-2.4.3.zh-CN.md','licenses/Jint.txt','licenses/Acornima.txt')){Copy-Item -LiteralPath (Join-Path $repo ('docs/'+$name)) -Destination (Join-Path $stage ('docs/'+$name))}
 $utf8=[Text.UTF8Encoding]::new($false)
 $readmeEn=@'
-# SPT Assistant 2.4.2
+# SPT Assistant 2.4.3
 
 Windows x64 / EFT 1.3.5.1.48982 / SPT 5.0.0 BE.
 Validation baseline: BE 0208cf7 (2026-12-04).
 
 No backward compatibility. Not broadly tested; features may fail to work or produce unexpected results.
 
-[Changes since 2.4.1](docs/release-2.4.2.md) · [中文发行说明](docs/release-2.4.2.zh-CN.md)
+[Changes since 2.4.2](docs/release-2.4.3.md) · [中文发行说明](docs/release-2.4.3.zh-CN.md)
 '@
 $readmeCn=@'
-# SPT Assistant 2.4.2
+# SPT Assistant 2.4.3
 
 Windows x64 / EFT 1.3.5.1.48982 / SPT 5.0.0 BE。
 验证基线：BE 0208cf7（2026-12-04）。
 
 不支持向后兼容。未经广泛测试，功能可能无效或出现预期之外的结果。
 
-[2.4.2 发行说明](docs/release-2.4.2.zh-CN.md) · [English release notes](docs/release-2.4.2.md)
+[2.4.3 发行说明](docs/release-2.4.3.zh-CN.md) · [English release notes](docs/release-2.4.3.md)
 '@
 [IO.File]::WriteAllText((Join-Path $stage 'README.md'),$readmeEn,$utf8)
 [IO.File]::WriteAllText((Join-Path $stage 'README.zh-CN.md'),$readmeCn,$utf8)

@@ -65,12 +65,14 @@ internal class Plugin {
   yield return ()=>PatchAI(typeof(EnemyInfo),"ShallKnowEnemy",nameof(IgnoreEnemyInfo));
   yield return ()=>PatchAI(typeof(EnemyInfo),"CheckLookEnemy",nameof(SkipVision));
   yield return ()=>LootDisplay.Initialize(this);
+  yield return WeaponDetailsHud.Initialize;
   yield return ()=>ForceLoot.Initialize(this);
   yield return ()=>RaidStash.Initialize(this);
   yield return ()=>ArmorCare.Initialize(this);
   yield return ()=>MiscPanel.Initialize(this);
   yield return ()=>PostRaidMemory.Initialize(this);
   yield return ()=>NativeEventControl.Initialize(this);
+  yield return ()=>LabBroadcastSubtitles.Initialize(this);
   yield return ()=>BodyTint.Initialize(this);
   yield return SkeletonEsp.Initialize;
   yield return ()=>ScopeBoxes.Initialize();
@@ -95,6 +97,7 @@ internal class Plugin {
   yield return ()=>TransitDisplay.Initialize(this);
   yield return ()=>BtrDisplay.Initialize(this);
   yield return ()=>NightVisionAssist.Initialize(this);
+  yield return ()=>RenderingControl.Initialize(this);
   yield return ()=>DoorAssist.Initialize(this);
   yield return ()=>VitalsDisplay.Initialize(this);
   yield return ()=>MovementAssist.Initialize(this);
@@ -107,6 +110,7 @@ internal class Plugin {
   yield return ()=>RaidLoot.Initialize();
   yield return ()=>TaskNeeds.Initialize();
   yield return ()=>RaidEnvironment.Initialize();
+  yield return ()=>LiveSeasonControl.Initialize(this);
   yield return ()=>SkyTint.Initialize(this);
   yield return ()=>WeaponComfort.Initialize(this);
   yield return ()=>MagazineAmmoCompatibility.Initialize(this);
@@ -152,6 +156,7 @@ internal class Plugin {
   yield return ()=>SceneTemplates.Initialize();
   yield return ()=>ToyDeveloper.Initialize(this);
   yield return ()=>BtrControl.Initialize(this);
+  yield return ()=>WorldPause.Initialize(this);
   yield return ()=>FreeVehicleExit.Initialize(this);
   yield return ()=>ItemFirContext.Initialize(this);
   yield return ()=>AmmoBoxInspection.Initialize(this);
@@ -211,6 +216,7 @@ internal class Overlay {
  readonly List<Player> players=new();
  readonly ScopeBoxes scopeBoxes=new();
  readonly List<Marker> items=new();
+ readonly List<Marker> weaponTargets=new();
  readonly Dictionary<string,string> names=new();
  readonly Dictionary<IntPtr,string> actorLabels=new();
  readonly Dictionary<IntPtr,(float Current,float Maximum,float Updated)> healthCache=new();
@@ -243,7 +249,7 @@ internal class Overlay {
   hudExfil=()=>ExfilDisplay.Draw(camera!,me!,style!);
  }
  record Marker(Vector3 Position,string Name,Color Color,float Distance,Color[]? LineColors=null,long Key=0,int Kind=0,
-  LootDisplay.AmmoStack[]? Ammo=null,Vector3? AmmoAnchor=null){
+  LootDisplay.AmmoStack[]? Ammo=null,Vector3? AmmoAnchor=null,EFT.InventoryLogic.Weapon? Weapon=null){
   string[]? lines,translatedLines;
   bool translatedEnglish;
   GUIStyle? measuredStyle,titleStyle;
@@ -288,7 +294,7 @@ internal class Overlay {
   if(Time.unscaledTime<nextScan)return;nextScan=Time.unscaledTime+0.5f;
   var w=Singleton<GameWorld>.Instance;
   var p=w!=null?w.MainPlayer:null;
-  if(w==null||p==null||!p.IsYourPlayer){if(world!=null)scopeBoxes.Dispose();SkeletonEsp.Reset();BossLabels.Reset();BodyTint.Clear();ContainerAnchor.Reset();LootDisplay.Reset();CombatAssist.Reset();HitDisplay.Reset();NightVisionAssist.Reset();DoorAssist.Reset();CorpseDisplay.Reset();RaidPopulation.Reset();ExfilDisplay.Reset();TransitDisplay.Reset();VitalsDisplay.Reset();MovementAssist.Reset();MagazineDisplay.Reset();ArmorAnalysis.Reset();DamagePreview.Reset();BulletTrajectories.Reset();AggroDisplay.Reset();focus.Clear();world=null;me=null;players.Clear();actorLabels.Clear();items.Clear();healthCache.Clear();containers=Array.Empty<LootableContainer>();containerAnchors.Clear();nextAnchor=0;inRaid=false;wasIgnoringAI=false;return;}
+  if(w==null||p==null||!p.IsYourPlayer){if(world!=null)scopeBoxes.Dispose();SkeletonEsp.Reset();BossLabels.Reset();BodyTint.Clear();ContainerAnchor.Reset();LootDisplay.Reset();CombatAssist.Reset();HitDisplay.Reset();NightVisionAssist.Reset();DoorAssist.Reset();CorpseDisplay.Reset();RaidPopulation.Reset();ExfilDisplay.Reset();TransitDisplay.Reset();VitalsDisplay.Reset();MovementAssist.Reset();MagazineDisplay.Reset();ArmorAnalysis.Reset();DamagePreview.Reset();BulletTrajectories.Reset();AggroDisplay.Reset();focus.Clear();world=null;me=null;players.Clear();actorLabels.Clear();items.Clear();weaponTargets.Clear();healthCache.Clear();containers=Array.Empty<LootableContainer>();containerAnchors.Clear();nextAnchor=0;inRaid=false;wasIgnoringAI=false;return;}
   if(world==null||world.Pointer!=w.Pointer){scopeBoxes.Dispose();SkeletonEsp.Reset();BossLabels.Reset();BodyTint.Clear();ContainerAnchor.Reset();LootDisplay.Reset();CombatAssist.Reset();HitDisplay.Reset();NightVisionAssist.Reset();DoorAssist.Reset();CorpseDisplay.Reset();RaidPopulation.Reset();ExfilDisplay.Reset();TransitDisplay.Reset();VitalsDisplay.Reset();MovementAssist.Reset();MagazineDisplay.Reset();ArmorAnalysis.Reset();DamagePreview.Reset();BulletTrajectories.Reset();AggroDisplay.Reset();focus.Clear();names.Clear();actorLabels.Clear();healthCache.Clear();containers=Array.Empty<LootableContainer>();containerAnchors.Clear();nextAnchor=0;nextContainers=0;wasIgnoringAI=false;}
   long scanStamp=RuntimePerformance.Start();world=w;me=p;camera=OverlayProjection.MainCamera;DoorAssist.Tick(p);RuntimeCosts.Mark(ref scanStamp,CostStage.ScanSetup);
   BodyTint.BeginScan();
@@ -301,13 +307,18 @@ internal class Overlay {
   SkeletonEsp.Retain(players);
   RuntimeCosts.Mark(ref scanStamp,CostStage.ScanPeople);BodyTint.Update(players,p,s.People.Value,s.PeopleRange.Value);RuntimeCosts.Mark(ref scanStamp,CostStage.ScanTint);
   CorpseDisplay.Scan(w,p.Position,names,s.People.Value,s.Loot.Value);RuntimeCosts.Mark(ref scanStamp,CostStage.ScanCorpses);
-  items.Clear();
+  items.Clear();weaponTargets.Clear();
   if(s.Loot.Value){
    var origin=p.Position;var range=s.LootRange.Value;var loot=w.LootItems;
    var nearby=new List<(Vector3 Position,LootItem Loot,EFT.InventoryLogic.Item Item,float Distance)>();
    if(loot!=null)for(int i=0;i<loot.Count;i++){try{var l=loot.GetByIndex(i);if(l==null||l.Item==null||l.TryCast<Corpse>()!=null)continue;var pos=l.transform.position;var d=Vector3.Distance(pos,origin);if(d>range)continue;
     nearby.Add((pos,l,l.Item,d));
    }catch(Exception e){Warn(e);}}
+   if(WeaponDetailsHud.Enabled.Value)foreach(var entry in nearby){
+    if(entry.Item.TryCast<EFT.InventoryLogic.Weapon>() is not {} gun||!RaidLoot.AllowEsp(gun))continue;
+    Vector3 anchor=entry.Loot.BoundCollider is {} collider?collider.bounds.center:entry.Position;
+    weaponTargets.Add(new(entry.Position,"",Color.cyan,entry.Distance,Key:gun.Pointer.ToInt64(),AmmoAnchor:anchor,Weapon:gun));
+   }
    foreach(var entry in nearby.Where(x=>RaidLoot.AllowEsp(x.Item)).OrderBy(x=>x.Distance).Take(s.MaxLoot.Value)){
     try{
      var ammo=LootDisplay.LooseAmmo(entry.Item);
@@ -324,7 +335,7 @@ internal class Overlay {
   }
   if(Time.unscaledTime>=nextStatus){nextStatus=Time.unscaledTime+30;Plugin.Self.Log.LogInfo($"ESP status: people={players.Count} loot={items.Count} god={s.God.Value}; {CombatAssist.Diagnostics}");}
  }catch(Exception e){Warn(e);}}
- public void LateUpdate(){long costStamp=RuntimePerformance.Start();var active=RaidClock.Active;var current=active?Singleton<GameWorld>.Instance:null;var player=current?.MainPlayer;NextRaidLoot.Tick();RuntimeCosts.Mark(ref costStamp,CostStage.Heartbeat);TaskNeeds.Tick(player);ContainerAutoLoot.Tick(current,player);ForceLoot.Tick(current,player);ArmorCare.Tick();RaidSpawnControl.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralPickup);BitcoinControl.Tick();LootPrices.Tick();RuntimeCosts.Mark(ref costStamp,CostStage.Bitcoin);NoclipControl.Tick();TeleportControl.Tick(current);InteractionPoints.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralPoints);QuestLocations.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralQuest);TripwireHighlight.Tick(current,player);ClaymoreHighlight.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralHazards);EventCabinetDisplay.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralCabinets);AirdropControl.Tick(current);BulletTrajectories.Tick(current);NativeRaidTimer.Tick();RaidEnd.Tick();RaidEnvironment.Tick();RuntimeCosts.Mark(ref costStamp,CostStage.GeneralRaid);RaidLoot.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.Loot);WeaponComfort.Tick(player);WeaponEditor.Tick(current,player);ToyFireControl.Tick(current,player);AiEquipmentEditor.Tick(current);SurvivalAssist.Tick(player);GrenadeAlert.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.Weapons);IndexContainers();RuntimeCosts.Mark(ref costStamp,CostStage.Containers);NightVisionAssist.Tick(me);CombatAssist.Tick(world,me,camera);HitDisplay.Tick(world);GlobalKillFeed.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.Combat);ExfilDisplay.Tick(world,me);RuntimeCosts.Mark(ref costStamp,CostStage.Exits);GroundNavigation.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.Navigation);AiSpawnService.Tick(current,player);AiTestControl.Tick(current,player);AiSceneDirector.Tick(current);AiSceneEquipment.Tick(current);SceneTemplates.Tick(current);ToyDeveloper.Tick(current);CorpseCleanup.Tick(current);AiActorControl.Tick(current,player);AiLimitCompatibility.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.AiTools);long worldStamp=costStamp;IncomingDamage.Tick(current);SoundVisualization.Tick(current);CharacterBuffs.Tick(current,player);AiBuffHud.Tick(current,player);RuntimeCosts.Mark(ref worldStamp,CostStage.WorldBuffs);TransitDisplay.Tick(world,me);BtrControl.Tick(current);BtrDisplay.Tick(world);RuntimeCosts.Mark(ref worldStamp,CostStage.WorldTransit);RaidNotifications.Tick(current);MovementAssist.Tick(me);DirectorStage.Late();RuntimeCosts.Mark(ref worldStamp,CostStage.WorldStatus);scopeBoxes.Tick(players,player);if(Plugin.Self.People.Value&&!scopeBoxes.Active)BodyTint.SampleVisibility(players,camera);RuntimeCosts.Mark(ref worldStamp,CostStage.ScopeBoxes);MuzzleLine.Tick(current,player);GrenadeArc.Tick(current);LaserEyes.Tick();RuntimeCosts.Mark(ref worldStamp,CostStage.WorldWeapons);RuntimeCosts.Mark(ref costStamp,CostStage.World);}
+ public void LateUpdate(){long costStamp=RuntimePerformance.Start();var active=RaidClock.Active;var current=active?Singleton<GameWorld>.Instance:null;var player=current?.MainPlayer;NextRaidLoot.Tick();RuntimeCosts.Mark(ref costStamp,CostStage.Heartbeat);TaskNeeds.Tick(player);ContainerAutoLoot.Tick(current,player);ForceLoot.Tick(current,player);ArmorCare.Tick();RaidSpawnControl.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralPickup);BitcoinControl.Tick();LootPrices.Tick();RuntimeCosts.Mark(ref costStamp,CostStage.Bitcoin);NoclipControl.Tick();TeleportControl.Tick(current);InteractionPoints.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralPoints);QuestLocations.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralQuest);TripwireHighlight.Tick(current,player);ClaymoreHighlight.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralHazards);EventCabinetDisplay.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.GeneralCabinets);AirdropControl.Tick(current);BulletTrajectories.Tick(current);NativeRaidTimer.Tick();RaidEnd.Tick();RaidEnvironment.Tick();LiveSeasonControl.Tick();RenderingControl.Tick();RuntimeCosts.Mark(ref costStamp,CostStage.GeneralRaid);RaidLoot.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.Loot);WeaponComfort.Tick(player);WeaponEditor.Tick(current,player);ToyFireControl.Tick(current,player);AiEquipmentEditor.Tick(current);SurvivalAssist.Tick(player);GrenadeAlert.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.Weapons);IndexContainers();RuntimeCosts.Mark(ref costStamp,CostStage.Containers);NightVisionAssist.Tick(me);CombatAssist.Tick(world,me,camera);HitDisplay.Tick(world);GlobalKillFeed.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.Combat);ExfilDisplay.Tick(world,me);RuntimeCosts.Mark(ref costStamp,CostStage.Exits);GroundNavigation.Tick(current,player);RuntimeCosts.Mark(ref costStamp,CostStage.Navigation);AiSpawnService.Tick(current,player);AiTestControl.Tick(current,player);AiSceneDirector.Tick(current);AiSceneEquipment.Tick(current);SceneTemplates.Tick(current);ToyDeveloper.Tick(current);CorpseCleanup.Tick(current);AiActorControl.Tick(current,player);AiLimitCompatibility.Tick(current);RuntimeCosts.Mark(ref costStamp,CostStage.AiTools);long worldStamp=costStamp;IncomingDamage.Tick(current);SoundVisualization.Tick(current);CharacterBuffs.Tick(current,player);AiBuffHud.Tick(current,player);RuntimeCosts.Mark(ref worldStamp,CostStage.WorldBuffs);TransitDisplay.Tick(world,me);BtrControl.Tick(current);BtrDisplay.Tick(world);RuntimeCosts.Mark(ref worldStamp,CostStage.WorldTransit);RaidNotifications.Tick(current);MovementAssist.Tick(me);DirectorStage.Late();RuntimeCosts.Mark(ref worldStamp,CostStage.WorldStatus);scopeBoxes.Tick(players,player);if(Plugin.Self.People.Value&&!scopeBoxes.Active)BodyTint.SampleVisibility(players,camera);RuntimeCosts.Mark(ref worldStamp,CostStage.ScopeBoxes);MuzzleLine.Tick(current,player);GrenadeArc.Tick(current);LaserEyes.Tick();RuntimeCosts.Mark(ref worldStamp,CostStage.WorldWeapons);RuntimeCosts.Mark(ref costStamp,CostStage.World);}
  public void OnDestroy(){foreach(var step in UnloadSteps())step();}
  public IEnumerable<Action> UnloadSteps(){
   yield return ()=>scopeBoxes.Dispose();
@@ -370,6 +381,8 @@ internal class Overlay {
   yield return ()=>RaidEnd.CancelConfirmation();
   yield return ()=>RaidLoot.Shutdown();
   yield return ()=>RaidEnvironment.Reset();
+  yield return LiveSeasonControl.Shutdown;
+  yield return RenderingControl.Shutdown;
   yield return ()=>PostRaidMemory.Shutdown();
   yield return ()=>SurvivalAssist.Reset();
   yield return ()=>GrenadeAlert.Reset();
@@ -396,7 +409,7 @@ internal class Overlay {
   yield return ()=>ExfilDisplay.Shutdown();
   yield return ()=>TransitDisplay.Reset();
   yield return ()=>BtrDisplay.Reset();
-  yield return ()=>focus.Clear();
+  yield return ()=>{focus.Clear();weaponTargets.Clear();};
  }
  void Warn(Exception e){if(Time.unscaledTime<nextError)return;nextError=Time.unscaledTime+20;Plugin.Self.Error(e);}
  public void OnGUI(){try{
@@ -433,8 +446,11 @@ internal class Overlay {
     GUI.color=healthColor;GUI.DrawTexture(new Rect(head.x-barWidth/2,top-4,barWidth*ratio,3),Texture2D.whiteTexture);
    }
   }catch(Exception e){Warn(e);}}
-  if(s.Loot.Value||s.People.Value)DrawLoot();
-  AiBuffHud.Draw(style);
+  var inspected=WeaponDetailsHud.Enabled.Value?WeaponInspection.Current(me):null;
+  bool inspecting=inspected!=null&&!Cursor.visible&&!InterfaceMenu.Open;
+  if(inspecting)WeaponDetailsHud.Queue(inspected!,style,LootDisplay.Opacity.Value/100f);
+  if(s.Loot.Value||s.People.Value)DrawLoot(inspecting);
+  if(!inspecting)AiBuffHud.Draw(style);
   RaidLoot.DrawMarkers(camera,me);GrenadeAlert.Draw(camera,me);
   AiRouteDisplay.Draw(world,me,camera);
   SoundVisualization.Draw(camera,me);AiTestControl.DrawMarker(camera);AirdropControl.DrawMarkers(camera,me);BtrDisplay.DrawMarker(camera,me);InteractionPoints.DrawMarkers(camera,me);TeleportControl.DrawPlayerMarker(camera,me);TripwireHighlight.Draw(camera);ClaymoreHighlight.Draw(camera);EventCabinetDisplay.Draw(camera);QuestLocations.DrawMarkers(camera,me);
@@ -449,7 +465,7 @@ internal class Overlay {
   Add("armor",hudArmor,true);Add("damagepreview",hudDamagePreview);
   Add("aggro",hudAggro);Add("exfil",hudExfil);
  }
- void DrawLoot(){
+ void DrawLoot(bool inspecting){
   float opacity=LootDisplay.Opacity.Value/100f;
   if(opacity<=0)return;
   lootLayout.Clear();int hidden=0;
@@ -481,7 +497,7 @@ internal class Overlay {
     for(int i=0;i<lines.Length;i++)TextRaw(new Rect(rect.x+8,rect.y+4+i*lineHeight,rect.width-16,lineHeight),lines[i],LootColor(m.LineColors!=null&&i<m.LineColors.Length?m.LineColors[i]:m.Color,opacity));
    }
   }finally{style.alignment=oldAlignment;style.wordWrap=oldWrap;style.clipping=oldClipping;}
-  DrawFixedMarkers(opacity);
+  DrawFixedMarkers(opacity,inspecting);
   if(hidden>0)Text(new Rect(15,Screen.height-30,600,24),$"隐藏标签：{hidden}",LootColor(Color.yellow,opacity));
  }
  void IndexContainers(){
@@ -511,7 +527,7 @@ internal class Overlay {
    }catch(Exception e){Warn(e);}
   }
  }
- void DrawFixedMarkers(float opacity){
+ void DrawFixedMarkers(float opacity,bool inspecting){
   fixedMarkers.Clear();
   projectedMarkers.Clear();
   focusCandidates.Clear();
@@ -558,6 +574,15 @@ internal class Overlay {
     focusCandidates.Add(new(looseAmmo.Key,point.x,screenH-point.y));
    }
   }
+  if(Plugin.Self.Loot.Value&&WeaponDetailsHud.Enabled.Value){
+   float range=Math.Min(Plugin.Self.LootRange.Value,LootDisplay.ContentRange.Value),rangeSq=range*range;
+   foreach(var marker in weaponTargets){
+    if(marker.Weapon==null||(marker.Position-myPos).sqrMagnitude>rangeSq)continue;
+    var point=OverlayProjection.ScreenPoint(camera!,marker.AmmoAnchor??marker.Position);
+    if(point.z<=0||point.x<0||point.x>screenW||point.y<0||point.y>screenH)continue;
+    focusCandidates.Add(new(marker.Key,point.x,screenH-point.y));
+   }
+  }
   long selected=focus.Choose(focusCandidates,screenW/2f,screenH/2f,Time.unscaledTime);
   CorpseDisplay.Focus(selected);
   var oldAlignment=style!.alignment;style.alignment=TextAnchor.MiddleLeft;
@@ -585,8 +610,11 @@ internal class Overlay {
     GUI.color=new Color(0,0,0,0.6f*opacity);GUI.DrawTexture(rect,Texture2D.whiteTexture);
     TextRaw(new Rect(rect.x+4,rect.y,rect.width-8,rect.height),title,color);
    }
-   if(focused!=null&&!AiBuffHud.Visible)DrawDetailPanel(focused,opacity);
-   else if(focused==null){detailKey=0;detailPage=0;}
+   if(inspecting)return;
+   var weapon=WeaponDetailsHud.Enabled.Value&&Plugin.Self.Loot.Value?weaponTargets.FirstOrDefault(m=>m.Key==selected)?.Weapon:null;
+   if(weapon!=null&&!AiBuffHud.Visible){WeaponDetailsHud.Queue(weapon,style,opacity);detailKey=0;detailPage=0;}
+   else if(focused!=null&&!AiBuffHud.Visible){WeaponDetailsHud.Reset();DrawDetailPanel(focused,opacity);}
+   else {WeaponDetailsHud.Reset();if(focused==null){detailKey=0;detailPage=0;}}
   }finally{style.alignment=oldAlignment;}
  }
  void DrawDetailPanel(Marker marker,float opacity){

@@ -27,6 +27,6 @@ internal static partial class AiEquipmentEditor {
   weaponQuery=InterfaceMenu.Field(new Rect(x,y,w,30),weaponQuery);y+=42;
   if(weaponCache!=weaponQuery||weaponCatalogVersion!=ItemSpawner.CatalogVersion){weaponCatalogVersion=ItemSpawner.CatalogVersion;weaponCache=weaponQuery;weaponScroll=Vector2.zero;weaponCandidates=ItemSpawner.FindTemplates(weaponQuery).Where(p=>ItemCatalog.IsChildOf(p.Id,addingSlot==EquipmentSlot.Scabbard?"5447e1d04bdc2dff2f8b4567":addingSlot==EquipmentSlot.Holster?"5447b5cf4bdc2d65278b4567":"5422acb9af1c889c16000029")).ToArray();}var candidates=weaponCandidates;
   var area=new Rect(x,y,w,Math.Max(40,rect.yMax-y-74));weaponScroll=GUI.BeginScrollView(area,weaponScroll,new Rect(0,0,w-22,candidates.Length*44f));var visible=VisibleListRows.At(weaponScroll.y,area.height,44,candidates.Length);try{for(int i=visible.First;i<visible.End;i++){var entry=candidates[i];if(InterfaceMenu.Button(new Rect(0,i*44,w-28,36),entry.Name))Action(()=>AddWeapon(entry.Id));}}finally{GUI.EndScrollView();}
-  InterfaceMenu.Paragraph(new Rect(x,rect.yMax-64,w,60),notice.Length>0?notice:"搜索并添加到空武器槽；自动装配模板默认配件。槽位兼容性由游戏检查。",InterfaceMenu.Accent,12);
+  InterfaceMenu.Paragraph(new Rect(x,rect.yMax-64,w,60),notice,InterfaceMenu.Accent,12);
  }
 }

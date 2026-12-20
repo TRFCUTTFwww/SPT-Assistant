@@ -55,7 +55,7 @@ internal static class ServerControlPanel {
   float y=r.y,w=r.width;
   var groups=new[]{"全部配置"}.Concat(data.GetProperty("settings").EnumerateArray().Select(v=>v.GetProperty("group").GetString()!).Distinct()).ToArray();
   if(!groups.Contains(group))group=groups[0];string selected=InterfaceMenu.Tabs(new(r.x,y,w,80),groups,group,out float tabsHeight);if(selected!=group){group=selected;scroll=Vector2.zero;}y+=tabsHeight;
-  InterfaceMenu.Paragraph(new(r.x,y,w,44),data.GetProperty("restartRequired").GetBoolean()?"已保存的配置等待服务端重启生效；当前服务端仍可能使用旧值。":"配置参数保存后需重启服务端；重载管理模块只更新辅助功能。",null,12);y+=52;
+  InterfaceMenu.Paragraph(new(r.x,y,w,44),data.GetProperty("restartRequired").GetBoolean()?"等待服务端重启":"保存后重启服务端生效",null,12);y+=52;
   string nextSearch=InterfaceMenu.Field(new(r.x,y,w,32),search);if(nextSearch!=search){search=nextSearch;scroll=Vector2.zero;}if(search.Length==0)InterfaceMenu.Label(new(r.x+8,y,w-16,32),"搜索全部分类的配置名称或说明…",null,12);y+=43;
   bool searching=!string.IsNullOrWhiteSpace(search);string query=search.Trim();
   var rows=data.GetProperty("settings").EnumerateArray().Where(v=>searching?(I18n.Text(v.GetProperty("name").GetString()!)+" "+I18n.Text(v.GetProperty("help").GetString()!)+" "+v.GetProperty("id").GetString()).Contains(query,StringComparison.OrdinalIgnoreCase):group=="全部配置"||v.GetProperty("group").GetString()==group).ToArray();
@@ -91,7 +91,7 @@ internal static class ServerControlPanel {
   if(InterfaceMenu.Button(new(x+152,y,80,32),"撤销")){changes.Remove(id);drafts.Remove(id);invalid.Remove(id);}
  }
  static void Karma(Rect r){
-  InterfaceMenu.Paragraph(new(r.x,r.y,r.width,54),"PMC 业力、Scav 业力（Fence 好感）与跳蚤市场信誉是三项独立数据。保存后重新登录角色生效。",null,13);
+  InterfaceMenu.Paragraph(new(r.x,r.y,r.width,54),"保存后重新登录角色生效",null,13);
   var view=new Rect(r.x,r.y+66,r.width,Math.Max(25,r.height-66));float width=r.width-24;bool stacked=width<620;float height=stacked?170:140;
   scroll=GUI.BeginScrollView(view,scroll,new(0,0,r.width-18,height*3+20));
   Row("pmc","PMC 业力（0～1）","原生归一化业力值，0.5 为中间值；不是 Fence 好感。",ref pmc,0,1,new(0,0,width,height),stacked);

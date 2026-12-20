@@ -1,0 +1,2 @@
+# Preserve vendored Git object bytes, including upstream CRLF files.
+* -text whitespace=cr-at-eol

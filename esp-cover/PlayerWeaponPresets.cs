@@ -260,7 +260,6 @@ internal static class PlayerWeaponPresets {
   TickTasks();
   if(!Busy&&Time.unscaledTime>=nextRefresh){nextRefresh=Time.unscaledTime+3;Action(Refresh);}
   float x=rect.x,y=rect.y,w=rect.width;
-  InterfaceMenu.Paragraph(new Rect(x,y,w,40),"管理当前角色在游戏改枪台保存的原生枪械预设：支持生成枪械、导出 JSON 文件／复制 JSON 或 Base64、选择文件或粘贴导入、删除预设。",InterfaceMenu.Text,12);y+=44;
 
   bool oldGui=GUI.enabled;GUI.enabled=oldGui&&!Busy;
   search=InterfaceMenu.Field(new Rect(x,y,Math.Max(100,w-464),30),search);
@@ -331,7 +330,7 @@ internal static class PlayerWeaponPresets {
    if(InterfaceMenu.Button(new Rect(rx+116,ry2,104,28),"复制 JSON")){chosen=entry;chosenOp="copyJson";}
    if(InterfaceMenu.Button(new Rect(rx+226,ry2,98,28),"复制 Base64")){chosen=entry;chosenOp="copyBase64";}
   }
-  if(filtered.Length==0)InterfaceMenu.Paragraph(new Rect(10,10,w-44,72),entries.Count==0?"当前角色没有玩家枪械预设。可在游戏改枪台保存，或点击上方“导入预设”导入。":"没有匹配的预设。",InterfaceMenu.Text,13);
+  if(filtered.Length==0)InterfaceMenu.Paragraph(new Rect(10,10,w-44,72),entries.Count==0?"当前角色没有玩家枪械预设。":"没有匹配的预设。",InterfaceMenu.Text,13);
   GUI.EndScrollView();
   GUI.enabled=oldGui;
 

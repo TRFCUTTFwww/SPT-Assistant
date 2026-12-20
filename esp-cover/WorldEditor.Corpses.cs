@@ -41,11 +41,11 @@ internal static partial class WorldEditor {
   return new(reference,CorpseDisplay.Position(body),transforms,physics);
  }
  static void FreezeCorpse(CorpseMove move){foreach(var value in move.Bodies){value.Body.isKinematic=true;value.Body.useGravity=false;}}
- static void MoveCorpse(CorpseMove move,Vector3 goal){
-  move.Reference.Resolve();var offset=goal-move.Origin;
+ static void MoveCorpse(CorpseMove move,Vector3 goal,Quaternion? delta=null){
+  move.Reference.Resolve();var rotation=delta??Quaternion.identity;
   // Parent-first assignment uses absolute snapshots, avoiding accumulated
   // offsets when the pelvis and other bones have their own rigidbodies.
-  foreach(var value in move.Transforms)if(value.Transform!=null)value.Transform.SetPositionAndRotation(value.Position+offset,value.Rotation);
+  foreach(var value in move.Transforms)if(value.Transform!=null)value.Transform.SetPositionAndRotation(goal+rotation*(value.Position-move.Origin),rotation*value.Rotation);
   foreach(var value in move.Bodies)if(value.Body!=null){value.Body.position=value.Body.transform.position;value.Body.rotation=value.Body.transform.rotation;}
  }
  static void RestoreCorpsePhysics(CorpseMove move,bool cancel){foreach(var value in move.Bodies)if(value.Body!=null)try{value.Body.isKinematic=value.Kinematic;value.Body.useGravity=value.Gravity;if(!value.Kinematic){value.Body.velocity=cancel?value.Velocity:Vector3.zero;value.Body.angularVelocity=cancel?value.Angular:Vector3.zero;}}catch(Exception error){Plugin.Self.Log.LogWarning("Editor corpse physics: "+error.Message);}}

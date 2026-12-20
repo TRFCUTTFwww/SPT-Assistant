@@ -44,6 +44,6 @@ internal static class HotkeyPage {
    InterfaceMenu.Paragraph(new Rect(17,top+64,Math.Max(1,w-50),32),key.Help,null,11);
   }
   GUI.EndScrollView();
-  InterfaceMenu.Paragraph(new Rect(x,rect.yMax-62,w,62),"点击后按键；组合键请按住 Ctrl／Shift／Alt 再按主键，也支持鼠标键。Esc 取消录入。可清除或恢复默认；固定操作仅供查阅。",null,12);
+
  }
 }

@@ -14,18 +14,21 @@ internal static partial class NightVisionAssist {
  static bool writing;
  static float nextError;
  static string notice="";
+ static readonly NightVisionToggleGate toggleGate=new();
  internal static void Initialize(Plugin p){
   Enabled=CnConfig.Bind(p.Config,"16. Night vision","Enabled",false);
   ToggleKey=CnConfig.Bind(p.Config,"16. Night vision","Night vision toggle",KeyCode.N);
   if(ToggleKey.Value==p.IgnoreAIKey.Value)ToggleKey.Value=KeyCode.N;
   full=new Channel(false,Enabled);scope=new Channel(true);
+  var saved=NightVisionReloadState.Restore(Enabled.Value,scope.Enabled.Value);Enabled.Value=saved.Full;scope.Enabled.Value=saved.Scope;
   NightVisionLighting.Initialize(p);
   Nw11Vision.Initialize(p);Unity6NightVision.Initialize(p);
   p.Patches.Patch(AccessTools.Method(typeof(OpticComponentUpdater),"LateUpdate"),postfix:new HarmonyMethod(typeof(NightVisionAssist),nameof(AfterOpticUpdate)));
   p.Patches.Patch(AccessTools.Method(typeof(NativeNightVision),"OnPreCull"),prefix:new HarmonyMethod(typeof(NightVisionAssist),nameof(BeforeNightRender)));
   p.Patches.Patch(AccessTools.Method(typeof(NativeNightVision),nameof(NativeNightVision.StartSwitch)),prefix:new HarmonyMethod(typeof(NightVisionAssist),nameof(NativeSwitch)));
  }
- internal static void Keys(){if(Hotkeys.Pressed(ToggleKey.Value))Enabled.Value=!Enabled.Value;}
+ internal static void Keys(){if(toggleGate.Take(Input.GetKey(ToggleKey.Value),Hotkeys.Pressed(ToggleKey.Value)))Enabled.Value=!Enabled.Value;}
+ internal static void PreserveForReload()=>NightVisionReloadState.Save(Enabled.Value,scope.Enabled.Value);
  internal static string Status=>"夜视："+CnConfig.OnOff(Enabled.Value);
  static void AfterOpticUpdate(){Tick(Comfort.Common.Singleton<GameWorld>.Instance?.MainPlayer);}
  static void NativeSwitch(NativeNightVision __instance,bool __0){if(writing)return;Find(__instance)?.NativeOn(__0);}
@@ -67,7 +70,7 @@ internal static partial class NightVisionAssist {
   return full.BlockLights.Value&&manager?.Camera?.Pointer==camera.Pointer
    ||scope.BlockLights.Value&&manager?.OpticCameraManager?.Camera?.Pointer==camera.Pointer;
  }
- internal static object LightingDiagnostics(){var manager=CameraManager.Instance;var main=manager?.Camera;var optic=manager?.OpticCameraManager?.Camera;return new{fullEnabled=full.Enabled.Value,fullBlockLights=full.BlockLights.Value,fullLegacyLease=fullLease!=null,scopeEnabled=scope.Enabled.Value,scopeBlockLights=scope.BlockLights.Value,scopeLegacyLease=scopeLease!=null,mainCamera=main?.name,mainSuppressed=main!=null&&SuppressLights(main),opticCamera=optic?.name,opticSuppressed=optic!=null&&SuppressLights(optic)};}
+ internal static object LightingDiagnostics(){var manager=CameraManager.Instance;var main=manager?.Camera;var optic=manager?.OpticCameraManager?.Camera;return new{fullEnabled=full.Enabled.Value,fullBlockLights=full.BlockLights.Value,fullLegacyLease=fullLease!=null,scopeEnabled=scope.Enabled.Value,scopeBlockLights=scope.BlockLights.Value,scopeLegacyLease=scopeLease!=null,mainCamera=main!=null?main.name:null,mainSuppressed=main!=null&&SuppressLights(main),opticCamera=optic!=null?optic.name:null,opticSuppressed=optic!=null&&SuppressLights(optic)};}
  internal static NightVisionProfile? ProfileFor(Camera? camera,out bool enabled){
   enabled=false;if(camera==null||!RaidClock.Active)return null;
   var manager=CameraManager.Instance;var player=Comfort.Common.Singleton<GameWorld>.Instance?.MainPlayer;

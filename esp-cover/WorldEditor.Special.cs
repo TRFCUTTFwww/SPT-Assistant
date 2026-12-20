@@ -38,7 +38,7 @@ internal static partial class WorldEditor {
    string label=kind=="claymore"?"阔剑":SpecialPropLibrary.Name(kind);
    if(InterfaceMenu.Button(new(rect.x,y,rect.width,36),"连续放置"+label))Run(()=>{BeginSpecialBuild(kind);});y+=46;
   }
-  InterfaceMenu.Paragraph(new(rect.x,y,rect.width,48),operationError.Length>0?operationError:SpecialPropLibrary.Status.Length>0?SpecialPropLibrary.Status:"右键连续放置，左键删除，滚轮调距离，Alt + 滚轮旋转，F7 / Esc 退出。与容器共用浮空、穿模与网格设置；Ctrl+Z 撤销。",InterfaceMenu.Accent,12);y+=58;
+  InterfaceMenu.Paragraph(new(rect.x,y,rect.width,48),operationError.Length>0?operationError:SpecialPropLibrary.Status.Length>0?SpecialPropLibrary.Status:"",InterfaceMenu.Accent,12);y+=58;
   InterfaceMenu.Label(new(rect.x,y,rect.width,28),"本局已放置的特殊道具");y+=34;
   var placed=specialProps.Where(p=>p!=null&&p.activeInHierarchy&&p.GetComponent<HandlerExplosion>()?._isDone==false).ToArray();
   var view=new Rect(rect.x,y,rect.width,Math.Max(40,rect.yMax-y));specialScroll=GUI.BeginScrollView(view,specialScroll,new Rect(0,0,rect.width-22,placed.Length*72f));

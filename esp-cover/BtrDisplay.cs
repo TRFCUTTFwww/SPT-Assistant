@@ -49,6 +49,7 @@ internal static class BtrDisplay {
    if(depot)updated="BTR：停驻／返回车库 · 下一站 "+nextName;
    else if(stopped){int raw=view.TimeToEndPause;string remaining=raw<0?"计时未就绪":raw==0?"即将发车":PauseClock(raw);updated=$"BTR：当前站 {StopName(world,lastStopId)} · 剩余停留 {remaining} · 下一站 {nextName}";}
    else{string previous=lastStopId.Length==0?"行驶中":$"行驶中（上站 {StopName(world,lastStopId)}）";updated=$"BTR：{previous} · 下一站 {nextName}";}
+   if(BtrControl.Paused)updated+=" · 已暂停";
    string diagnostic=$"current={lastStopId}; target={nativeTarget}; request={requestedId}; stopped={stopped}; depot={depot}; source={next.Source}";if(lastDiagnostic!=diagnostic){lastDiagnostic=diagnostic;Plugin.Self.Log.LogInfo("BTR route: "+diagnostic);}
   }}}
   catch(Exception e){updated="BTR：路线读取失败";Warn(e);}if(updated!=Status){Status=updated;Revision++;}

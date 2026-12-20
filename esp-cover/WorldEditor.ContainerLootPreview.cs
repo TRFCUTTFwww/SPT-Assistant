@@ -66,7 +66,7 @@ internal static partial class WorldEditor {
   });
  }
  static void DrawContainerLootPreview(Rect rect){
-  InterfaceMenu.Paragraph(new(rect.x,rect.y,rect.width,42),containerPreviewStatus.Length>0?containerPreviewStatus:"点击底部按钮预览当前分区或全部分区。",InterfaceMenu.Accent,13);
+  InterfaceMenu.Paragraph(new(rect.x,rect.y,rect.width,42),containerPreviewStatus,InterfaceMenu.Accent,13);
   var lines=new List<(string Text,bool Header)>();
   foreach(var part in containerPreviews){lines.Add(($"{I18n.Text(part.Section.Label)} · "+I18n.Text(part.Build.Status),true));foreach(var row in part.Rows)lines.Add(($"{row.Name} ×{row.Count} · {I18n.Text("占格")} {row.Cells} · {row.Grid} ({row.X}, {row.Y})",false));}
   var view=new Rect(rect.x,rect.y+48,rect.width,Math.Max(30,rect.height-48));

@@ -13,7 +13,7 @@ internal static class ScavEquipmentSync {
  static string owner="",status="";
  static long pet;
  static float deadline;
- static bool checkOnly,secureOnly;
+ static bool checkOnly,secureOnly,randomized;
  internal static bool Busy=>pending!=null;
  internal static string Status=>status;
  static TarkovApplication? application;
@@ -23,12 +23,13 @@ internal static class ScavEquipmentSync {
  internal static string Owner=>Session()?.Profile?.Id??"";
  internal static bool Matching=>App()?._localMatchmakerOperation!=null;
  internal static void ClearCooldown(){if(Session()?.ProfileOfPet?.Info is {} info)info.SavageLockTime=0;}
- internal static void Begin(JsonElement saved){
+ internal static void Begin(JsonElement saved,bool random=false){
   Reset();
+  randomized=random;
   try{
    foreach(var row in saved.GetProperty("scavItems").EnumerateArray())expected[row.GetProperty("slot").GetString()!]=row.GetProperty("template").GetString()!;
    Start();
-   status="Scav 装备已保存，正在同步当前角色…";
+   status=randomized?"新 Scav 装备已分配，正在同步当前角色…":"Scav 装备已保存，正在同步当前角色…";
   }catch(Exception error){Failed(error);}
  }
  internal static void BeginSecure(string template){
@@ -63,7 +64,7 @@ internal static class ScavEquipmentSync {
    // after the native descriptor constructor and equipment verification succeed.
    if(checkOnly){status="Native Scav descriptor check passed; inventory unchanged";return;}
    current!.Inventory=refreshed.Inventory;
-   status=secureOnly?"Scav 安全箱已同步；重新打开 Scav 装备页面查看。":"Scav 装备已保存并同步；重新打开 Scav 出击预览查看。";
+   status=secureOnly?"Scav 安全箱已同步；重新打开 Scav 装备页面查看。":randomized?"新 Scav 装备已分配并同步。":"Scav 装备已保存并同步；重新打开 Scav 出击预览查看。";
    Plugin.Self.Log.LogInfo("Scav equipment saved and verified against the native profile response: "+slots.Count+" slots");
   }catch(Exception error){Failed(error);}
  }
@@ -72,7 +73,7 @@ internal static class ScavEquipmentSync {
   foreach(var slot in profile.Inventory.Equipment.Slots){string name=slot.Name;if(secureOnly?name!="SecuredContainer":!ProfileAdminPanel.IsScavSlot(name))continue;var item=slot.ContainedItem;if(item!=null)result[name]=item.StringTemplateId;}
   return result;
  }
- static void Failed(Exception error){pending=null;status=checkOnly?"Native Scav descriptor check failed: "+error.Message:"Scav 装备已保存；当前预览未同步，请重新登录角色后生效。";Plugin.Self.Log.LogWarning("Scav equipment preview sync: "+error.Message);}
- internal static void Reset(){pending=null;session=null;owner=status="";pet=0;checkOnly=secureOnly=false;expected.Clear();}
+ static void Failed(Exception error){pending=null;status=checkOnly?"Native Scav descriptor check failed: "+error.Message:randomized?"新 Scav 装备已分配；当前预览未同步，请重新登录角色后查看。":"Scav 装备已保存；当前预览未同步，请重新登录角色后生效。";Plugin.Self.Log.LogWarning("Scav equipment preview sync: "+error.Message);}
+ internal static void Reset(){pending=null;session=null;owner=status="";pet=0;checkOnly=secureOnly=randomized=false;expected.Clear();}
  internal static object Diagnostics()=>new{busy=Busy,status,slots=expected.Count,checkOnly,secureOnly,noCooldown=MiscPanel.Options.ScavNoCooldown,scavLockTime=Session()?.ProfileOfPet?.Info?.SavageLockTime,secureTemplate=Session()?.ProfileOfPet?.Inventory?.Equipment?.GetSlot(EFT.InventoryLogic.EquipmentSlot.SecuredContainer)?.ContainedItem?.StringTemplateId,application=App()!=null,session=Session()!=null,pmc=Session()?.Profile!=null,scav=Session()?.ProfileOfPet!=null,matching=Matching};
 }

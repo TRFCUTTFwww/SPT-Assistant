@@ -37,7 +37,7 @@ internal static partial class NightVisionAssist {
    color.Value=profile.Hex;intensity.Value=profile.Intensity;noise.Value=profile.NoiseIntensity;scale.Value=profile.NoiseScale;ambient.Value=profile.Ambient;mask.Value=profile.Mask;size.Value=profile.MaskSize;clarity.Value=profile.Clarity;preserveColor.Value=profile.PreserveColor;gain.Value=profile.Gain;contrast.Value=profile.Contrast;Style.Value=NightVisionStyle.Custom;
   }
  }
- static float Height(Channel c,int columns)=>34+MathF.Ceiling(c.Controls.Length/(float)columns)*94+38+(c.Style.Value==NightVisionStyle.Custom?MathF.Ceiling(c.Custom.Length/(float)columns)*94:0)+58;
+ static float Height(Channel c,int columns)=>34+MathF.Ceiling(c.Controls.Length/(float)columns)*94+38+(c.Style.Value==NightVisionStyle.Custom?MathF.Ceiling(c.Custom.Length/(float)columns)*94:0)+12;
  internal static float SettingsHeight(float width){int columns=width>=560?2:1;return Height(full,columns)+Height(scope,columns)+((notice.Length>0||Nw11Vision.Notice.Length>0)?50:0);}
  internal static void DrawPage(Rect rect){
   float width=Math.Max(1,rect.width-28),height=SettingsHeight(width);
@@ -51,8 +51,8 @@ internal static partial class NightVisionAssist {
    void Entries(ConfigEntryBase[] entries){for(int i=0;i<entries.Length;i++)InterfaceMenu.DrawEntry(entries[i],new(rect.x+i%columns*(cell+12),y+i/columns*94,cell,86));y+=MathF.Ceiling(entries.Length/(float)columns)*94;}
    Entries(channel.Controls);
    if(InterfaceMenu.Button(new(rect.x,y,rect.width,30),"以所选效果开始自定义"))try{channel.Copy();notice="";}catch(Exception e){notice=e.Message;}
-   y+=38;if(channel.Style.Value==NightVisionStyle.Custom)Entries(channel.Custom);
-   InterfaceMenu.Paragraph(new(rect.x+4,y,rect.width-8,52),channel.Optic?"镜内独立支持 Nw11 绿／蓝、Nw11昼和六款原生效果。仅对正在使用的光学镜片生效；机瞄、红点与自由镜头不启用。":"Nw11 绿／蓝提供无噪点高对比度夜视，Nw11昼保留彩色并增强暗部，战局时间保持不变；另有六款原生设备效果。关闭后恢复原设置。",null,12);y+=58;
+   y+=38;if(channel.Style.Value==NightVisionStyle.Custom)Entries(channel.Custom);y+=12;
+
   }
   string message=notice.Length>0?notice:Nw11Vision.Notice;
   if(message.Length>0)InterfaceMenu.Paragraph(new(rect.x+4,y,rect.width-8,48),message,InterfaceMenu.Accent,12);

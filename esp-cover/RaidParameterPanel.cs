@@ -85,7 +85,7 @@ internal static class RaidParameterPanel {
    if(InterfaceMenu.Button(new(r.xMax-134,y,134,28),onlyChanged?"只看已改项 ✓":"只看已改项",onlyChanged)){onlyChanged=!onlyChanged;scroll=Vector2.zero;dirty=true;}
    y+=34;
    try{GUI.enabled=enabled&&!busy&&drafts.Count==0;int index=Array.IndexOf(Maps,map);if(InterfaceMenu.Button(new(x,y,70,28),"上一图")){map=Maps[(index+Maps.Length-1)%Maps.Length];Reset();world=pointer;}if(InterfaceMenu.Button(new(r.xMax-70,y,70,28),"下一图")){map=Maps[(index+1)%Maps.Length];Reset();world=pointer;}GUI.enabled=enabled;InterfaceMenu.Label(new(x+78,y,w-156,28),AiSpawnInfoRows.MapName(map)+(pointer!=IntPtr.Zero?" · 本局 "+AiSpawnInfoRows.MapName(current!.LocationId):" · 可在进局前配置"),null,12);y+=34;
-   InterfaceMenu.Paragraph(new(x,y,w,48),"地图参数按地图保存，助手覆盖仅作用于所选地图。应用 / 载入 / 恢复默认从下次地图生成生效。",null,12);y+=52;
+
    GUI.enabled=enabled&&!busy;float cell=(w-24)/5;
    if(InterfaceMenu.Button(new(x,y,cell,28),"刷新"))Request("read");
    GUI.enabled=enabled&&!busy&&drafts.Count>0;if(InterfaceMenu.Button(new(x+cell+6,y,cell,28),"应用 ("+drafts.Count+")"))Request("apply");

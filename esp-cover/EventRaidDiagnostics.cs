@@ -27,6 +27,8 @@ internal static class EventRaidDiagnostics {
   else if(action=="native-lab-state"||action=="native-lab-check")Write(action,NativeEventControl.Diagnostics(app,action=="native-lab-check"));
   else if(action=="corner-version-state")Write("corner-version-state",CornerVersionControl.Diagnostics());
   else if(action=="raid-clock-state")Write("raid-clock-state",RaidClock.Diagnostics());
+  else if(action=="exfil-state")Write(action,ExfilDisplay.Diagnostics());
+  else if(action=="exfil-deception-check")Write(action,ExfilDisplay.CheckDeception());
   else if(action is "raid-history-state" or "raid-history-check")Write("raid-history-state",RaidHistoryPanel.Diagnostics(action=="raid-history-check"));
   else if(action=="ai-difficulty-state")Write("ai-difficulty-state",AiDifficultyControl.Diagnostics());
   else if(action=="btr-control-state")Write("btr-control-state",BtrControl.Diagnostics());
@@ -38,6 +40,9 @@ internal static class EventRaidDiagnostics {
   else if(action=="btr-delivery-state")Write("btr-delivery-state",BtrInstantTransfer.Diagnostics());
   else if(action=="nw11-state")Write("nw11-state",Nw11Vision.Diagnostics());
   else if(action=="nw11-check")Write("nw11-check",Nw11Vision.Check());
+  else if(action=="rendering-state")Write(action,RenderingControl.Diagnostics());
+  else if(action=="rendering-check")Write(action,RenderingControl.Check());
+  else if(action=="raid-season-state")Write(action,LiveSeasonControl.Diagnostics());
   else if(action=="night-vision-lighting-state")Write(action,NightVisionLighting.Diagnostics());
   else if(action=="graphics-state")Write(action,GraphicsRepair.Diagnostics());
   else if(action=="graphics-max"){task=GraphicsRepair.MaximumQuality();Write("graphics-max-requested",GraphicsRepair.Diagnostics());}

@@ -344,7 +344,7 @@ internal static partial class ScopeSticker
         float extraRowsHeight = MathF.Ceiling(extraEntries.Length / (float)cols) * 94;
         float baseY = offset + 94 + extraRowsHeight;
         float colorHeight = MenuColorSettingsHeight();
-        float height = baseY + 240 + colorHeight + (store?.Profiles.Count ?? 0) * 62;
+        float height = baseY + 138 + (notice.Length > 0 ? 44 : 0) + colorHeight + (store?.Profiles.Count ?? 0) * 62;
         settingsScroll = GUI.BeginScrollView(rect, settingsScroll, new Rect(0, 0, rect.width - 20, Math.Max(height, rect.height - 1)));
         string? removeKey = null;
         ScopeStickerProfile? defaultSource = null;
@@ -358,24 +358,24 @@ internal static partial class ScopeSticker
                 float ey = offset + 94 + (i / cols) * 94;
                 InterfaceMenu.DrawEntry(extraEntries[i], new Rect(ex, ey, cols == 2 ? cardWidth : w, 86));
             }
-            InterfaceMenu.Paragraph(new Rect(4, baseY, w - 8, 56), "开镜后按编辑快捷键，可拖动贴纸或测距窗位置、缩放、切换图片并保存。同倍镜的每张图片分别保存布局。", null, 13);
+
             bool old = GUI.enabled; GUI.enabled = old && store != null && importTask == null;
-            if (InterfaceMenu.Button(new Rect(4, baseY + 62, 160, 32), "导入贴纸图片")) BeginImport();
-            if (InterfaceMenu.Button(new Rect(172, baseY + 62, 168, 32), "清理未使用图片"))
+            if (InterfaceMenu.Button(new Rect(4, baseY, 160, 32), "导入贴纸图片")) BeginImport();
+            if (InterfaceMenu.Button(new Rect(172, baseY, 168, 32), "清理未使用图片"))
             {
                 int removed = store!.DeleteUnusedImages();
                 notice = removed > 0 ? $"已清理 {removed} 张未使用的贴纸图片。" : "没有未使用的贴纸图片。";
             }
             GUI.enabled = old;
-            if (InterfaceMenu.Button(new Rect(348, baseY + 62, 156, 32), "重置测距窗位置"))
+            if (InterfaceMenu.Button(new Rect(348, baseY, 156, 32), "重置测距窗位置"))
             {
                 rangeOffsetX.Value = 18f; rangeOffsetY.Value = 14f;
                 notice = "测距窗已恢复默认偏移位置。";
             }
-            InterfaceMenu.Label(new Rect(4, baseY + 102, w - 8, 24), $"PNG / JPG · 图库 {store?.Images.Count ?? 0} 张", null, 12, translate: false);
-            InterfaceMenu.Paragraph(new Rect(4, baseY + 130, w - 8, 40), notice.Length > 0 ? notice : "导入图片会复制到本地图片库，保留原图透明度。", null, 12);
+            InterfaceMenu.Label(new Rect(4, baseY + 40, w - 8, 24), $"PNG / JPG · 图库 {store?.Images.Count ?? 0} 张", null, 12, translate: false);
+            if (notice.Length > 0) InterfaceMenu.Paragraph(new Rect(4, baseY + 68, w - 8, 40), notice, null, 12);
 
-            float colorY = baseY + 176;
+            float colorY = baseY + (notice.Length > 0 ? 112 : 74);
             DrawMenuColorSettings(4, ref colorY, w - 8);
 
             InterfaceMenu.Label(new Rect(4, colorY + 6, w - 8, 26), "已保存的倍镜方案", InterfaceMenu.Accent, 15);

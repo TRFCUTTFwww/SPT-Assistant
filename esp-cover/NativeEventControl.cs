@@ -88,14 +88,15 @@ internal static class NativeEventControl {
  }catch(Exception error){lightStatus="灯具状态暂不可用："+error.Message;next=Time.unscaledTime+5;}
  }
  static void SetEvent(bool enabled){try{SeasonalEventControls.SetNativeHalloween(enabled);notice="已写入原生万圣节配置，重启服务端和客户端后生效。";}catch(Exception error){notice=error.Message;}FeatureToasts.Show(notice);}
- internal static void Draw(Rect rect){scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,810));DrawBody(new Rect(4,4,rect.width-32,794));GUI.EndScrollView();}
+ internal static void Draw(Rect rect){scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,858));DrawBody(new Rect(4,4,rect.width-32,842));GUI.EndScrollView();}
  static void DrawBody(Rect rect){float y=rect.y;InterfaceMenu.Label(new(rect.x,y,rect.width,32),"万圣节与实验室",InterfaceMenu.Accent,20);y+=44;
-  InterfaceMenu.Paragraph(new(rect.x,y,rect.width,54),"活动开关重启后生效；地图选择在下局生效。",null,13);y+=68;
+  InterfaceMenu.Label(new(rect.x,y,rect.width,26),"活动 · 重启生效    地图 · 下局生效",null,12);y+=36;
   bool prior=GUI.enabled;GUI.enabled=prior&&!RaidClock.Active;float half=(rect.width-12)/2;
   if(InterfaceMenu.Button(new(rect.x,y,half,36),"开启原生万圣节"))SetEvent(true);if(InterfaceMenu.Button(new(rect.x+half+12,y,half,36),"关闭原生季节活动"))SetEvent(false);GUI.enabled=prior;y+=50;
   foreach(var choice in new[]{NativeLabMode.MapDefault,NativeLabMode.Normal,NativeLabMode.Dark,NativeLabMode.Event}){string name=choice==NativeLabMode.MapDefault?"按原生地图选择":choice==NativeLabMode.Normal?"常规实验室":choice==NativeLabMode.Event?"原生万圣节实验室":"黑色军团断电实验室";GUI.enabled=prior&&!RaidClock.Active;if(InterfaceMenu.Button(new(rect.x,y,rect.width,34),name,mode.Value==choice))mode.Value=choice;y+=44;}GUI.enabled=prior;
   PasscodeHints.DrawOption(new(rect.x,y,rect.width,34));y+=48;
+  LabBroadcastSubtitles.DrawOption(new(rect.x,y,rect.width,34));y+=48;
   foreach(var choice in new[]{NativeLabLight.MapDefault,NativeLabLight.On,NativeLabLight.Off}){string name=choice==NativeLabLight.MapDefault?"灯光：地图默认":choice==NativeLabLight.On?"开灯":"关灯";if(InterfaceMenu.Button(new(rect.x,y,rect.width,34),name,lights.Value==choice))lights.Value=choice;y+=44;}
-  InterfaceMenu.Paragraph(new(rect.x,y,rect.width,140),lightStatus+"\n"+notice+"\n僵尸、召唤与活动日期可在“活动控制”页分别配置。原生活动开关在重启后生效，场景选择在准备下局时应用。",null,12);
+  InterfaceMenu.Paragraph(new(rect.x,y,rect.width,140),lightStatus+"\n"+notice,null,12);
  }
 }

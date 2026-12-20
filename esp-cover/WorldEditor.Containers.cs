@@ -92,13 +92,13 @@ internal static partial class WorldEditor {
  static void BeginContainerRotation(){rotateContainers.Clear();foreach(var r in selectedContainers){var t=ContainerScene.Root(r.Resolve());rotateContainers.Add(new(r,t.position,t.rotation));}containerAngle=containerPitchText=containerRollText="0";Modal("container-rotation");}
  static void CancelContainerRotation(){foreach(var value in rotateContainers)try{ContainerScene.Root(value.Reference.Resolve()).SetPositionAndRotation(value.Origin,value.Rotation);}catch{}rotateContainers.Clear();}
  static void DrawContainerRotation(Rect rect){
-  InterfaceMenu.Paragraph(new(rect.x,rect.y,rect.width,54),"三轴旋转，单位为度。实时预览；应用保存，关闭或 Esc 恢复原方向。",null,13);
-  string[] labels={"俯仰 X（上下）","朝向 Y（左右）","翻滚 Z（侧倾）"};string[] values={containerPitchText,containerAngle,containerRollText};
-  for(int i=0;i<3;i++){float y=rect.y+64+i*44;InterfaceMenu.Label(new(rect.x,y,150,32),labels[i]);values[i]=InterfaceMenu.Field(new(rect.x+158,y,rect.width-158,32),values[i]);}
+
+  string[] labels={"俯仰 X（度）","朝向 Y（度）","翻滚 Z（度）"};string[] values={containerPitchText,containerAngle,containerRollText};
+  for(int i=0;i<3;i++){float y=rect.y+i*44;InterfaceMenu.Label(new(rect.x,y,150,32),labels[i]);values[i]=InterfaceMenu.Field(new(rect.x+158,y,rect.width-158,32),values[i]);}
   containerPitchText=values[0];containerAngle=values[1];containerRollText=values[2];
   bool valid=TryRotation(out var rotation);if(valid)foreach(var value in rotateContainers)ContainerScene.Root(value.Reference.Resolve()).rotation=value.Rotation*rotation;
-  if(InterfaceMenu.Button(new(rect.x,rect.y+210,rect.width,34),"三轴角度归零"))containerPitchText=containerAngle=containerRollText="0";
-  if(InterfaceMenu.Button(new(rect.x,rect.y+258,rect.width,34),"应用旋转"))Run(()=>{if(!TryRotation(out _))throw new ArgumentException("请填写有效的三轴角度。");PushRotateUndo(rotateContainers);rotateContainers.Clear();CompleteOperation();});
+  if(InterfaceMenu.Button(new(rect.x,rect.y+146,rect.width,34),"三轴角度归零"))containerPitchText=containerAngle=containerRollText="0";
+  if(InterfaceMenu.Button(new(rect.x,rect.y+194,rect.width,34),"应用旋转"))Run(()=>{if(!TryRotation(out _))throw new ArgumentException("请填写有效的三轴角度。");PushRotateUndo(rotateContainers);rotateContainers.Clear();CompleteOperation();});
  }
  static bool TryRotation(out Quaternion rotation){rotation=Quaternion.identity;if(!float.TryParse(containerPitchText,NumberStyles.Float,CultureInfo.InvariantCulture,out float pitch)||!float.TryParse(containerAngle,NumberStyles.Float,CultureInfo.InvariantCulture,out float yaw)||!float.TryParse(containerRollText,NumberStyles.Float,CultureInfo.InvariantCulture,out float roll)||!float.IsFinite(pitch)||!float.IsFinite(yaw)||!float.IsFinite(roll))return false;rotation=Quaternion.Euler(ContainerBuildRules.Yaw(pitch),ContainerBuildRules.Yaw(yaw),ContainerBuildRules.Yaw(roll));return true;}
 }

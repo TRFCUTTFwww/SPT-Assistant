@@ -80,6 +80,7 @@ internal static partial class InterfaceMenu {
   AddSlot("navigation","路面导航",new Rect(Math.Max(12,UiScale.LogicalWidth/2-190),Math.Max(12,UiScale.LogicalHeight-172),380,72));
   AddSlot("vitals","生存状态",new Rect(12,110,382,28));
   AddSlot("magazine","弹夹信息",new Rect(12,145,310,130));
+  AddSlot(WeaponDetailsHud.Slot,"枪械详情",WeaponDetailsHud.DefaultBounds());
   AddSlot("aggro","仇恨追踪",new Rect(12,UiScale.LogicalHeight/2-70,340,140));
   AddSlot("armor","弹道与防护分析",new Rect(UiScale.LogicalWidth-632,165,620,283));
   AddSlot("exfil","撤离信息",new Rect(UiScale.LogicalWidth-452,UiScale.LogicalHeight-300,440,280));
@@ -99,7 +100,7 @@ internal static partial class InterfaceMenu {
   }catch(Exception error){plugin.Log.LogError("Main menu input hooks unavailable: "+error);}
   plugin.Log.LogInfo("Main menu initialized: key="+menuKey.Value+", layout slots="+slots.Count);
  }
- internal static void AddSlot(string id,string name,Rect bounds){slots[id]=new Slot{Name=name,Bounds=bounds,Initial=bounds,Width=Bind(id+" width",name+"宽度",-1f),Height=Bind(id+" height",name+"高度",-1f),X=Bind(id+" position x",name+"横向位置",-1f,new AcceptableValueRange<float>(-1,1)),Y=Bind(id+" position y",name+"纵向位置",-1f,new AcceptableValueRange<float>(-1,1)),Opacity=Bind(id+" opacity",name+"窗口不透明度",1f,new AcceptableValueRange<float>(0,1)),Layer=Bind(id+" layer",name+"层级",0),Topmost=Bind(id+" topmost",name+"置顶",false),AutoSize=id=="armor"?Bind(id+" auto size","分析窗自适应大小",true):null};}
+ internal static void AddSlot(string id,string name,Rect bounds){slots[id]=new Slot{Name=name,Bounds=bounds,Initial=bounds,Width=Bind(id+" width",name+"宽度",-1f),Height=Bind(id+" height",name+"高度",-1f),X=Bind(id+" position x",name+"横向位置",-1f,new AcceptableValueRange<float>(-1,1)),Y=Bind(id+" position y",name+"纵向位置",-1f,new AcceptableValueRange<float>(-1,1)),Opacity=Bind(id+" opacity",name+"窗口不透明度",1f,new AcceptableValueRange<float>(0,1)),Layer=Bind(id+" layer",name+"层级",0),Topmost=Bind(id+" topmost",name+"置顶",false),AutoSize=id is "armor" or WeaponDetailsHud.Slot?Bind(id+" auto size",id==WeaponDetailsHud.Slot?"枪械窗自适应大小":"分析窗自适应大小",true):null};}
  internal static void RemoveSlot(string id){if(!slots.Remove(id,out var slot))return;foreach(var entry in new ConfigEntryBase[]{slot.X,slot.Y,slot.Width,slot.Height,slot.Opacity,slot.Layer,slot.Topmost})config.Remove(entry.Definition);config.Save();}
  internal static float SlotOpacity(string id)=>slots.TryGetValue(id,out var slot)?slot.Opacity.Value:1;
  internal static void SetSlotOpacity(string id,float value){if(slots.TryGetValue(id,out var slot))slot.Opacity.Value=value;}
@@ -176,6 +177,7 @@ internal static partial class InterfaceMenu {
  internal static void BeginLayout(){editing=true;drag="";}
  internal static void Save()=>config.Save();
  internal static void ClearDrafts()=>drafts.Clear();
+ internal static void ClearDraft(ConfigEntryBase entry)=>drafts.Remove(entry);
  static void Styles(){
   if(label!=null)return;
   label=new GUIStyle(GUI.skin.label){fontSize=14,alignment=TextAnchor.MiddleLeft,richText=false,wordWrap=false,clipping=TextClipping.Clip};label.normal.textColor=Color.white;
@@ -281,9 +283,10 @@ internal static partial class InterfaceMenu {
     case ("数据","角色管理"):ProfileAdminPanel.Draw(content);break;
     case ("模型与镜头","自由镜头"):DirectorStage.Draw(content);break;
     case ("镜头与画面","夜视"):NightVisionAssist.DrawPage(content);break;
+    case ("镜头与画面","渲染"):RenderingControl.Draw(content);break;
     case ("镜头与画面","瞄准镜贴纸"):ScopeSticker.DrawSettings(content);break;
     case ("镜头与画面","声音可视化"):SoundVisualization.DrawSettings(content);break;
-    case ("战局与物资","时间与环境"):scroll=GUI.BeginScrollView(content,scroll,new Rect(0,0,content.width-20,1160+SkyTint.PanelHeight));RaidClock.DrawPanel(new Rect(4,4,content.width-32,1144+SkyTint.PanelHeight));GUI.EndScrollView();break;
+    case ("战局与物资","时间与环境"):RaidClock.DrawPage(content);break;
     case ("战局与物资","战局信息"):RaidParameterPanel.DrawRaid(content);break;
     case ("战局与物资","本局物资"):RaidLoot.Draw(content);break;
     case ("战局与物资","范围拾取"):ForceLoot.Draw(content);break;
@@ -322,7 +325,7 @@ internal static partial class InterfaceMenu {
     default:DrawSettings(content);break;
    }
   }
- static void DrawAppearance(Rect content){float height=1196+slots.Count*65;scroll=GUI.BeginScrollView(content,scroll,new Rect(0,0,content.width-20,height));Appearance(new Rect(0,0,content.width-26,height));GUI.EndScrollView();}
+ static void DrawAppearance(Rect content){float height=1200+slots.Values.Count(slot=>slot.AutoSize!=null)*48+slots.Count*65;scroll=GUI.BeginScrollView(content,scroll,new Rect(0,0,content.width-20,height));Appearance(new Rect(0,0,content.width-26,height));GUI.EndScrollView();}
  static Vector2 funScroll;
  static void DrawFunFeatures(Rect content){
   var entries=config.Select(pair=>pair.Value).Where(e=>MenuSections.Number(e.Definition.Section)==61).ToArray();
@@ -368,17 +371,24 @@ internal static partial class InterfaceMenu {
    var range=entry.Description.AcceptableValues;
    if(range!=null){var type=range.GetType();var min=type.GetProperty("MinValue")?.GetValue(range);var max=type.GetProperty("MaxValue")?.GetValue(range);if(min!=null&&max!=null){low=Convert.ToDouble(min);high=Convert.ToDouble(max);}}
    var sliderBounds=entry.Description.Tags.OfType<ConfigLimits.SliderBounds>().FirstOrDefault();if(sliderBounds!=null){low=sliderBounds.Minimum;high=sliderBounds.Maximum;}
-   double number=Convert.ToDouble(value);string raw=drafts.TryGetValue(entry,out var draft)?draft:number.ToString("0.##",CultureInfo.InvariantCulture);
-   raw=Field(new Rect(rect.x,rect.y,100,30),raw);drafts[entry]=raw;
-   if(Button(new Rect(rect.x+108,rect.y,55,30),"应用")){object? requested=null;if(value is int&&int.TryParse(raw,NumberStyles.Integer,CultureInfo.InvariantCulture,out int integer))requested=integer;else if(value is float&&float.TryParse(raw,NumberStyles.Float,CultureInfo.InvariantCulture,out float real)&&float.IsFinite(real))requested=real;else if(value is double&&double.TryParse(raw,NumberStyles.Float,CultureInfo.InvariantCulture,out double precise)&&double.IsFinite(precise))requested=precise;if(requested!=null&&(range==null||range.IsValid(requested))){entry.BoxedValue=requested;drafts.Remove(entry);}else FeatureToasts.Show("数值无效或超出该参数的实际约束，请检查输入。 ");}
-   float chosen=Slider(new Rect(rect.x+180,rect.y+8,Math.Max(30,rect.width-180),20),(float)Math.Clamp(number,low,high),(float)low,(float)high);
+   double number=Convert.ToDouble(value);string prior=drafts.TryGetValue(entry,out var draft)?draft:number.ToString("0.##",CultureInfo.InvariantCulture);
+   string raw=Field(new Rect(rect.x,rect.y,100,30),prior);
+   if(raw!=prior){
+    drafts[entry]=raw;
+    object? requested=null;
+    if(value is int&&int.TryParse(raw,NumberStyles.Integer,CultureInfo.InvariantCulture,out int integer))requested=integer;
+    else if(value is float&&float.TryParse(raw,NumberStyles.Float,CultureInfo.InvariantCulture,out float real)&&float.IsFinite(real))requested=real;
+    else if(value is double&&double.TryParse(raw,NumberStyles.Float,CultureInfo.InvariantCulture,out double precise)&&double.IsFinite(precise))requested=precise;
+    if(requested!=null&&(range==null||range.IsValid(requested)))entry.BoxedValue=requested;
+   }
+   float chosen=Slider(new Rect(rect.x+112,rect.y+8,Math.Max(30,rect.width-112),20),(float)Math.Clamp(number,low,high),(float)low,(float)high);
    if(Math.Abs(chosen-Math.Clamp(number,low,high))>Math.Max(.0001,(high-low)/2000)){entry.BoxedValue=value is int?(object)(int)Math.Round(chosen):value is double?(object)(double)chosen:chosen;drafts.Remove(entry);}
-  }else if(value is string str){var raw=(entry.Definition.Key=="Update proxy password"?(Func<Rect,string,string>)PasswordField:Field)(new Rect(rect.x,rect.y,rect.width-70,30),drafts.TryGetValue(entry,out var draft)?draft:str);drafts[entry]=raw;if(Button(new Rect(rect.xMax-62,rect.y,62,30),"应用"))entry.BoxedValue=raw;}
+  }else if(value is string str){var raw=(entry.Definition.Key=="Update proxy password"?(Func<Rect,string,string>)PasswordField:Field)(new Rect(rect.x,rect.y,rect.width,30),str);if(raw!=str)entry.BoxedValue=raw;}
   else Label(rect,value.ToString()??"");
  }
  static ConfigEntryBase? capture;
  internal static void SetKeyBinding(ConfigEntryBase entry,object value){if(capture==entry)capture=null;entry.BoxedValue=value;}
- static string EnumName(object value)=>value switch{KillEffectStyle effect=>effect switch{KillEffectStyle.Pulse=>"脉冲环",KillEffectStyle.Sparks=>"碎光",_=>"脉冲环与碎光"},BossNameLanguage language=>language==BossNameLanguage.English?"英文":"俄文",AimMode mode=>CnConfig.AimName(mode),ExfilPanelMode mode=>mode==ExfilPanelMode.Off?"关闭":mode==ExfilPanelMode.Hold?"按住显示":"常开",ExfilMarkerMode mode=>mode==ExfilMarkerMode.Off?"关闭":mode==ExfilMarkerMode.Nearest?"最近":"全部",AimTargetPart part=>new[]{"头部","胸部","腹部","左臂","右臂","左腿","右腿"}[(int)part],_=>value.ToString()??""};
+ static string EnumName(object value)=>value switch{RaidSeason season=>LiveSeasonControl.Name(season),KillEffectStyle effect=>effect switch{KillEffectStyle.Pulse=>"脉冲环",KillEffectStyle.Sparks=>"碎光",_=>"脉冲环与碎光"},BossNameLanguage language=>language==BossNameLanguage.English?"英文":"俄文",AimMode mode=>CnConfig.AimName(mode),ExfilPanelMode mode=>mode==ExfilPanelMode.Off?"关闭":mode==ExfilPanelMode.Hold?"按住显示":"常开",ExfilMarkerMode mode=>mode==ExfilMarkerMode.Off?"关闭":mode==ExfilMarkerMode.Nearest?"最近":"全部",AimTargetPart part=>new[]{"头部","胸部","腹部","左臂","右臂","左腿","右腿"}[(int)part],_=>value.ToString()??""};
  static void Appearance(Rect rect){
   UiScale.DrawControls(new Rect(rect.x,rect.y,rect.width,122));rect.y+=140;
   Label(new Rect(rect.x,rect.y,rect.width,30),"选择主题",Text,18);
@@ -391,8 +401,8 @@ internal static partial class InterfaceMenu {
   var roles=new[]{"背景","文字","强调色"};var entries=new[]{background,text,accent};
   for(int i=0;i<3;i++)if(Button(new Rect(rect.x+i*100,rect.y+130,92,30),roles[i],colorRole==i)){colorRole=i;hex="";}
   if(hex.Length==0)hex=entries[colorRole].Value;
-  hex=Field(new Rect(rect.x,rect.y+174,150,30),hex);
-  if(Button(new Rect(rect.x+160,rect.y+174,72,30),"应用")&&ColorUtility.TryParseHtmlString(hex,out _))entries[colorRole].Value=hex;
+  string nextHex=Field(new Rect(rect.x,rect.y+174,180,30),hex);
+  if(nextHex!=hex){hex=nextHex;if(ColorUtility.TryParseHtmlString(hex,out _))entries[colorRole].Value=hex;}
   var swatches=new[]{"#38BDF8","#86CFA5","#F0B866","#C4A6FF","#F58AA7","#FFFFFF","#111827","#E5EAF1"};
   for(int i=0;i<swatches.Length;i++){var r=new Rect(rect.x+i*42,rect.y+220,34,30);Fill(r,Parse(swatches[i],Color.white));if(GUI.Button(r,I18n.Text(""),GUIStyle.none)){entries[colorRole].Value=swatches[i];hex=swatches[i];}}
   Label(new Rect(rect.x,rect.y+272,rect.width,24),$"面板不透明度  {opacity.Value:P0}");
@@ -408,14 +418,14 @@ internal static partial class InterfaceMenu {
   float top=rect.y+840;Label(new Rect(rect.x,top,rect.width,28),"各悬浮窗不透明度",Accent,17);
   Label(new Rect(rect.x,top+30,rect.width,24),"仅调整底板与装饰；0% 底板透明，文字始终清晰可见。",Text,12);
   top+=65;
-  if(slots.TryGetValue("armor",out var analysis)&&analysis.AutoSize!=null){if(Button(new Rect(rect.x,top,Math.Min(390,rect.width),32),analysis.AutoSize.Value?"分析窗大小 · 自适应":"分析窗大小 · 手动",analysis.AutoSize.Value))analysis.AutoSize.Value=!analysis.AutoSize.Value;top+=48;}
+  foreach(var pair in slots.Where(p=>p.Value.AutoSize!=null)){var automatic=pair.Value.AutoSize!;if(Button(new Rect(rect.x,top,Math.Min(390,rect.width),32),AutoSizeLabel(pair.Key,automatic.Value),automatic.Value))automatic.Value=!automatic.Value;top+=48;}
   foreach(var slot in slots.Values){Label(new Rect(rect.x,top,rect.width,26),$"{slot.Name} · 不透明度 {slot.Opacity.Value:P0}");float chosen=Slider(new Rect(rect.x,top+32,Math.Max(60,rect.width-140),20),slot.Opacity.Value,0,1);if(Math.Abs(chosen-slot.Opacity.Value)>.001f)slot.Opacity.Value=chosen;if(Button(new Rect(rect.xMax-128,top+23,128,30),"恢复 100%"))slot.Opacity.Value=1;top+=65;}
  }
  static void DrawLayout(){
   var e=Event.current;bool released=e.type==EventType.MouseUp;
   var toolbar=new Rect(Math.Max(12,Screen.width-392),12,380,Math.Min(470,Screen.height-24));
   var ordered=OrderedSlots().ToArray();
-  foreach(var pair in ordered){var slot=pair.Value;var initial=pair.Key=="raidclock"?RaidClock.DefaultBounds():pair.Key=="chat"?RaidChat.DefaultBounds():pair.Key==RaidNotifications.Slot?RaidNotifications.DefaultBounds():slot.Initial;Place(pair.Key,initial);}
+  foreach(var pair in ordered){var slot=pair.Value;var initial=pair.Key=="raidclock"?RaidClock.DefaultBounds():pair.Key=="chat"?RaidChat.DefaultBounds():pair.Key==RaidNotifications.Slot?RaidNotifications.DefaultBounds():pair.Key==WeaponDetailsHud.Slot?WeaponDetailsHud.DefaultBounds():slot.Initial;Place(pair.Key,initial);}
   // Hit test in reverse paint order so an overlap always selects the front window.
   if(e.type==EventType.MouseDown&&e.button==0&&!toolbar.Contains(e.mousePosition)){
    foreach(var pair in ordered.Reverse()){
@@ -449,10 +459,11 @@ internal static partial class InterfaceMenu {
   if(Button(new Rect(toolbar.x+14,toolbar.y+42,160,30),"完成并返回")){editing=false;drag="";config.Save();return true;}
   if(Button(new Rect(toolbar.x+186,toolbar.y+42,178,30),"恢复默认位置"))ResetPositions();
   Label(new Rect(toolbar.x+14,toolbar.y+78,350,24),"各信息框：拖动右下角调整大小",Text,12);
-  layoutScroll=GUI.BeginScrollView(new Rect(toolbar.x+8,toolbar.y+108,toolbar.width-16,Math.Max(1,toolbar.height-116)),layoutScroll,new Rect(0,0,toolbar.width-36,350));
-  try{DrawLayerControls(new Rect(6,0,toolbar.width-48,150));PictureWindows.Toolbar(new Rect(6,166,toolbar.width-48,184));}finally{GUI.EndScrollView();}
+  layoutScroll=GUI.BeginScrollView(new Rect(toolbar.x+8,toolbar.y+108,toolbar.width-16,Math.Max(1,toolbar.height-116)),layoutScroll,new Rect(0,0,toolbar.width-36,390));
+  try{DrawLayerControls(new Rect(6,0,toolbar.width-48,190));PictureWindows.Toolbar(new Rect(6,206,toolbar.width-48,184));}finally{GUI.EndScrollView();}
   var e=Event.current;if(toolbar.Contains(e.mousePosition)&&(e.isMouse||e.type==EventType.ScrollWheel))e.Use();
   return false;
  }
+ static string AutoSizeLabel(string id,bool automatic)=>id==WeaponDetailsHud.Slot?(automatic?"枪械窗大小 · 自适应":"枪械窗大小 · 手动"):(automatic?"分析窗大小 · 自适应":"分析窗大小 · 手动");
  static void ResetPositions(){foreach(var slot in slots.Values){slot.X.Value=-1;slot.Y.Value=-1;slot.Width.Value=-1;slot.Height.Value=-1;if(slot.AutoSize!=null)slot.AutoSize.Value=true;}}
 }

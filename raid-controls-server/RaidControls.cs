@@ -25,12 +25,33 @@ public record Metadata:IModMetadata {
 }
 [Injectable(TypePriority=OnLoadOrder.PostLoad+100)]
 public class Startup(ISptLogger<Startup> logger,TemplateTable templates,SPTarkov.Server.Core.Utils.JsonUtil json):IOnLoad {
- public Task OnLoadAsync(CancellationToken cancellationToken){Patches.Log=logger;Patches.Start();ContainerNesting.Apply(templates,json);return Task.CompletedTask;}
+ public Task OnLoadAsync(CancellationToken cancellationToken){Patches.Log=logger;Patches.InitCategories(templates);Patches.Start();ContainerNesting.Apply(templates,json);return Task.CompletedTask;}
 }
 public static partial class Patches {
  internal static ISptLogger<Startup> Log=null!;
  static readonly string Home=Path.Combine(AppContext.BaseDirectory,"user","mods","LocalRaidControls");
  static readonly Dictionary<string,double> prices=new();
+ static readonly Dictionary<string,string> categories=new(StringComparer.Ordinal);
+ internal static void InitCategories(TemplateTable? templates){
+  categories.Clear();
+  var items=templates?.Items;
+  if(items==null||items.Count==0)return;
+  var byId=new Dictionary<string,TemplateItem>(items.Count,StringComparer.Ordinal);
+  foreach(var pair in items)byId[pair.Key.ToString()]=pair.Value;
+  foreach(var pair in byId){
+   string current=pair.Key;
+   var seen=new HashSet<string>(StringComparer.Ordinal);
+   string resolved=LootCategoryRules.Other;
+   while(seen.Add(current)&&byId.TryGetValue(current,out var node)){
+    if(LootCategoryRules.ClassifyNodeName(node.Name) is string matched){resolved=matched;break;}
+    string parent=node.Parent.ToString();
+    if(string.IsNullOrEmpty(parent))break;
+    current=parent;
+   }
+   categories[pair.Key]=resolved;
+  }
+ }
+ internal static string CategoryOf(string tpl)=>categories.GetValueOrDefault(tpl,LootCategoryRules.Other);
  [ThreadStatic]static RaidSettings? raid;
  [ThreadStatic]static RaidSettings? generation;
  [ThreadStatic]static RaidSettings? airdrop;
@@ -53,7 +74,7 @@ public static partial class Patches {
   Patch(typeof(LocationLifecycleService),"GenerateLocationAndLoot",nameof(BeginLocation),nameof(FinishLocation),nameof(EndLocation));
   Patch(typeof(LocationLootGenerator),"GenerateLocationLoot",nameof(BeginRaid),nameof(FinishLoot),nameof(EndRaid));Patch(typeof(LocationLootGenerator),"GenerateDynamicLoot",nameof(AllowDynamic));Patch(typeof(LocationLootGenerator),"AddLootToContainer",nameof(EmptyStatic));Patch(typeof(LocationLootGenerator),"GetLooseLootMultiplierForLocation",after:nameof(LooseMultiplier));Patch(typeof(LocationLootGenerator),"GetStaticLootMultiplierForLocation",after:nameof(ContainerMultiplier));Patch(typeof(LocationLootGenerator),"GenerateDynamicLoot",nameof(DynamicWeights));Patch(typeof(LocationLootGenerator),"GetPossibleLootItemsForContainer",nameof(StaticWeights));
   h.Patch(AccessTools.Method(typeof(LocationLootGenerator),"GenerateDynamicLoot"),transpiler:new HarmonyMethod(typeof(Patches),nameof(DynamicCountBoundary)));h.Patch(AccessTools.Method(typeof(LocationLootGenerator),"GetWeightedCountOfContainerItems"),transpiler:new HarmonyMethod(typeof(Patches),nameof(ContainerCountBoundary)));
-  Patch(typeof(AirdropService),"GenerateAirdropLoot",nameof(BeginAirdrop),final:nameof(EndAirdrop));Patch(typeof(LootGenerator),"FindAndAddRandomItemToLoot",nameof(AirdropItems),nameof(FinishWeightedAir));Patch(typeof(LootGenerator),"FindAndAddRandomPresetToLoot",nameof(AirdropPresets),nameof(FinishWeightedAir));AirWeightPatches(h);LiveBitcoin.Start(h);Status();Log.Success("Local raid loot controls ready: next-generation scope; stock tables unchanged");
+  Patch(typeof(AirdropService),"GenerateAirdropLoot",nameof(BeginAirdrop),nameof(ReportAirdrop),nameof(EndAirdrop));Patch(typeof(LootGenerator),"FindAndAddRandomItemToLoot",nameof(AirdropItems),nameof(FinishWeightedAir));Patch(typeof(LootGenerator),"FindAndAddRandomPresetToLoot",nameof(AirdropPresets),nameof(FinishWeightedAir));AirWeightPatches(h);LiveBitcoin.Start(h);Status();Log.Success("Local raid loot controls ready: next-generation scope; stock tables unchanged");
  }
  static void BeginRaid(string __0,out Scope __state){__state=new(){Previous=raid};raid=generation??Read();Status(__0,raid);Log.Info($"Next raid loot {__0}: enabled={raid.LootEnabled}, loose={raid.LooseMultiplier}, containers={raid.ContainerMultiplier}, valuableWeight={raid.HighValueMultiplier}");}
  public static bool KeepsDeathInventory(RaidSettings settings,PmcData profile)=>settings.KeepOnDeath&&(string.Equals(profile.Info?.Side,"Usec",StringComparison.OrdinalIgnoreCase)||string.Equals(profile.Info?.Side,"Bear",StringComparison.OrdinalIgnoreCase));
@@ -79,13 +100,60 @@ public static partial class Patches {
  static int ContainerCount(double requested,MongoId template,ItemHelper helper){if(raid?.LootEnabled!=true)return unchecked((int)requested);var item=helper.GetItem(template);if(!item.Key||item.Value==null)throw new InvalidOperationException("Container template missing: "+template);return BoundCount(requested,GridCapacity(item.Value));}
  static IEnumerable<CodeInstruction> DynamicCountBoundary(IEnumerable<CodeInstruction> input){int count=0;foreach(var code in input){if(code.opcode==OpCodes.Conv_I4){count++;code.opcode=OpCodes.Ldarg_1;code.operand=null;yield return code;yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(Patches),nameof(DynamicCount)));}else yield return code;}if(count!=1)throw new InvalidOperationException("Dynamic loot conversion layout changed");}
  static IEnumerable<CodeInstruction> ContainerCountBoundary(IEnumerable<CodeInstruction> input){int count=0;var helper=typeof(LocationLootGenerator).GetFields(BindingFlags.Instance|BindingFlags.NonPublic).Single(field=>field.FieldType==typeof(ItemHelper));foreach(var code in input){if(code.opcode==OpCodes.Conv_I4){count++;code.opcode=OpCodes.Ldarg_1;code.operand=null;yield return code;yield return new CodeInstruction(OpCodes.Ldarg_0);yield return new CodeInstruction(OpCodes.Ldfld,helper);yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(Patches),nameof(ContainerCount)));}else yield return code;}if(count!=1)throw new InvalidOperationException("Container loot conversion layout changed");}
- public static LooseLoot AdjustDynamic(LooseLoot source,RaidSettings options,Func<string,double> price){var original=(source.Spawnpoints??[]).ToArray();var copied=new List<Spawnpoint>();var pointValues=new List<(double Weight,double Factor)>();var untouched=new List<bool>();foreach(var point in original){if(point.Template?.IsAlwaysSpawn==true){copied.Add(point);pointValues.Add((point.Probability??1,1));untouched.Add(true);continue;}var items=point.Template?.Items?.ToDictionary(i=>i.ComposedKey??i.Id.ToString(),i=>i.Template.ToString())??[];var distribution=(point.ItemDistribution??[]).ToArray();var templates=distribution.Select(item=>items.GetValueOrDefault(item.ComposedKey?.Key??"")??"").ToArray();var values=distribution.Select((item,index)=>(Weight:item.RelativeProbability??1,Factor:options.ItemFactor(templates[index],price(templates[index])))).ToArray();var weights=LootWeightMath.Scale(values);var updated=distribution.Select((item,index)=>new LooseLootItemDistribution{ComposedKey=item.ComposedKey,RelativeProbability=weights[index],ExtensionData=item.ExtensionData}).Where(item=>item.RelativeProbability>0).ToArray();if(updated.Length==0&&distribution.Length>0)continue;double highest=templates.Length==0?0:templates.Max(price);bool overridden=options.HasItemWeights&&templates.Any(options.ItemWeights.ContainsKey);double factor=overridden?LootWeightMath.AverageFactor(values):options.LootEnabled&&highest>=options.ValueThreshold?options.HighValueMultiplier:1;copied.Add(new Spawnpoint{LocationId=point.LocationId,Template=point.Template,Probability=point.Probability,ItemDistribution=updated,ExtensionData=point.ExtensionData});pointValues.Add((point.Probability??1,factor));untouched.Add(false);}var pointWeights=LootWeightMath.Scale(pointValues.ToArray());for(int i=0;i<copied.Count;i++)if(!untouched[i])copied[i].Probability=pointWeights[i];return new LooseLoot{SpawnpointCount=source.SpawnpointCount,SpawnpointsForced=source.SpawnpointsForced,ExtensionData=source.ExtensionData,Spawnpoints=copied};}
- static bool WeightsActive(RaidSettings? options)=>options!=null&&(options.HasItemWeights||options.LootEnabled&&options.HighValueMultiplier!=1);
- static void DynamicWeights(ref LooseLoot __0){if(WeightsActive(raid))__0=AdjustDynamic(__0,raid!,Price);}
- public static StaticLootDetails AdjustStatic(StaticLootDetails source,RaidSettings options,Func<string,double> price){var items=source.ItemDistribution.ToArray();var weights=LootWeightMath.Scale(items.Select(item=>(Weight:(double)(item.RelativeProbability??1),Factor:options.ItemFactor(item.Tpl.ToString(),price(item.Tpl.ToString())))).ToArray());return new(){ItemCountDistribution=source.ItemCountDistribution,ExtensionData=source.ExtensionData,ItemDistribution=items.Select((item,index)=>new ItemDistribution{Tpl=item.Tpl,RelativeProbability=(float)weights[index],ExtensionData=item.ExtensionData}).Where(item=>item.RelativeProbability>0).ToArray()};}
- static void StaticWeights(MongoId __0,ref Dictionary<MongoId,StaticLootDetails> __1){if(!WeightsActive(raid)||!__1.TryGetValue(__0,out var source))return;__1=new(__1){[__0]=AdjustStatic(source,raid!,Price)};}
- static void BeginAirdrop(ref SptAirdropTypeEnum? __0,out Scope __state){__state=new(){Previous=airdrop};airdrop=Read();if(__0 is SptAirdropTypeEnum.radar or SptAirdropTypeEnum.toiletPaper){airdrop.AirdropEnabled=false;airdrop.ItemWeightsEnabled=false;}if(airdrop.AirdropEnabled&&airdrop.AirdropType!="random")__0=Enum.Parse<SptAirdropTypeEnum>(airdrop.AirdropType);Log.Info($"Airdrop controls: enabled={airdrop.AirdropEnabled}, type={__0}, quality={airdrop.AirdropQuality}");}
+ public static LooseLoot AdjustDynamic(LooseLoot source,RaidSettings options,Func<string,double> price,Func<string,string>? category=null){
+  var points=new List<Spawnpoint>();
+  var pointValues=new List<(double Weight,double Factor)>();
+  var untouched=new List<bool>();
+  double globalHigh=options.LootEnabled?options.HighValueMultiplier:1;
+  foreach(var point in source.Spawnpoints??[]){
+   if(point.Template?.IsAlwaysSpawn==true){
+    points.Add(point);
+    pointValues.Add((point.Probability??1,1));
+    untouched.Add(true);
+    continue;
+   }
+   var items=point.Template?.Items?.ToDictionary(i=>i.ComposedKey??i.Id.ToString(),i=>i.Template.ToString())??[];
+   var distribution=(point.ItemDistribution??[]).ToArray();
+   var values=new (double Weight,double Factor)[distribution.Length];
+   bool hasHighValue=distribution.Length==0&&options.ValueThreshold==0, hasOverride=false;
+   for(int i=0;i<distribution.Length;i++){
+    var item=distribution[i];
+    string template=items.GetValueOrDefault(item.ComposedKey?.Key??"")??"";
+    double value=price(template);
+    string? kind=category?.Invoke(template);
+    bool highValue=value>=options.ValueThreshold;
+    hasHighValue|=highValue;
+    hasOverride|=(options.HasItemWeights&&options.ItemWeights.ContainsKey(template))
+     || options.CategoryFactor(kind)!=1
+     || (highValue&&options.CategoryHighValueFactor(kind) is double high&&high!=globalHigh);
+    values[i]=(item.RelativeProbability??1,options.ItemFactor(template,value,kind));
+   }
+   var weights=LootWeightMath.Scale(values);
+   var updated=distribution.Select((item,index)=>new LooseLootItemDistribution{
+    ComposedKey=item.ComposedKey,RelativeProbability=weights[index],ExtensionData=item.ExtensionData
+   }).Where(item=>item.RelativeProbability>0).ToArray();
+   if(updated.Length==0&&distribution.Length>0)continue;
+   double factor=hasOverride?LootWeightMath.AverageFactor(values):hasHighValue?globalHigh:1;
+   points.Add(new Spawnpoint{
+    LocationId=point.LocationId,Template=point.Template,Probability=point.Probability,
+    ItemDistribution=updated,ExtensionData=point.ExtensionData
+   });
+   pointValues.Add((point.Probability??1,factor));
+   untouched.Add(false);
+  }
+  var pointWeights=LootWeightMath.Scale(pointValues.ToArray());
+  for(int i=0;i<points.Count;i++)if(!untouched[i])points[i].Probability=pointWeights[i];
+  return new LooseLoot{
+   SpawnpointCount=source.SpawnpointCount,SpawnpointsForced=source.SpawnpointsForced,
+   ExtensionData=source.ExtensionData,Spawnpoints=points
+  };
+ }
+ static bool WeightsActive(RaidSettings? options)=>options!=null&&(options.HasItemWeights||options.HasCategoryWeights||options.HasCategoryHighValueWeights||options.LootEnabled&&options.HighValueMultiplier!=1);
+ static void DynamicWeights(ref LooseLoot __0){if(WeightsActive(raid))__0=AdjustDynamic(__0,raid!,Price,CategoryOf);}
+ public static StaticLootDetails AdjustStatic(StaticLootDetails source,RaidSettings options,Func<string,double> price,Func<string,string>? category=null){var items=source.ItemDistribution.ToArray();var weights=LootWeightMath.Scale(items.Select(item=>(Weight:(double)(item.RelativeProbability??1),Factor:options.ItemFactor(item.Tpl.ToString(),price(item.Tpl.ToString()),category?.Invoke(item.Tpl.ToString())))).ToArray());return new(){ItemCountDistribution=source.ItemCountDistribution,ExtensionData=source.ExtensionData,ItemDistribution=items.Select((item,index)=>new ItemDistribution{Tpl=item.Tpl,RelativeProbability=(float)weights[index],ExtensionData=item.ExtensionData}).Where(item=>item.RelativeProbability>0).ToArray()};}
+ static void StaticWeights(MongoId __0,ref Dictionary<MongoId,StaticLootDetails> __1){if(!WeightsActive(raid)||!__1.TryGetValue(__0,out var source))return;__1=new(__1){[__0]=AdjustStatic(source,raid!,Price,CategoryOf)};}
+ static void BeginAirdrop(ref SptAirdropTypeEnum? __0,out Scope __state){__state=new(){Previous=airdrop};airdrop=Read();if(__0 is SptAirdropTypeEnum.radar or SptAirdropTypeEnum.toiletPaper){airdrop.AirdropEnabled=false;airdrop.ItemWeightsEnabled=false;airdrop.CategoryWeightsEnabled=false;}if(airdrop.AirdropEnabled&&airdrop.AirdropType!="random")__0=Enum.Parse<SptAirdropTypeEnum>(airdrop.AirdropType);Log.Info($"Airdrop controls: enabled={airdrop.AirdropEnabled}, type={__0}, quality={airdrop.AirdropQuality}");}
  static void EndAirdrop(Scope? __state){if(__state!=null)airdrop=__state.Previous;}
- static bool AirdropItems(ref IEnumerable<TemplateItem> __0,ref bool __result){if(airdrop?.HasItemWeights==true){var eligible=__0.Where(i=>AirFactor(i.Id.ToString(),Price(i.Id.ToString()))>0).ToArray();__0=eligible;if(eligible.Length==0){__result=true;return false;}return true;}if(airdrop?.AirdropEnabled!=true||airdrop.AirdropWeight==1)return true;var all=__0.ToArray();var rare=all.Where(i=>Price(i.Id.ToString())>=airdrop.ValueThreshold).ToArray();if(rare.Length==0)return true;__0=all.Concat(Enumerable.Range(1,airdrop.AirdropWeight-1).SelectMany(_=>rare)).ToArray();return true;}
- static bool AirdropPresets(ref IEnumerable<Preset> __0,ref bool __result){if(airdrop?.HasItemWeights==true){var eligible=__0.Where(p=>AirFactor(p.Encyclopedia?.ToString()??"",(p.Items??[]).Sum(i=>Price(i.Template.ToString())))>0).ToArray();__0=eligible;if(eligible.Length==0){__result=true;return false;}return true;}if(airdrop?.AirdropEnabled!=true||airdrop.AirdropWeight==1)return true;var all=__0.ToArray();var rare=all.Where(p=>(p.Items??[]).Sum(i=>Price(i.Template.ToString()))>=airdrop.ValueThreshold).ToArray();if(rare.Length==0)return true;__0=all.Concat(Enumerable.Range(1,airdrop.AirdropWeight-1).SelectMany(_=>rare)).ToArray();return true;}
+ static bool AirdropItems(ref IEnumerable<TemplateItem> __0,ref bool __result){if(airdrop?.HasItemWeights==true||airdrop?.HasCategoryWeights==true){var eligible=__0.Where(i=>AirFactor(i.Id.ToString(),Price(i.Id.ToString()))>0).ToArray();__0=eligible;if(eligible.Length==0){__result=true;return false;}return true;}if(airdrop?.AirdropEnabled!=true||airdrop.AirdropWeight==1)return true;var all=__0.ToArray();var rare=all.Where(i=>Price(i.Id.ToString())>=airdrop.ValueThreshold).ToArray();if(rare.Length==0)return true;__0=all.Concat(Enumerable.Range(1,airdrop.AirdropWeight-1).SelectMany(_=>rare)).ToArray();return true;}
+ static bool AirdropPresets(ref IEnumerable<Preset> __0,ref bool __result){if(airdrop?.HasItemWeights==true||airdrop?.HasCategoryWeights==true){var eligible=__0.Where(p=>AirFactor(p.Encyclopedia?.ToString()??"",(p.Items??[]).Sum(i=>Price(i.Template.ToString())))>0).ToArray();__0=eligible;if(eligible.Length==0){__result=true;return false;}return true;}if(airdrop?.AirdropEnabled!=true||airdrop.AirdropWeight==1)return true;var all=__0.ToArray();var rare=all.Where(p=>(p.Items??[]).Sum(i=>Price(i.Template.ToString()))>=airdrop.ValueThreshold).ToArray();if(rare.Length==0)return true;__0=all.Concat(Enumerable.Range(1,airdrop.AirdropWeight-1).SelectMany(_=>rare)).ToArray();return true;}
 }

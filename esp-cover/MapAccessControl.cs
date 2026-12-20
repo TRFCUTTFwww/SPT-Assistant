@@ -1,5 +1,6 @@
 using Comfort.Common;
 using EFT;
+using EFT.UI;
 using EFT.UI.Matchmaker;
 using HarmonyLib;
 using UnityEngine;
@@ -14,7 +15,26 @@ internal static class MapAccessControl {
  internal static void Initialize(Plugin plugin){
   plugin.Patches.Patch(AccessTools.Method(typeof(MatchMakerSelectionLocationScreen),nameof(MatchMakerSelectionLocationScreen.RebuildLocationViews)),prefix:new HarmonyMethod(typeof(MapAccessControl),nameof(BeforeRebuild)));
   plugin.Patches.Patch(AccessTools.Method(typeof(MatchMakerSelectionLocationScreen),nameof(MatchMakerSelectionLocationScreen.DisplayLocation)),prefix:new HarmonyMethod(typeof(MapAccessControl),nameof(Display)));
+  plugin.Patches.Patch(AccessTools.Method(typeof(MatchMakerSelectionLocationScreen),nameof(MatchMakerSelectionLocationScreen.AvailableForPlayers)),prefix:new HarmonyMethod(typeof(MapAccessControl),nameof(BeforeAvailableForPlayers)));
+  plugin.Patches.Patch(AccessTools.Method(typeof(LocationInfoPanel),nameof(LocationInfoPanel.Set)),prefix:new HarmonyMethod(typeof(MapAccessControl),nameof(BeforeLocationInfoSet)));
   plugin.Patches.Patch(AccessTools.Method(typeof(MatchmakerOperation),nameof(MatchmakerOperation.LocationKeyCheck)),prefix:new HarmonyMethod(typeof(MapAccessControl),nameof(KeyCheck)));
+ }
+ static bool IsUnlockedForLocal(Location? location,IEftSession? session){
+  if(location==null)return false;
+  if(MiscPanel.Options.UnrestrictedMapEntry)return true;
+  if(session?.Profile?.UnlockedLocations is {} unlocked&&!string.IsNullOrEmpty(location.Id)){
+   if(unlocked.Contains(location.Id))return true;
+   foreach(var id in unlocked)if(string.Equals(id,location.Id,StringComparison.OrdinalIgnoreCase))return true;
+  }
+  return false;
+ }
+ static bool BeforeAvailableForPlayers(MatchMakerSelectionLocationScreen __instance,Location __0,ref Il2CppSystem.Collections.Generic.List<GroupPlayer> __result){
+  if(!IsUnlockedForLocal(__0,__instance?._session))return true;
+  __result=new Il2CppSystem.Collections.Generic.List<GroupPlayer>();
+  return false;
+ }
+ static void BeforeLocationInfoSet(Location __0,ref bool __5,IEftSession __9){
+  if(!__5&&IsUnlockedForLocal(__0,__9))__5=true;
  }
  static void BeforeRebuild(JsonType.LocationSettings __0)=>Apply(__0);
  static bool Display(Location __0,ref bool __result){if(!MiscPanel.Options.DirectLabyrinth||!string.Equals(__0?.Id,"labyrinth",StringComparison.OrdinalIgnoreCase))return true;__result=true;return false;}

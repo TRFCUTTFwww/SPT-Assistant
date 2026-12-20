@@ -25,7 +25,7 @@ internal static class ModelPoseLock {
   aiUnlock=FeatureConfig.Bind(section,"Selected AI pose unlock key","所选 AI 动作解除键",KeyCode.None,"解除当前所选 AI 的动作锁定。");
  }
  internal static bool Locked(Player actor)=>frozen.TryGetValue(actor.Pointer,out var entry)&&entry.Ready;
- internal static void DrawAi(Rect rect){float x=rect.x,y=rect.y,w=rect.width;InterfaceMenu.Paragraph(new Rect(x,y,w,64),"先在本工作台列表勾选 AI，再调整姿势和朝向。动作锁定保持当前模型姿势；上方“恢复所选”同时解除模型锁定与行动暂停。",null,13);y+=76;InterfaceMenu.DrawEntry(aiLock,new Rect(x,y,w,82));y+=94;InterfaceMenu.DrawEntry(aiUnlock,new Rect(x,y,w,82));y+=98;bool old=GUI.enabled;GUI.enabled=old&&AiTestControl.CheckedSelection.Length>0;if(InterfaceMenu.Button(new Rect(x,y,(w-12)/2,36),"锁定所选 AI 动作"))Selected(true);if(InterfaceMenu.Button(new Rect(x+(w+12)/2,y,(w-12)/2,36),"解除所选 AI 动作锁定"))Selected(false);GUI.enabled=old;InterfaceMenu.Paragraph(new Rect(x,y+48,w,70),notice,InterfaceMenu.Accent,12);}
+ internal static void DrawAi(Rect rect){float x=rect.x,y=rect.y,w=rect.width;InterfaceMenu.DrawEntry(aiLock,new Rect(x,y,w,82));y+=94;InterfaceMenu.DrawEntry(aiUnlock,new Rect(x,y,w,82));y+=98;bool old=GUI.enabled;GUI.enabled=old&&AiTestControl.CheckedSelection.Length>0;if(InterfaceMenu.Button(new Rect(x,y,(w-12)/2,36),"锁定所选 AI 动作"))Selected(true);if(InterfaceMenu.Button(new Rect(x+(w+12)/2,y,(w-12)/2,36),"解除所选 AI 动作锁定"))Selected(false);GUI.enabled=old;InterfaceMenu.Paragraph(new Rect(x,y+48,w,70),notice,InterfaceMenu.Accent,12);}
  internal static bool PreviousPaused(Player actor)=>frozen.TryGetValue(actor.Pointer,out var entry)&&entry.Ai?entry.WasPaused:AiTestControl.IsPaused(actor);
  internal static SceneLockedPose? Export(Player actor){if(!frozen.TryGetValue(actor.Pointer,out var entry)||!entry.Ready||entry.Root==null)return null;string Path(Transform bone){var names=new List<string>();for(var current=bone;current!=null&&current.Pointer!=entry.Root.Pointer;current=current.parent)names.Add(current.name);names.Reverse();return string.Join("/",names);}var q=entry.Rotation;return new(new(entry.Offset.x,entry.Offset.y,entry.Offset.z),q.x,q.y,q.z,q.w,entry.Bones.Select(p=>new SceneBonePose(Path(p.Transform),new(p.Position.x,p.Position.y,p.Position.z),p.Rotation.x,p.Rotation.y,p.Rotation.z,p.Rotation.w)).ToArray());}
  internal static void Import(Player actor,SceneLockedPose value){DirectorRules.ValidateLocked(value);if(!Request(actor))throw new ArgumentException("模型姿势未能准备。");var entry=frozen[actor.Pointer];var root=entry.Root!;try{if(value.Bones==null||value.Bones.Length>2048)throw new ArgumentException("姿势骨骼数量无效。");foreach(var pose in value.Bones){var bone=pose.Path.Length==0?root:root.Find(pose.Path);if(bone!=null)entry.Bones.Add(new(bone,new(pose.Position.X,pose.Position.Y,pose.Position.Z),Quaternion.Normalize(new(pose.X,pose.Y,pose.Z,pose.W))));}entry.Offset=new(value.Offset.X,value.Offset.Y,value.Offset.Z);entry.Rotation=Quaternion.Normalize(new(value.X,value.Y,value.Z,value.W));entry.Ready=true;}catch{Release(actor,false);throw;}}
@@ -102,13 +102,13 @@ internal static class ModelPoseLock {
  internal static void Draw(Rect rect){
   scroll=GUI.BeginScrollView(rect,scroll,new Rect(0,0,rect.width-20,630));float x=8,y=8,w=rect.width-36,half=(w-12)/2;
   InterfaceMenu.Label(new Rect(x,y,w,30),"动作锁定",InterfaceMenu.Accent,21);y+=42;
-  InterfaceMenu.Paragraph(new Rect(x,y,w,40),"锁定模型当前的姿势与朝向，移动时位置正常跟随。",null,13);y+=48;
+
   var local=Singleton<GameWorld>.Instance?.MainPlayer;bool enabled=GUI.enabled;GUI.enabled=enabled&&RaidClock.Active&&local?.HealthController?.IsAlive==true;
   if(InterfaceMenu.Button(new Rect(x,y,half,38),local!=null&&Locked(local)?"按当前视角重新锁定玩家":"锁定玩家当前模型动作"))Request(local!);
   if(InterfaceMenu.Button(new Rect(x+half+12,y,half,38),"解除玩家动作锁定"))Release(local);y+=52;
   if(InterfaceMenu.Button(new Rect(x,y,half,38),"锁定所选 AI 动作"))Selected(true);
   if(InterfaceMenu.Button(new Rect(x+half+12,y,half,38),"解除所选 AI 动作锁定"))Selected(false);y+=50;GUI.enabled=enabled;
-  InterfaceMenu.Paragraph(new Rect(x,y,w,40),"AI 优先作用于列表勾选项，未勾选时作用于当前查看的 AI。",null,12);y+=48;
+
   InterfaceMenu.DrawEntry(playerLock,new Rect(x,y,half,92));InterfaceMenu.DrawEntry(playerUnlock,new Rect(x+half+12,y,half,92));y+=104;
   InterfaceMenu.DrawEntry(aiLock,new Rect(x,y,half,92));InterfaceMenu.DrawEntry(aiUnlock,new Rect(x+half+12,y,half,92));y+=106;
   string lockCount=I18n.Text($"已锁定 {frozen.Values.Count(entry=>entry.Ready)} 个模型。");

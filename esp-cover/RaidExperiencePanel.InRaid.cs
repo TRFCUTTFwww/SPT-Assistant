@@ -64,20 +64,20 @@ internal static partial class RaidExperiencePanel {
   var stats=manager.Profile.EftStats;
   long raw=stats.SessionCounters.GetAllLong(new Il2CppSystem.Object[]{(Il2CppSystem.String)nameof(CounterTag.Exp)});
   InterfaceMenu.Label(new(rect.x,rect.y+44,rect.width,32),I18n.Text("当前累计基础经验：")+raw.ToString("N0"));
-  InterfaceMenu.Paragraph(new(rect.x,rect.y+86,rect.width,56),"基础经验来自本局实时统计，最终原生经验还会计算撤离结果与加成。",null,13);
-  InterfaceMenu.Label(new(rect.x,rect.y+154,180,32),"本局最终获得经验");
-  raidDraft=InterfaceMenu.Field(new(rect.x+184,rect.y+154,Math.Max(40,rect.width-294),32),raidDraft);
+
+  InterfaceMenu.Label(new(rect.x,rect.y+92,180,32),"本局最终获得经验");
+  raidDraft=InterfaceMenu.Field(new(rect.x+184,rect.y+92,Math.Max(40,rect.width-294),32),raidDraft);
   bool enabled=GUI.enabled;GUI.enabled=enabled&&!raidExperience.Finalized;
-  if(InterfaceMenu.Button(new(rect.xMax-100,rect.y+154,100,32),"应用本局")){
+  if(InterfaceMenu.Button(new(rect.xMax-100,rect.y+92,100,32),"应用本局")){
    try{
     if(!int.TryParse(raidDraft,NumberStyles.Integer,CultureInfo.InvariantCulture,out int earned)||earned<0)throw new ArgumentException("经验必须是游戏可表示的非负整数。");
     raidExperience.Set(scope,earned,manager.Profile.Info.Experience);raidStatus="已设定本局结算经验。";
    }catch(Exception error){raidStatus=error.Message;}
   }
-  if(InterfaceMenu.Button(new(rect.x,rect.y+204,160,32),"取消本局修改")){raidExperience.Cancel(scope);raidStatus="已恢复本局原生经验计算。";}
+  if(InterfaceMenu.Button(new(rect.x,rect.y+142,160,32),"取消本局修改")){raidExperience.Cancel(scope);raidStatus="已恢复本局原生经验计算。";}
   GUI.enabled=enabled;
-  InterfaceMenu.Label(new(rect.x,rect.y+256,rect.width,32),raidExperience.Earned is {} value?I18n.Text("本局结算将获得：")+value.ToString("N0"):I18n.Text("本局使用原生经验计算"),InterfaceMenu.Accent,17);
-  InterfaceMenu.Paragraph(new(rect.x,rect.y+304,rect.width,94),"填写本局最终获得的经验总额，支持 0。点击应用后在本局结束时生效，不再叠加原生经验或倍率；结算前可重新应用或取消，下一局自动恢复原生计算。转图不结算，也不沿用本次设定。",null,13);
+  InterfaceMenu.Label(new(rect.x,rect.y+194,rect.width,32),raidExperience.Earned is {} value?I18n.Text("本局结算将获得：")+value.ToString("N0"):I18n.Text("本局使用原生经验计算"),InterfaceMenu.Accent,17);
+
   InterfaceMenu.Paragraph(new(rect.x,rect.yMax-64,rect.width,64),raidStatus,InterfaceMenu.Accent,13);
  }
  static void PreserveRaidExperience(){AppDomain.CurrentDomain.SetData(ReloadKey,JsonSerializer.Serialize(raidExperience.Capture()));raidExperience.Reset();raidDraft=raidStatus="";nextRaidTrack=0;}

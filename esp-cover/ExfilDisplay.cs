@@ -91,11 +91,17 @@ internal static partial class ExfilDisplay {
   }catch(Exception e){conditionsReady=false;p.Log.LogError("Exit requirement hooks unavailable: "+e);}
  }
  internal static void Keys(){if(Hotkeys.Pressed(ForceKey.Value)){Force.Value=!Force.Value;nextScan=0;}if(Hotkeys.Pressed(IgnoreKey.Value)){IgnoreRequirements.Value=!IgnoreRequirements.Value;nextScan=0;}}
- internal static void Reset(){ExfilControl.Reset();ExfilDepartureAlert.Reset();RestoreConditions();retainedExits.Clear();foreach(var original in originals.Values){try{var point=original.Point;if(point!=null&&original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}}catch{}}RestoreActivations();ForceClearNativeExfilTimers();activations.Clear();rows.Clear();controlRows.Clear();leverMarkers.Clear();linkedSwitches.Clear();originals.Clear();seenPresent.Clear();permissionOverrides.Clear();nextScan=nextSwitchScan=0;worldPointer=IntPtr.Zero;notice="";lastForce=lastIgnore=lastSoloCoop=false;layoutDirty=true;pageIndex=0;}
+ internal static void Reset(){RestoreDeception(true);ExfilControl.Reset();ExfilDepartureAlert.Reset();RestoreConditions();retainedExits.Clear();foreach(var original in originals.Values){try{var point=original.Point;if(point!=null&&original.AddedScavId){var scav=point.TryCast<ScavExfiltrationPoint>();if(scav!=null&&scav.EligibleIds!=null)scav.EligibleIds.Remove(original.ProfileId);}}catch{}}RestoreActivations();ForceClearNativeExfilTimers();activations.Clear();rows.Clear();controlRows.Clear();leverMarkers.Clear();linkedSwitches.Clear();originals.Clear();seenPresent.Clear();permissionOverrides.Clear();nextScan=nextSwitchScan=0;worldPointer=IntPtr.Zero;notice="";lastForce=lastIgnore=lastSoloCoop=false;layoutDirty=true;pageIndex=0;}
  static bool ConditionsActive=>conditionsReady&&IgnoreRequirements.Value;
+ internal static bool DeceptionActive=>hooksReady&&MiscPanel.Options.Deception;
+ static bool CanDeceive(ExfiltrationPoint point,Player player)=>DeceptionActive&&RaidClock.Active&&Singleton<GameWorld>.Instance?.MainPlayer?.Pointer==player.Pointer
+  &&ExfiltrationController.Instance?.BannedPlayers?.Contains(player.RaidId)!=true
+  &&ExfilPolicy.CrossFaction(DeceptionActive,player.IsYourPlayer,player.HealthController?.IsAlive==true,player.Profile?.Side==EPlayerSide.Savage,
+   point.TryCast<ScavExfiltrationPoint>()!=null,point.TryCast<SharedExfiltrationPoint>()!=null,point.Settings?.Chance??0,point.TryCast<SecretExfiltrationPoint>()!=null);
 
  static bool CanBypass(ExfiltrationPoint point)=>ExfilRequirementRules.CanBypass(point.Status.ToString(),point.TryCast<SecretExfiltrationPoint>()!=null,Lever(point),Train(point),Coop(point),ExfilControl.SoloCoopActive);
  static bool BeforeInfiltrationMatch(ExfiltrationPoint __instance,Player __0,ref bool __result){
+  if(__0!=null&&(CanDeceive(__instance,__0)||RetainsDeception(__instance,__0))){__result=true;return false;}
   bool overrideActive=Force.Value||ExfilControl.IsSingleForced(__instance.Pointer)||retainedExits.ContainsKey(__instance.Pointer);
   if(!hooksReady||!overrideActive||__0==null||!__0.IsYourPlayer||!permissionOverrides.Contains(__instance.Pointer)||Singleton<GameWorld>.Instance?.MainPlayer?.Pointer!=__0.Pointer)return true;
   __result=true;return false;
@@ -118,6 +124,11 @@ internal static partial class ExfilDisplay {
    var points=controller.ExfiltrationPoints;
    if(entry.Length>0&&points!=null)foreach(var point in points)
     if(point!=null&&ExfilPolicy.EntryAssigned(point.EligibleEntryPoints,entry,point.Settings?.Chance??0))list.Add(point);
+  }
+  if((DeceptionActive||deceptionGrants.Count>0)&&player.IsYourPlayer){
+   void AddOpposite(ExfiltrationPoint point){if(point!=null&&(CanDeceive(point,player)||RetainsDeception(point,player))&&!list.Any(p=>p.Pointer==point.Pointer))list.Add(point);}
+   if(scav){if(controller.ExfiltrationPoints is {} opposite)foreach(var point in opposite)AddOpposite(point);}
+   else if(controller.ScavExfiltrationPoints is {} opposite)foreach(var point in opposite)AddOpposite(point);
   }
   var result=list.ToArray();
   if(player.IsYourPlayer)MergeEligible(ref result);
@@ -341,6 +352,7 @@ internal static partial class ExfilDisplay {
   var game=Singleton<AbstractGame>.Instance;
   if(game?.Status!=GameStatus.Started||game.GameTimer?.StartDateTime.HasValue!=true)return;
   ExfilDepartureAlert.Tick(world,player);
+  if(!DeceptionActive)RestoreDeception();
   FlushRetainedExits();
   bool soloCoop=ExfilControl.SoloCoopActive;
   if(Time.unscaledTime<nextScan&&lastForce==Force.Value&&lastIgnore==IgnoreRequirements.Value&&lastSoloCoop==soloCoop)return;nextScan=Time.unscaledTime+1f;
@@ -349,7 +361,7 @@ internal static partial class ExfilDisplay {
    if((lastIgnore&&!IgnoreRequirements.Value)||(lastSoloCoop&&!soloCoop))RestoreConditions();
    lastIgnore=IgnoreRequirements.Value;lastSoloCoop=soloCoop;
    rows.Clear();controlRows.Clear();leverMarkers.Clear();layoutDirty=true;
-   bool wantsControl=InterfaceMenu.Open||ExfilControl.HasActiveOverrides||retainedExits.Count>0;
+   bool wantsControl=InterfaceMenu.Open||ExfilControl.HasActiveOverrides||retainedExits.Count>0||DeceptionActive||deceptionGrants.Count>0;
    if(!Enabled.Value&&!Force.Value&&!IgnoreRequirements.Value&&!soloCoop&&!wantsControl&&!GroundNavigation.WantsExitData&&!TeleportControl.WantsExitData)return;
    var controller=ExfiltrationController.Instance;if(controller==null){notice="撤离点正在加载";return;}
    RefreshLinkedSwitches();
@@ -363,6 +375,7 @@ internal static partial class ExfilDisplay {
    var secretPoints=controller.SecretExfiltrationPoints;if(secretPoints!=null)foreach(var point in secretPoints)if(point!=null)points[point.Pointer]=point;
    if(eligible!=null)foreach(var point in eligible)if(point!=null)points[point.Pointer]=point;
    if(secretEligible!=null)foreach(var point in secretEligible)if(point!=null)points[point.Pointer]=point;
+   ResumeDeception(world,player,points.Values);
    bool banned=controller.BannedPlayers!=null&&controller.BannedPlayers.Contains(player.RaidId);notice="";
    ExfilControl.ApplyFastExfilTimes(points.Values);
    foreach(var point in points.Values){
@@ -373,9 +386,11 @@ internal static partial class ExfilDisplay {
      if(Force.Value||singleForced)UnlockPoint(point,player,isAssigned);
      bool forced=originals.ContainsKey(point.Pointer)||retainedExits.ContainsKey(point.Pointer);
      bool secretUnlocked=ExfilControl.IsSecretUnlocked(point);
-     if(forced||secretUnlocked){
+     bool deception=CanDeceive(point,player);
+     if(deception)PrepareDeception(point,player);
+     if(forced||secretUnlocked||deception){
       isAssigned=point.InfiltrationMatch(player);
-      if(isAssigned)TryEnterIfInside(point,player,banned);
+      if(isAssigned&&point.Status is not (EExfiltrationStatus.NotPresent or EExfiltrationStatus.Hidden))TryEnterIfInside(point,player,banned);
      }
      string key=ExfilPolicy.EnsureExitName(point.Settings?.Name,point.name,$"exit_{point.Pointer.ToInt64():x}");
      if(point.Settings!=null&&string.IsNullOrWhiteSpace(point.Settings.Name))point.Settings.Name=key;

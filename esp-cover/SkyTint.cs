@@ -132,7 +132,7 @@ internal static class SkyTint
     internal static void Draw(Rect rect)
     {
         ReadSetting();
-        float x = rect.x, y = rect.y, w = Math.Min(rect.width, 440);
+        float x = rect.x, y = rect.y, w = rect.width;
         if (InterfaceMenu.Button(new Rect(x, y, w - 42, 28), enabled.Value ? "天空染色 · 开启" : "天空染色 · 关闭", enabled.Value))
         {
             enabled.Value = !enabled.Value;
@@ -151,29 +151,27 @@ internal static class SkyTint
                 Apply(preset);
         }
 
-        const float labelWidth = 32, applyWidth = 56;
-        float inputWidth = w - labelWidth - applyWidth - 6;
+        const float labelWidth = 32;
+        float inputWidth = w - labelWidth;
         InterfaceMenu.Label(new Rect(x, y + 62, labelWidth, 26), "RGB", size: 12);
         float cell = inputWidth / 3;
-        red = InterfaceMenu.Field(new Rect(x + labelWidth, y + 62, cell - 4, 26), red);
-        green = InterfaceMenu.Field(new Rect(x + labelWidth + cell, y + 62, cell - 4, 26), green);
-        blue = InterfaceMenu.Field(new Rect(x + labelWidth + 2 * cell, y + 62, cell, 26), blue);
-        if (InterfaceMenu.Button(new Rect(x + w - applyWidth, y + 62, applyWidth, 26), "应用"))
+        string nextRed = InterfaceMenu.Field(new Rect(x + labelWidth, y + 62, cell - 4, 26), red);
+        string nextGreen = InterfaceMenu.Field(new Rect(x + labelWidth + cell, y + 62, cell - 4, 26), green);
+        string nextBlue = InterfaceMenu.Field(new Rect(x + labelWidth + 2 * cell, y + 62, cell, 26), blue);
+        if (nextRed != red || nextGreen != green || nextBlue != blue)
         {
+            red = nextRed; green = nextGreen; blue = nextBlue;
             if (TryChannel(red, out byte r) && TryChannel(green, out byte g) && TryChannel(blue, out byte b))
                 Apply(new Color32(r, g, b, 255));
-            else
-                notice = "RGB 各通道须为 0–255 的整数。";
         }
 
         InterfaceMenu.Label(new Rect(x, y + 94, labelWidth, 26), "HEX", size: 12);
-        hex = InterfaceMenu.Field(new Rect(x + labelWidth, y + 94, inputWidth, 26), hex);
-        if (InterfaceMenu.Button(new Rect(x + w - applyWidth, y + 94, applyWidth, 26), "应用"))
+        string nextHex = InterfaceMenu.Field(new Rect(x + labelWidth, y + 94, inputWidth, 26), hex);
+        if (nextHex != hex)
         {
+            hex = nextHex;
             if (TryHex(hex, out var selected))
                 Apply(selected);
-            else
-                notice = "HEX 请输入六位颜色值，例如 #C41528。";
         }
         InterfaceMenu.Label(new Rect(x, y + 122, w, 26), notice, size: 12);
     }

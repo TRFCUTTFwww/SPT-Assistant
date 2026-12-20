@@ -75,6 +75,7 @@ public class CharacterDataService {
   this.notifications=notifications;
   this.mail=mail;
   MiscService.Install(saves,json,templates);
+  ScavEquipmentService.Install();
   ArmoredCaseRewards.Install(templates);
   RaidHistoryService.Install(saves,json);
   BtrInstantDelivery.Install(saves,mail);
@@ -101,6 +102,7 @@ public class CharacterDataService {
    if(request.Action is "miscStatus" or "miscSave" or "miscRestoreDebugRaid")return await MiscService.Handle(request,session,http,ct);
    if(request.Action.StartsWith("flea",StringComparison.Ordinal)&&request.Action!="fleaRating")return FleaPrices.Handle(request,templates,http,pmc);
    if(request.Action is "status" or "healthStatus")return Status(profile);
+   if(request.Action=="scavEquipmentStatus")return ScavEquipmentService.Status(profile,session);
    if(request.Action=="serverStatus")return ServerSettingsService.Handle(request,http,pmc);
    var location=profile.InraidData?.Location;if(!string.IsNullOrEmpty(location)&&location!="none"&&location!="hideout")throw new ArgumentException("请先退出战局。");
    if(request.Action.StartsWith("serverJson",StringComparison.Ordinal))return ServerJsonEditorService.Handle(request,session.ToString(),http,ct);
@@ -112,6 +114,7 @@ public class CharacterDataService {
    if(request.Action is "profileJsonRead" or "profileJsonSave")return await ProfileJsonEditorService.Handle(request,session,profile,saves,json,http,templates,notifications,ct);
    if(request.Action=="serverSave")return ServerSettingsService.Handle(request,http,pmc);
    if(request.Action is "finishCrafts" or "craftStatus" or "finishUpgrades")return await HideoutCraftService.Handle(request,session,profile,saves,json,http,ct);
+   if(request.Action is "quickUnlockMaps" or "quickTraders99" or "quickMaxHideout")return await QuickProfileService.Handle(request,session,profile,saves,json,http,ct);
    if(request.Action is "cultistStatus" or "finishCultist")return await CultistCircleService.Handle(request,session,profile,saves,json,http,ct);
    if(request.Action=="repairRaidStash")return await RaidStashService.Handle(request,session,profile,saves,json,http,ct);
    if(request.Action=="inventoryItemJsonRead"){
@@ -128,7 +131,12 @@ public class CharacterDataService {
    Item? editedItem=null;
    List<Item>? editedTree=null;
    List<Item>? gridAddedItems=null;
+   string? scavResponse=null;
    switch(request.Action){
+    case "scavRandomize":
+     jsonWriteStarted=true;
+     ScavEquipmentService.Randomize(session,profile,json,request.Revision);
+     scavResponse=ScavEquipmentService.Status(profile,session);break;
     case "inventoryGridAddItems":
      gridAddedItems=InventoryItemJson.AddItemsToGrid(Inventory(),request.Preview,json);break;
     case "inventoryItemTreeJsonSave":
@@ -167,8 +175,9 @@ public class CharacterDataService {
     case "achievement":CharacterDataRules.Achievement(pmc,request.Id,request.Unlocked,(templates.Achievements??[]).Concat(templates.CustomAchievements??[]),DateTimeOffset.UtcNow.ToUnixTimeSeconds());break;
     default:throw new ArgumentException("未知数据操作。");
    }
-   jsonWriteStarted=request.Action is "inventoryItemJsonSave" or "inventoryItemTreeJsonSave" or "inventoryGridAddItems";
+   jsonWriteStarted|=request.Action is "inventoryItemJsonSave" or "inventoryItemTreeJsonSave" or "inventoryGridAddItems";
    await saves.SaveProfileAsync(session);
+   if(scavResponse!=null){committed=true;return scavResponse;}
    if(gridAddedItems!=null){
     committed=true;
     return http.GetBody(new{ok=true,items=gridAddedItems});

@@ -71,10 +71,10 @@ internal static class SoundVisualization {
   }
  }
  internal static void DrawSettings(Rect rect){
-  settingsScroll=GUI.BeginScrollView(rect,settingsScroll,new(0,0,rect.width-20,1040));
+  settingsScroll=GUI.BeginScrollView(rect,settingsScroll,new(0,0,rect.width-20,920));
   try{
    float width=rect.width-32,y=4;
-   InterfaceMenu.Paragraph(new(4,y,width,54),"脚步和枪声使用与受击来源相同的方向指示。距离越近，颜色越深；距离越远，颜色越浅。",null,13);y+=64;
+
    foreach(var entry in new ConfigEntryBase[]{footsteps,gunshots,labels,stepRange,shotRange,stepDuration,shotDuration,radius,stepColor,shotColor}){
     InterfaceMenu.DrawEntry(entry,new(4,y,width,76));y+=84;
     if(ReferenceEquals(entry,stepColor)||ReferenceEquals(entry,shotColor)){

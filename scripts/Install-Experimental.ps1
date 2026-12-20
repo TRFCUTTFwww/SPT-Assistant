@@ -94,7 +94,7 @@ foreach($process in Get-Process -Name $processNames -ErrorAction SilentlyContinu
  try{$processPath=$process.Path}catch{}
  if(-not $processPath -or $processPath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){Stop-Install 'GAME_RUNNING' 'Close the target game and SPT server, then retry.'}
 }
-$backup=Target ('mod-backups/assistant-2.4.2-'+[DateTime]::Now.ToString('yyyyMMdd-HHmmssfff'))
+$backup=Target ('mod-backups/assistant-2.4.3-'+[DateTime]::Now.ToString('yyyyMMdd-HHmmssfff'))
 $completed=[Collections.Generic.List[object]]::new()
 $retired=[Collections.Generic.List[object]]::new()
 function ExtendedPath([string]$path){
@@ -156,11 +156,11 @@ try{
   [IO.File]::WriteAllText($destination,[BitConverter]::ToString($random).Replace('-',''),$utf8)
  }
  $destination=Prepare 'BepInEx/plugins/LocalSpt5ESP/install-manifest.json'
- $manifest=@{version='2.4.2';hostVersion=([Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $package 'payload/Local.Spt5.ESP.dll')).FileVersion);targetSpt='5.0 BE';targetEft='1.3.5.1.48982';clientOnly=[bool]$ClientOnly;minecraftIntegrated=$false;independentMinecraftHotReload=$true;scp3xRemoved=$true;blackwallIntegrated=$false;funModulesOptional=$true;experimental=$true;inRaidVerified=$false;installedUtc=[DateTime]::UtcNow.ToString('O');backup=$backup;coreSha256=$checks.'payload/Local.Spt5.ESP.Core.module'}
+ $manifest=@{version='2.4.3';hostVersion=([Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $package 'payload/Local.Spt5.ESP.dll')).FileVersion);targetSpt='5.0 BE';targetEft='1.3.5.1.48982';clientOnly=[bool]$ClientOnly;minecraftIntegrated=$false;independentMinecraftHotReload=$true;scp3xRemoved=$true;blackwallIntegrated=$false;funModulesOptional=$true;experimental=$true;inRaidVerified=$false;installedUtc=[DateTime]::UtcNow.ToString('O');backup=$backup;coreSha256=$checks.'payload/Local.Spt5.ESP.Core.module'}
  [IO.File]::WriteAllText($destination,($manifest|ConvertTo-Json -Depth 4),$utf8)
  Report-Progress 100 'COMPLETE'
  Write-Result $true 'OK' 'Installation completed.'
- Write-Output ('Installed SPT Assistant 2.4.2 (EXPERIMENTAL). Backup: '+$backup)
+ Write-Output ('Installed SPT Assistant 2.4.3 (EXPERIMENTAL). Backup: '+$backup)
  Write-Output 'Start the SPT server, then its client. Press Right Shift. Fika members: connect to the host; do not start a local server.'
  }catch{
  $failure=$_

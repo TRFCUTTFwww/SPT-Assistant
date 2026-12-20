@@ -9,7 +9,7 @@ using SPTushonka.Common.Http;
 using EFT;
 using UnityEngine;
 namespace LocalSpt5Esp;
-internal static class ProfileAdminPanel {
+internal static partial class ProfileAdminPanel {
  static readonly Dictionary<string,string> values=new(),changes=new();
  static readonly Dictionary<string,string> slotNames=new(){["FirstPrimaryWeapon"]="第一主武器",["SecondPrimaryWeapon"]="第二主武器",["Holster"]="手枪",["Scabbard"]="近战武器",["Headwear"]="头盔",["Earpiece"]="耳机",["FaceCover"]="面罩",["ArmorVest"]="防弹衣",["TacticalVest"]="胸挂",["Backpack"]="背包",["Pockets"]="口袋",["Eyewear"]="眼镜"};
  sealed class ContentDraft { public string id{get;set;}="";public string template{get;set;}="";public int count{get;set;}=1;[System.Text.Json.Serialization.JsonIgnore] public string? Quantity{get;set;} }
@@ -23,12 +23,21 @@ internal static class ProfileAdminPanel {
  static string action="",requestOwner="",loadedOwner="",submittedMode="",cacheKey="";
  static readonly Dictionary<string,string> submitted=new();
  static List<(string Id,string Name)> matches=new();
- static string tab="藏身处",status="",mode="once",source="pmc",activeSlot="FirstPrimaryWeapon",search="";
+ static string tab="藏身处",status="",mode="once",source="scav",activeSlot="FirstPrimaryWeapon",search="";
  static Vector2 scroll,itemScroll,compactScroll;
  internal static bool IsScavSlot(string slot)=>slotNames.ContainsKey(slot);
  internal static void OpenScav(){tab="Scav 装备";picker=contentsEditor=addingContent=nativeBuildPicker=false;scroll=itemScroll=compactScroll=Vector2.zero;}
  static async Task<string> Call(Dictionary<string,object?> payload){
   try{
+   string operation=(string)payload["action"]!;
+   if(operation is "status" or "scav-reroll"){
+    using var warmed=JsonDocument.Parse(await RequestHandler.PostJsonAsync("/client/game/profile/list","{}"));
+    if(warmed.RootElement.TryGetProperty("err",out var warmError)&&warmError.TryGetInt32(out int warmCode)&&warmCode!=0)return warmed.RootElement.GetRawText();
+    return await CharacterDataPanel.Call("/local/gear/data","characterData",new(){{"action",operation=="status"?"scavEquipmentStatus":"scavRandomize"},{"revision",payload.TryGetValue("revision",out var revision)?revision:""}},requestOwner);
+   }
+   if(operation is "quickUnlockMaps" or "quickTraders99" or "quickMaxHideout"){
+    return await CharacterDataPanel.Call("/local/gear/data","characterData",new(){{"action",operation}},requestOwner);
+   }
    using var capability=JsonDocument.Parse(await RequestHandler.PostJsonAsync("/local/gear/status","{}"));
    var info=Data(capability.RootElement);
    if(!info.TryGetProperty("profileManagement",out var supported)||supported.ValueKind!=JsonValueKind.True)return "{\"err\":228,\"errmsg\":\"请重启服务端以启用角色管理接口。\"}";
@@ -53,7 +62,7 @@ internal static class ProfileAdminPanel {
   ScavEquipmentSync.Tick();
   if(!ready&&request==null)return;
   string owner=ScavEquipmentSync.Owner;
-  if(ready&&owner!=loadedOwner){ready=requested=false;data=default;values.Clear();changes.Clear();contents.Clear();picker=contentsEditor=nativeBuildPicker=false;source="pmc";nativeBuildId="";cacheKey="";ScavEquipmentSync.Reset();}
+  if(ready&&owner!=loadedOwner){ready=requested=false;data=default;values.Clear();changes.Clear();contents.Clear();picker=contentsEditor=nativeBuildPicker=false;source="scav";nativeBuildId="";cacheKey="";ScavEquipmentSync.Reset();}
   if(request?.IsCompleted!=true)return;
   var completed=request;request=null;
   try{
@@ -63,12 +72,35 @@ internal static class ProfileAdminPanel {
    var result=Data(root);
    if(!result.TryGetProperty("ok",out var ok)||ok.ValueKind!=JsonValueKind.True)throw new InvalidOperationException("Profile action was not acknowledged");
    if(action=="scav-save"&&(result.GetProperty("scavMode").GetString()!=submittedMode||!ScavEquipmentRules.Matches(submitted,ReadSlots(result,"scavItems")))){status="保存结果与装备方案不一致，草稿已保留，请刷新核对。";return;}
+   if(action is "quickUnlockMaps" or "quickTraders99" or "quickMaxHideout"){
+    SyncQuickActionToClient(action,result);
+    string msg=result.TryGetProperty("message",out var m)&&m.ValueKind==JsonValueKind.String?m.GetString()!:"快捷操作已完成。";
+    status=msg;FeatureToasts.Show(msg);requested=false;return;
+   }
    data=result.Clone();ready=true;loadedOwner=owner;values.Clear();changes.Clear();contents.Clear();cacheKey="";
    mode=data.TryGetProperty("scavMode",out var savedMode)&&savedMode.GetString()=="always"?"always":"once";
    if(action=="scav-import"){source="build";nativeBuildId=data.GetProperty("importedBuildId").GetString()??"";nativeBuildPicker=false;status="原生套装已导入草稿，可继续编辑；保存并应用后生效。";}
-   else if(action=="scav-save"){nativeBuildId="";source="scav";picker=contentsEditor=false;ScavEquipmentSync.Begin(data);status=ScavEquipmentSync.Status;}
+   else if(action is "scav-save" or "scav-reroll"){nativeBuildId="";source="scav";picker=contentsEditor=nativeBuildPicker=false;scroll=compactScroll=Vector2.zero;ScavEquipmentSync.Begin(data,action=="scav-reroll");status=ScavEquipmentSync.Status;}
    else {if(source=="build")source="scav";nativeBuildId="";nativeBuildPicker=false;ScavEquipmentSync.Reset();status=action=="scav-clear"?"已停止以后套用；当前 Scav 已穿戴的装备保留。":action=="status"?"已读取角色数据；选择槽位修改，最后保存并应用。":"已保存角色数据，请重新登录角色刷新原生界面。";}
   }catch(Exception error){status="服务响应无法读取，草稿已保留；请刷新核对保存结果。";Plugin.Self.Log.LogWarning("Profile admin response: "+error.Message);}
+ }
+ static void SyncQuickActionToClient(string op,JsonElement result){
+  try{
+   var app=Comfort.Common.Singleton<TarkovApplication>.Instance??Comfort.Common.Singleton<AbstractApplication>.Instance?.TryCast<TarkovApplication>();
+   var session=app?.GetClientBackEndSession()?.TryCast<ClientBackendSession>();
+   if(session==null)return;
+   if(op=="quickUnlockMaps"&&result.TryGetProperty("locations",out var locs)&&locs.ValueKind==JsonValueKind.Array){
+    var ids=locs.EnumerateArray().Where(e=>e.ValueKind==JsonValueKind.String).Select(e=>e.GetString()!).Where(s=>s.Length>0).ToArray();
+    if(session.Profile?.UnlockedLocations is {} pmcLocs)foreach(var id in ids)pmcLocs.Add(id);
+    if(session.ProfileOfPet?.UnlockedLocations is {} scavLocs)foreach(var id in ids)scavLocs.Add(id);
+   }else if(op=="quickTraders99"&&session.Profile?.TradersInfo is {} traders){
+    foreach(var pair in traders){
+     var info=pair.Value;if(info==null)continue;
+     info.Standing=99;info.Unlocked=true;info.Disabled=false;
+     if(info.SalesSum<10_000_000)info.SalesSum=10_000_000;
+    }
+   }
+  }catch(Exception e){Plugin.Self.Log.LogWarning("Quick profile client sync: "+e.Message);}
  }
  static Dictionary<string,string> ReadSlots(JsonElement result,string field){var slots=new Dictionary<string,string>(StringComparer.Ordinal);if(result.TryGetProperty(field,out var rows)&&rows.ValueKind==JsonValueKind.Array)foreach(var row in rows.EnumerateArray())slots[row.GetProperty("slot").GetString()!]=row.GetProperty("template").GetString()!;return slots;}
  internal static bool PrepareForReload(){draining=true;return request==null;}
@@ -79,8 +111,14 @@ internal static class ProfileAdminPanel {
   bool enabled=GUI.enabled;GUI.enabled=enabled&&request==null&&!ScavEquipmentSync.Busy&&!draining;
   InterfaceMenu.Label(new Rect(rect.x,rect.y,rect.width-90,28),scavOnly?"Scav 装备":"角色管理",InterfaceMenu.Accent,18);
   if(InterfaceMenu.Button(new Rect(rect.xMax-80,rect.y,80,30),changes.Count+contents.Count>0?"撤销并刷新":"刷新")){picker=contentsEditor=false;Begin(new(){{"action","status"}});}
-  if(!scavOnly){int index=0;foreach(var name in new[]{"藏身处","商人好感","Scav 装备"}){if(InterfaceMenu.Button(new Rect(rect.x+index++*rect.width/3,rect.y+43,rect.width/3-6,31),name,tab==name)){tab=name;scroll=Vector2.zero;}}}
-  var body=new Rect(rect.x,rect.y+(scavOnly?44:88),rect.width,Math.Max(40,rect.height-(scavOnly?91:135)));
+  if(!scavOnly){
+   float qw=(rect.width-12)/3f;
+   if(InterfaceMenu.Button(new Rect(rect.x,rect.y+38,qw,31),"一键解锁全地图"))Begin(new(){{"action","quickUnlockMaps"}});
+   if(InterfaceMenu.Button(new Rect(rect.x+qw+6,rect.y+38,qw,31),"一键商人 99 好感"))Begin(new(){{"action","quickTraders99"}});
+   if(InterfaceMenu.Button(new Rect(rect.x+(qw+6)*2,rect.y+38,qw,31),"一键藏身处满级"))Begin(new(){{"action","quickMaxHideout"}});
+   int index=0;foreach(var name in new[]{"藏身处","商人好感","Scav 装备"}){if(InterfaceMenu.Button(new Rect(rect.x+index++*rect.width/3,rect.y+78,rect.width/3-6,31),name,tab==name)){tab=name;scroll=Vector2.zero;}}
+  }
+  var body=new Rect(rect.x,rect.y+(scavOnly?44:120),rect.width,Math.Max(40,rect.height-(scavOnly?91:167)));
   if(ready){if(scavOnly||tab=="Scav 装备")Scav(body);else if(tab=="藏身处")Hideout(body);else Traders(body);}
   GUI.enabled=enabled;
   InterfaceMenu.Paragraph(new Rect(rect.x,rect.yMax-40,rect.width,38),ScavEquipmentSync.Status.Length>0?ScavEquipmentSync.Status:status,null,12);
@@ -117,7 +155,7 @@ internal static class ProfileAdminPanel {
   if(nativeBuildPicker){NativeBuildPicker(rect);return;}
   if(ScavEquipmentSync.Matching){InterfaceMenu.Paragraph(rect,"请先退出出击预览，再修改 Scav 装备。",InterfaceMenu.Accent);return;}
   // Very short windows scroll the whole page; normal windows keep actions fixed.
-  float contentHeight=ScavEquipmentRules.ContentHeight(rect.height-(picker||contentsEditor?0:40),picker||contentsEditor)+(picker||contentsEditor?0:40);bool compact=rect.height<contentHeight;
+  float contentHeight=ScavEquipmentRules.ContentHeight(rect.height,picker||contentsEditor);bool compact=rect.height<contentHeight;
   if(compact){compactScroll=GUI.BeginScrollView(rect,compactScroll,new Rect(0,0,rect.width-18,contentHeight));rect=new Rect(0,0,rect.width-23,contentHeight);}
   if(contentsEditor)Contents(rect);else if(picker)Picker(rect);else Overview(rect);
   if(compact)GUI.EndScrollView();
@@ -131,36 +169,6 @@ internal static class ProfileAdminPanel {
   return rows;
  }
  static void ReplaceSlot(string template){changes[activeSlot]=template;if(activeSlot is "Backpack" or "TacticalVest")contents[activeSlot]=new();picker=false;compactScroll=Vector2.zero;}
- static void Overview(Rect rect){
-  float importWidth=Math.Min(rect.width,240);
-  bool canImport=data.TryGetProperty("scavNativeBuildImport",out var supported)&&supported.ValueKind==JsonValueKind.True;
-  bool oldEnabled=GUI.enabled;GUI.enabled=oldEnabled&&canImport;
-  if(InterfaceMenu.WrappedButton(new(rect.x,rect.y,importWidth,32),"导入游戏内原生套装")){nativeBuildPicker=true;nativeBuildScroll=Vector2.zero;}
-  GUI.enabled=oldEnabled;
-  if(source=="build")InterfaceMenu.Label(new(rect.x+importWidth+10,rect.y,Math.Max(0,rect.width-importWidth-10),32),"原生套装草稿",InterfaceMenu.Accent,12);
-  rect=new Rect(rect.x,rect.y+40,rect.width,Math.Max(0,rect.height-40));
-  var layout=ScavEquipmentRules.Layout(rect.width,rect.height);float x=rect.x,y=rect.y,w=rect.width,half=(w-8)/2;
-  if(InterfaceMenu.WrappedButton(new(x,y,half,34),"复制当前 PMC 穿戴",source=="pmc"))SelectSource("pmc");
-  if(InterfaceMenu.WrappedButton(new(x+half+8,y,half,34),"使用当前 Scav 装备",source=="scav"))SelectSource("scav");
-  string saved=data.GetProperty("scavMode").GetString()??"off";
-  string savedText=saved=="always"?I18n.Text("以后每次套用"):saved=="once"?I18n.Text("仅下一次出击"):I18n.Text("未启用");
-  InterfaceMenu.Paragraph(new(x,y+40,w,27),string.Format(I18n.Text("已保存：{0} · 待保存修改：{1} 个槽位"),savedText,changes.Keys.Union(contents.Keys).Count()),null,12);
-  var list=new Rect(x,y+layout.Header,w,layout.ViewHeight);float cardWidth=(w-25-(layout.Columns-1)*8)/layout.Columns;
-  scroll=GUI.BeginScrollView(list,scroll,new Rect(0,0,w-18,(float)Math.Ceiling(slotNames.Count/(double)layout.Columns)*110));int index=0;
-  foreach(var slot in slotNames){int row=index/layout.Columns,column=index++%layout.Columns;bool changed=changes.TryGetValue(slot.Key,out var selected);string item=changed?selected!:SourceItem(slot.Key);
-   bool container=slot.Key is "Backpack" or "TacticalVest";float left=column*(cardWidth+8),top=row*110;
-   if(InterfaceMenu.WrappedButton(new(left,top,cardWidth,container?65:100),I18n.Text(slot.Value)+(changed?"  •":"")+"\n"+EquipmentName(item),changed)){activeSlot=slot.Key;picker=true;search="";cacheKey="";itemScroll=compactScroll=Vector2.zero;}
-   if(container){bool old=GUI.enabled;GUI.enabled=old&&CanEditContents&&item.Length>0;
-    if(InterfaceMenu.WrappedButton(new(left,top+70,cardWidth,30),string.Format(I18n.Text("编辑内容物 ({0})"),ReadContents(slot.Key).Count)+(contents.ContainsKey(slot.Key)?" •":""))){activeSlot=slot.Key;contentsEditor=true;addingContent=false;itemScroll=compactScroll=Vector2.zero;}
-    GUI.enabled=old;
-   }
-  }GUI.EndScrollView();
-  y=rect.yMax-layout.Footer;
-  if(InterfaceMenu.WrappedButton(new(x,y,half,32),"仅下一次 Scav 出击",mode=="once"))mode="once";
-  if(InterfaceMenu.WrappedButton(new(x+half+8,y,half,32),"以后每次 Scav 出击",mode=="always"))mode="always";
-  if(InterfaceMenu.WrappedButton(new(x,y+40,half,42),"保存并应用 Scav 装备",true)){if(!CanEditContents)status="请重启服务端以启用新版 Scav 装备编辑。";else Begin(new(){{"action","scav-save"},{"source",source},{"mode",mode},{"equipment",new Dictionary<string,string>(changes)}});}
-  if(InterfaceMenu.WrappedButton(new(x+half+8,y+40,half,42),"停止以后套用"))Begin(new(){{"action","scav-clear"}});
- }
  static void NativeBuildPicker(Rect rect){
   if(InterfaceMenu.Button(new(rect.x,rect.y,140,32),"返回装备编辑"))nativeBuildPicker=false;
   nativeBuildSearch=InterfaceMenu.Field(new(rect.x+150,rect.y,Math.Max(1,rect.width-150),32),nativeBuildSearch);

@@ -58,8 +58,8 @@ internal static partial class LootDisplay {
     AppDomain.CurrentDomain.SetData(LootCacheKey,(stamp,new Dictionary<string,double>(prices,StringComparer.Ordinal),new Dictionary<string,string>(names,StringComparer.Ordinal)));
   }
  }
- internal static void Reset()=>snapshots.Clear();
- internal static void Shutdown(){LootPrices.Reset();snapshots.Clear();prices=new(StringComparer.Ordinal);names=new(StringComparer.Ordinal);}
+ internal static void Reset(){snapshots.Clear();WeaponDetailsHud.Reset();}
+ internal static void Shutdown(){WeaponDetailsHud.Shutdown();LootPrices.Reset();snapshots.Clear();prices=new(StringComparer.Ordinal);names=new(StringComparer.Ordinal);}
  [System.Text.RegularExpressions.GeneratedRegex("^[a-fA-F0-9]{24}( Name| ShortName| Description)?$")]
  private static partial System.Text.RegularExpressions.Regex UnlocalizedName();
  static bool ReadableName(string? text)=>!string.IsNullOrWhiteSpace(text)&&!UnlocalizedName().IsMatch(text);

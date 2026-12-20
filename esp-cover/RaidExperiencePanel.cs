@@ -77,7 +77,7 @@ internal static partial class RaidExperiencePanel {
     InterfaceMenu.Paragraph(new(rect.x,rect.y+132,rect.width,58),"最近结算："+entry.GetProperty("Ended").GetString()+"\n原始获得经验："+entry.GetProperty("Original").GetInt32().ToString("N0"),null,13);
     InterfaceMenu.Label(new(rect.x,rect.y+202,180,32),"本局获得经验");draft=InterfaceMenu.Field(new(rect.x+184,rect.y+202,Math.Max(40,rect.width-294),32),draft);
     if(InterfaceMenu.Button(new(rect.xMax-100,rect.y+202,100,32),"保存经验"))Begin(true);
-    InterfaceMenu.Paragraph(new(rect.x,rect.y+248,rect.width,68),"保存会按差额同步角色总经验与等级。重复保存不会重复发放；填写 0 可移除这局获得的经验。",null,13);
+
    }
   }
   GUI.enabled=enabled;InterfaceMenu.Paragraph(new(rect.x,rect.yMax-64,rect.width,64),status,InterfaceMenu.Accent,13);

@@ -9,6 +9,7 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Helpers.Items;
 using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Spt.Tables;
@@ -56,7 +57,7 @@ public class GearMailRouter:StaticRouter{
  public GearMailRouter(JsonUtil json,GearMailService service):base(json,[
   new RouteAction<MailRequest>("/local/gear/mail",(_,r,s,_,ct)=>service.Send(r,s,ct)),
   new RouteAction<MailRequest>("/local/gear/validate",(_,r,_,_,_)=>new ValueTask<string>(service.Validate(r))),
-  new RouteAction<EmptyRequest>("/local/gear/status",(_,_,_,_,_)=>new ValueTask<string>(service.Status()))
+  new RouteAction<EmptyRequestData>("/local/gear/status",(_,_,_,_,_)=>new ValueTask<string>(service.Status()))
  ]){}
 }
 [Injectable]

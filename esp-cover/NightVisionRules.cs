@@ -3,6 +3,18 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 namespace LocalSpt5Esp;
+internal static class NightVisionReloadState {
+ const string Key="LocalSpt5Esp.NightVisionEnabledForReload";
+ internal static void Save(bool full,bool scope)=>AppDomain.CurrentDomain.SetData(Key,new[]{full,scope});
+ internal static (bool Full,bool Scope) Restore(bool full,bool scope){
+  var saved=AppDomain.CurrentDomain.GetData(Key) as bool[];AppDomain.CurrentDomain.SetData(Key,null);
+  return saved is {Length:2}?(saved[0],saved[1]):(full,scope);
+ }
+}
+internal sealed class NightVisionToggleGate {
+ bool armed;
+ internal bool Take(bool held,bool pressed){if(!held){armed=true;return false;}if(!armed||!pressed)return false;armed=false;return true;}
+}
 internal enum NightVisionStyle { Current,PNV57E,PNV10T,N15,PVS14,GPNVG18,PVS31A,Custom,Nw11Green,Nw11Blue,Nw11Day }
 internal enum NightVisionMask { None=-1,Anvis=1,Binocular=2,OldMonocular=4 }
 internal sealed record NightVisionProfile(byte R,byte G,byte B,byte A,float Intensity,float NoiseIntensity,float NoiseScale,float Ambient,NightVisionMask Mask,float MaskSize,bool Clarity=false,bool PreserveColor=false,float Gain=1,float Contrast=1){

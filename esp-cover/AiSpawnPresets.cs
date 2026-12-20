@@ -12,7 +12,7 @@ internal static class AiSpawnPresets {
  static ConfigEntry<bool> paused=null!,invincible=null!,clean=null!;static ConfigEntry<int> playerRelation=null!,aiRelation=null!,body=null!;
  static readonly EBodyPart[] parts={EBodyPart.Head,EBodyPart.Chest,EBodyPart.Stomach,EBodyPart.LeftArm,EBodyPart.RightArm,EBodyPart.LeftLeg,EBodyPart.RightLeg};
  static readonly string[] partNames={"头部","胸部","腹部","左臂","右臂","左腿","右腿"};
- internal const float Height=1120;
+ internal const float Height=1056;
  internal static void Initialize(){
   AiBodyHealth.Initialize();
   const string section="34. AI 测试";
@@ -79,7 +79,7 @@ internal static class AiSpawnPresets {
   y+=(float)Math.Ceiling(BuffRules.Common.Length/(double)columns)*40+10;
   InterfaceMenu.Label(new Rect(x,y,half,24),"持续秒数",null,12);InterfaceMenu.Label(new Rect(x+half+12,y,half,24),"强度倍率",null,12);y+=28;duration.Value=InterfaceMenu.Field(new Rect(x,y,half,32),duration.Value);strength.Value=InterfaceMenu.Field(new Rect(x+half+12,y,half,32),strength.Value);y+=44;
   if(InterfaceMenu.Button(new Rect(x,y,w,32),"局部状态作用部位："+partNames[body.Value]))body.Value=(body.Value+1)%parts.Length;y+=44;
-  InterfaceMenu.Paragraph(new Rect(x,y,w,52),"每次生成固定一份设置，后续修改不影响排队请求。姿势／动作／路线在“导演工具 → AI 动作”设置并开启出生应用；枪械在“预设枪械”中选择。",null,12);y+=64;
+
   AiBodyHealth.Draw(new Rect(x,y,w,480));
   if(inherited!=null&&InterfaceMenu.Button(new Rect(x,y+480,w,30),"清除模板继承的装备／外观／状态／锁定姿势"))inherited=null;
  }

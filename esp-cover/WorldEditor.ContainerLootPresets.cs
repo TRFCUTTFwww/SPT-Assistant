@@ -24,7 +24,7 @@ internal static partial class WorldEditor {
   try{LoadContainerRecipePresets();}catch(Exception error){InterfaceMenu.Paragraph(rect,error.Message,containerInputWarning,13);return;}
   float x=rect.x,y=rect.y,w=rect.width;containerPresetName=InterfaceMenu.Field(new(x,y,w,32),containerPresetName);y+=40;
   if(ContainerLootButton(new(x,y,w,32),"保存／覆盖同名整柜预设"))Run(SaveContainerRecipePreset);y+=42;
-  InterfaceMenu.Paragraph(new(x,y,w,40),containerPresetStatus.Length>0?containerPresetStatus:"保存当前所选全部分区；载入时分区数量必须一致。",null,13);y+=46;
+  InterfaceMenu.Paragraph(new(x,y,w,40),containerPresetStatus,null,13);y+=46;
   var view=new Rect(x,y,w,Math.Max(30,rect.yMax-y));containerPresetScroll=GUI.BeginScrollView(view,containerPresetScroll,new Rect(0,0,w-22,containerRecipePresets.Count*76f));
   try{
    var visible=VisibleListRows.At(containerPresetScroll.y,view.height,76,containerRecipePresets.Count);

@@ -113,7 +113,48 @@ internal static partial class CharacterBuffs {
  static void AddCommon(){var option=BuffRules.Common[common];var body=option.WholeBody?EBodyPart.Common:parts[part];if(!option.WholeBody&&body==EBodyPart.Common)throw new ArgumentException("请选择具体作用部位。");if(option.Type=="Fracture"&&body is not (EBodyPart.LeftArm or EBodyPart.RightArm or EBodyPart.LeftLeg or EBodyPart.RightLeg))throw new ArgumentException("骨折请选四肢部位。");float seconds=BuffRules.Number(duration,1,float.MaxValue,"持续秒数"),amount=BuffRules.Number(strength,.01f,float.MaxValue,"强度倍率");ApplyTargets(option.Name,(health,tracked)=>ApplyCommon(health,tracked,option,body,seconds,amount));}
  static string ApplyCommon(ActiveHealthController health,Dictionary<long,int> tracked,BuffOption option,EBodyPart body,float seconds,float amount){var before=new HashSet<long>(Effects(health).Select(e=>e.Pointer.ToInt64()));Effect? result=null;try{
   result=option.Type switch {
-   "PainKiller"=>Add<ActiveHealthController.PainKiller>(health,body,seconds,amount),"PainSuppressed"=>Add<ActiveHealthController.PainSuppressed>(health,body,seconds,amount),"LightBleedingSuppressed"=>Add<ActiveHealthController.LightBleedingSuppressed>(health,body,seconds,amount),"HeavyBleedingSuppressed"=>Add<ActiveHealthController.HeavyBleedingSuppressed>(health,body,seconds,amount),"FractureSuppressed"=>Add<ActiveHealthController.FractureSuppressed>(health,body,seconds,amount),"HealthBoost"=>Add<ActiveHealthController.HealthBoost>(health,body,seconds,amount),"Pain"=>Add<ActiveHealthController.Pain>(health,body,seconds,amount),"Tremor"=>Add<ActiveHealthController.Tremor>(health,body,seconds,amount),"LightBleeding"=>Add<ActiveHealthController.LightBleeding>(health,body,seconds,amount),"HeavyBleeding"=>Add<ActiveHealthController.HeavyBleeding>(health,body,seconds,amount),"Fracture"=>Add<ActiveHealthController.Fracture>(health,body,seconds,amount),"Contusion"=>Add<ActiveHealthController.Contusion>(health,body,seconds,amount),"Intoxication"=>Add<ActiveHealthController.Intoxication>(health,body,seconds,amount),_=>throw new ArgumentException("该状态尚不支持添加。")};
+   "PainKiller"=>Add<ActiveHealthController.PainKiller>(health,body,seconds,amount),
+   "PainSuppressed"=>Add<ActiveHealthController.PainSuppressed>(health,body,seconds,amount),
+   "LightBleedingSuppressed"=>Add<ActiveHealthController.LightBleedingSuppressed>(health,body,seconds,amount),
+   "HeavyBleedingSuppressed"=>Add<ActiveHealthController.HeavyBleedingSuppressed>(health,body,seconds,amount),
+   "FractureSuppressed"=>Add<ActiveHealthController.FractureSuppressed>(health,body,seconds,amount),
+   "HealthBoost"=>Add<ActiveHealthController.HealthBoost>(health,body,seconds,amount),
+   "Regeneration"=>Add<ActiveHealthController.Regeneration>(health,body,seconds,amount),
+   "Berserk"=>Add<ActiveHealthController.Berserk>(health,body,seconds,amount),
+   "DamageModifier"=>Add<ActiveHealthController.DamageModifier>(health,body,seconds,amount),
+   "BodyTemperature"=>Add<ActiveHealthController.BodyTemperature>(health,body,seconds,amount),
+   "Pain"=>Add<ActiveHealthController.Pain>(health,body,seconds,amount),
+   "Tremor"=>Add<ActiveHealthController.Tremor>(health,body,seconds,amount),
+   "TunnelVision"=>Add<ActiveHealthController.TunnelVision>(health,body,seconds,amount),
+   "Dehydration"=>Add<ActiveHealthController.Dehydration>(health,body,seconds,amount),
+   "Exhaustion"=>Add<ActiveHealthController.Exhaustion>(health,body,seconds,amount),
+   "LightBleeding"=>Add<ActiveHealthController.LightBleeding>(health,body,seconds,amount),
+   "HeavyBleeding"=>Add<ActiveHealthController.HeavyBleeding>(health,body,seconds,amount),
+   "Fracture"=>Add<ActiveHealthController.Fracture>(health,body,seconds,amount),
+   "Wound"=>Add<ActiveHealthController.Wound>(health,body,seconds,amount),
+   "Contusion"=>Add<ActiveHealthController.Contusion>(health,body,seconds,amount),
+   "Stun"=>Add<ActiveHealthController.Stun>(health,body,seconds,amount),
+   "Flash"=>Add<ActiveHealthController.Flash>(health,body,seconds,amount),
+   "Disorientation"=>Add<ActiveHealthController.Disorientation>(health,body,seconds,amount),
+   "Intoxication"=>Add<ActiveHealthController.Intoxication>(health,body,seconds,amount),
+   "LethalIntoxication"=>Add<ActiveHealthController.LethalIntoxication>(health,body,seconds,amount),
+   "ZombieInfection"=>Add<ActiveHealthController.ZombieInfection>(health,body,seconds,amount),
+   "Frostbite"=>Add<ActiveHealthController.Frostbite>(health,body,seconds,amount),
+   "MildMusclePain"=>Add<ActiveHealthController.MildMusclePain>(health,body,seconds,amount),
+   "SevereMusclePain"=>Add<ActiveHealthController.SevereMusclePain>(health,body,seconds,amount),
+   "Encumbered"=>Add<ActiveHealthController.Encumbered>(health,body,seconds,amount),
+   "OverEncumbered"=>Add<ActiveHealthController.OverEncumbered>(health,body,seconds,amount),
+   "ChronicStaminaFatigue"=>Add<ActiveHealthController.ChronicStaminaFatigue>(health,body,seconds,amount),
+   "StaminaZero"=>Add<ActiveHealthController.StaminaZero>(health,body,seconds,amount),
+   "LowEdgeHealth"=>Add<ActiveHealthController.LowEdgeHealth>(health,body,seconds,amount),
+   "RadExposure"=>Add<ActiveHealthController.RadExposure>(health,body,seconds,amount),
+   "TearGasWeak"=>Add<ActiveHealthController.TearGasWeak>(health,body,seconds,amount),
+   "TearGasStrong"=>Add<ActiveHealthController.TearGasStrong>(health,body,seconds,amount),
+   "PanicEffect"=>Add<ActiveHealthController.PanicEffect>(health,body,seconds,amount),
+   "MisfireEffect"=>Add<ActiveHealthController.MisfireEffect>(health,body,seconds,amount),
+   "SandingScreen"=>Add<ActiveHealthController.SandingScreen>(health,body,seconds,amount),
+   _=>throw new ArgumentException("该状态尚不支持添加。")
+  };
  }finally{Remember(health,before,tracked);}if(result==null)throw new ArgumentException("游戏未返回该效果，请检查部位与当前状态。");return "已添加／刷新："+option.Name+" · 持续 "+BuffRules.Time(result.WorkStateTime)+" · 强度 "+result.Strength.ToString("G6")+(result.Strength!=amount||result.WorkStateTime!=seconds?"（已调整）":"");}
  static void AddPreset(){string preset=selectedPreset;ApplyTargets(PresetName(preset),(health,tracked)=>ApplyPreset(health,tracked,preset));}
  static string ApplyPreset(ActiveHealthController health,Dictionary<long,int> tracked,string preset){var settings=Settings(health)?.Stimulator?.Buffs;if(settings==null||!settings.ContainsKey(preset))throw new ArgumentException("所选预设已不可用，请重新选择。");var before=new HashSet<long>(Effects(health).Select(e=>e.Pointer.ToInt64()));try{health.DoExternalBuff(preset,0);}finally{Remember(health,before,tracked);}if(!Effects(health).Any(e=>e.TryCast<Stimulator>()?.Name==preset))throw new ArgumentException("已提交应用请求，但未发现对应效果，请刷新检查。");return "已应用："+PresetName(preset)+"。子效果按原有延迟和概率生效。";}
@@ -149,7 +190,7 @@ internal static partial class CharacterBuffs {
   if(mode==0)DrawCommon(area);else if(mode==1)DrawPresets(area);else DrawSingleBuff(area);
  }
  static void DrawCommon(Rect rect){float x=rect.x,y=rect.y,w=rect.width;
-  float height=Math.Min(150,Math.Max(92,rect.height*.4f));addScroll=GUI.BeginScrollView(new Rect(x,y,w,height),addScroll,new Rect(0,0,w-20,MathF.Ceiling(BuffRules.Common.Length/3f)*37));float cell=(w-30)/3;
+  float height=Math.Min(210,Math.Max(110,rect.height*.48f));addScroll=GUI.BeginScrollView(new Rect(x,y,w,height),addScroll,new Rect(0,0,w-20,MathF.Ceiling(BuffRules.Common.Length/3f)*37));float cell=(w-30)/3;
   for(int i=0;i<BuffRules.Common.Length;i++)if(InterfaceMenu.Button(new Rect(i%3*(cell+5),i/3*37,cell,31),BuffRules.Common[i].Name,common==i))common=i;GUI.EndScrollView();y+=height+10;
   var option=BuffRules.Common[common];InterfaceMenu.Paragraph(new Rect(x,y,w,35),option.Description,InterfaceMenu.Text,12);y+=39;
   if(InterfaceMenu.Button(new Rect(x,y,Math.Min(210,w*.35f),30),"作用部位："+(option.WholeBody?"全身":Part(parts[part])))){if(!option.WholeBody){part=(part+1)%parts.Length;if(part==0)part=1;}}
